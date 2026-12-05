@@ -1381,7 +1381,7 @@ async function tryLandscape(){
 }
 /* joystick gauche = direction */
 {const joy=$('joy'),knob=$('knob');let jid=null;
-  const mv=e=>{const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lx=rotMode?dy:dx,Rr=r.width/2-10;let a=clamp(lx/Rr,-1,1);if(Math.abs(a)<.1)a=0;touch.ax=a;knob.style.transform='translateX('+(a*Rr*.75)+'px)';};
+  const mv=e=>{const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lx=dx,Rr=r.width/2-10;let a=clamp(lx/Rr,-1,1);if(Math.abs(a)<.1)a=0;touch.ax=a;knob.style.transform='translateX('+(a*Rr*.75)+'px)';};
   joy.addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;try{joy.setPointerCapture(jid);}catch(x){}mv(e);});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)mv(e);});
   const up=e=>{if(e.pointerId!==jid)return;jid=null;touch.ax=0;knob.style.transform='';};['pointerup','pointercancel'].forEach(n=>joy.addEventListener(n,up));}
