@@ -1,5 +1,6 @@
 <title>Cotonou LiVe</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
 /* Layout : scène 3D plein écran filmée, HUD discret sur les bords (portefeuille, carte, course, compteur de moto).
@@ -92,7 +93,41 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #q button{pointer-events:auto;font:700 15px var(--body);padding:8px 12px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer}
 #q button.on{background:var(--jaune);color:#1a0e04}
 
-#stage.rot{inset:auto;left:0;top:0;transform-origin:0 0}
+#rotateNotice{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;text-align:center;padding:28px;background:rgba(8,8,10,.96);color:#fff4e0;font:700 clamp(20px,4vw,30px) var(--display);letter-spacing:.03em}
+#rotateNotice[hidden]{display:none}
+#rotateNotice .inner{max-width:520px}
+#rotateNotice small{display:block;margin-top:12px;font:600 16px/1.4 var(--body);color:var(--muted)}
+@media (orientation:landscape) and (max-height:520px){
+ #hud{padding-block:6px}
+ #hud .card{padding:5px 9px}
+ #hud .wallet{min-width:112px}
+ #hud .money{font-size:18px}
+ #hud .rank,#hud #daily{display:none}
+ #hud .stars{font-size:12px;min-height:0}
+ #hud .sub{font-size:11px;margin-top:1px}
+ #hud .mapwrap{width:clamp(66px,15vh,92px)}
+ #hud #clock{font-size:11px;bottom:-8px}
+ #hud .mission{max-width:clamp(150px,26vw,230px);padding:5px 8px}
+ #hud .mission .t{font-size:10px}
+ #hud .mission .d{font-size:13px}
+ #hud .mission .r{font-size:12px;margin-top:2px}
+ #hud #gauge{width:clamp(78px,19vh,112px)}
+ #hud #hint{bottom:clamp(86px,17vh,108px);font-size:13px}
+ #joy{left:max(14px,env(safe-area-inset-left,0px));bottom:12px;width:clamp(96px,23vh,126px);height:clamp(96px,23vh,126px)}
+ #knob{width:48px;height:48px;margin:-24px 0 0 -24px}
+ #stage.touch #tg{right:max(14px,env(safe-area-inset-right,0px));bottom:12px;width:clamp(72px,17vh,88px);height:clamp(72px,17vh,88px)}
+ #stage.touch #tb{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:12px;width:clamp(62px,15vh,76px);height:clamp(62px,15vh,76px)}
+ #stage.touch #th{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(20px + clamp(72px,17vh,88px));width:48px;height:48px}
+ #stage.touch #ta{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:calc(20px + clamp(62px,15vh,76px));width:50px;height:50px}
+ #stage.compact .mission{top:76px;right:max(12px,env(safe-area-inset-right,0px))}
+ #stage.compact #gauge{left:auto;right:28%;bottom:5px;transform:none}
+ #stage.compact #neg{top:42px;width:min(340px,40vw)}
+ #stage.compact #phone{top:74px}
+}
+@media (orientation:landscape) and (min-height:521px){
+ #stage.touch #joy{width:132px;height:132px}
+ #stage.touch #tg{width:88px;height:88px}
+}
 #joy{display:none;position:absolute;left:max(22px,env(safe-area-inset-left,0px));bottom:20px;width:140px;height:140px;border-radius:50%;background:rgba(22,14,8,.35);border:2px solid var(--line);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,162,58,.55);border:2px solid rgba(255,255,255,.45);pointer-events:none}
 #ta{display:none}
@@ -176,6 +211,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
       <button id="go" type="button">Démarrer la moto</button>
     </div>
   </div>
+  <div id="rotateNotice" hidden><div class="inner">TOURNE TON TÉLÉPHONE<br>À L’HORIZONTALE<small>COTONOU LiVe est conçu pour être joué en mode paysage. Le jeu reprendra dès que l’écran sera horizontal.</small></div></div>
   <pre id="err"></pre>
   <div id="load"><span>Chargement de Cotonou…</span><small id="loadmsg">Préparation des textures</small></div>
 </div>
