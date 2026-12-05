@@ -384,8 +384,6 @@ function updateMission(dt,t){
   if(leaver){const l=leaver;l.t+=dt;const k=clamp(l.t/3,0,1);l.H.g.position.set(lerp(l.from.x,l.to.x,k),lerp(P.y+.4,.3,clamp(l.t/.5,0,1)),lerp(l.from.z,l.to.z,k));l.H.g.rotation.y=Math.atan2(l.to.x-l.from.x,l.to.z-l.from.z);walkPose(l.H,l.t*9,.6,.8);if(l.t>3){scene.remove(l.H.g);leaver=null;}}
   hint=updateClients(dt,t,sp)||hint;
   if(trip){trip.t+=dt;trip.dist+=Math.hypot(P.x-lx0,P.z-lz0);}lx0=P.x;lz0=P.z;
-  hint=updateClients(dt,t,sp)||hint;
-  if(trip){trip.t+=dt;trip.dist+=Math.hypot(P.x-lx0,P.z-lz0);}lx0=P.x;lz0=P.z;
   if(!trip){
   }else if(!mountAnim){
     const d=Math.hypot(trip.dest.x-P.x,trip.dest.z-P.z);
@@ -540,7 +538,7 @@ function frame0(now){
   }
 }
 function start(){
-  $('title').hidden=true;$('hud').hidden=false;running=true;tryLandscape();initAudio();if(ac&&ac.state==='suspended')ac.resume();gameHour=17.67;
+  $('title').classList.add('hide');$('hud').hidden=false;running=true;tryLandscape();initAudio();if(ac&&ac.state==='suspended')ac.resume();gameHour=17.67;
   toast('Bienvenue à Cotonou ! Trouve ton premier client.','');
   if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)$('touch').style.display='block';}
 $('go').addEventListener('click',start);
