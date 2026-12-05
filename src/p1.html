@@ -189,6 +189,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
  #stage.touch #ta{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:calc(20px + clamp(62px,15vh,76px));width:50px;height:50px}
 }
 
+/* L'attribut hidden doit rester prioritaire sur #title { display:flex }. */
+#title[hidden]{display:none!important;pointer-events:none!important}
 </style>
 
 <div id="stage">
