@@ -547,7 +547,8 @@ function frame0(now){
 }
 async function start(){
   if(isTouch&&!(await tryLandscape())){applyLayout();toast('Mets le téléphone à l’horizontale pour jouer.','info');return;}
-  $('title').hidden=true;$('hud').hidden=false;running=true;initAudio();if(ac&&ac.state==='suspended')ac.resume();gameHour=17.67;
+  const intro=$('title');intro.hidden=true;intro.style.display='none';intro.style.pointerEvents='none';
+  $('hud').hidden=false;running=true;initAudio();if(ac&&ac.state==='suspended')ac.resume();gameHour=17.67;
   toast('Bienvenue à Cotonou ! Trouve ton premier client.','');
   if(isTouch)$('touch').style.display='block';}
 $('go').addEventListener('click',start);
