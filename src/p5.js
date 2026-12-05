@@ -443,14 +443,23 @@ const rainMat=new T.LineBasicMaterial({color:0xcfd8e0,transparent:true,opacity:.
 const rainLines=new T.LineSegments(rainGeo,rainMat);rainLines.frustumCulled=false;rainLines.visible=false;scene.add(rainLines);
 function applyQuality(){resScale=[.6,.8,1][quality];sunL.castShadow=quality>0;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
 document.querySelectorAll('#q button').forEach(b=>b.addEventListener('click',()=>{quality=+b.dataset.q;applyQuality();}));applyQuality();
-/* ---- mode paysage : pivote l'écran si le téléphone est tenu en portrait ---- */
+/* ---- orientation paysage native : aucun pivot artificiel de l'interface ---- */
 let rotMode=false;const isTouch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window);
-function applyLayout(){const W=innerWidth,H=innerHeight,portrait=H>W*1.02;rotMode=portrait;stage.classList.toggle('touch',isTouch);
-  if(portrait){stage.classList.add('rot');stage.style.width=H+'px';stage.style.height=W+'px';stage.style.transform='translateX('+W+'px) rotate(90deg)';}
-  else{stage.classList.remove('rot');stage.style.width='';stage.style.height='';stage.style.transform='';}
-  stage.classList.toggle('compact',(portrait?W:H)<=560);resize();}
+function applyLayout(){const W=innerWidth,H=innerHeight,portrait=H>W;rotMode=false;stage.classList.toggle('touch',isTouch);
+  stage.classList.remove('rot');stage.style.width='';stage.style.height='';stage.style.transform='';
+  stage.classList.toggle('compact',Math.min(W,H)<=420);
+  const notice=$('rotateNotice');if(notice)notice.hidden=!(isTouch&&portrait);
+  resize();}
 addEventListener('resize',applyLayout);addEventListener('orientationchange',()=>setTimeout(applyLayout,150));applyLayout();
-function tryLandscape(){try{const el=document.documentElement,p=el.requestFullscreen?el.requestFullscreen():null;Promise.resolve(p).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}}
+async function tryLandscape(){
+  try{
+    const el=document.documentElement;
+    if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen();
+    if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');
+  }catch(e){}
+  applyLayout();
+  return innerWidth>=innerHeight;
+}
 /* joystick gauche = direction */
 {const joy=$('joy'),knob=$('knob');let jid=null;
   const mv=e=>{const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lx=rotMode?dy:dx,Rr=r.width/2-10;let a=clamp(lx/Rr,-1,1);if(Math.abs(a)<.1)a=0;touch.ax=a;knob.style.transform='translateX('+(a*Rr*.75)+'px)';};
@@ -506,12 +515,12 @@ function frame0(now){
   {const ha=P.th-P.vis;headlamp.position.set(P.x+Math.sin(ha)*.85,P.y+1.05,P.z+Math.cos(ha)*.85);headlamp.target.position.set(P.x+Math.sin(ha)*16,P.y,P.z+Math.cos(ha)*16);beamP.position.set(P.x,P.y+.1,P.z);beamP.rotation.y=ha;beamP.visible=!P.crash;}
   if(beacon.visible){beacon.rotation.y+=dt;const s=1+Math.sin(tAbs*3)*.06;beacon.scale.set(s,1,s);ring.scale.set(s,1,s);}
   /* caméra */
-  const f=V(Math.sin(P.th),0,Math.cos(P.th));let want,look,fov=56+Math.min(Math.abs(P.v),22)*.5;
+  const f=V(Math.sin(P.th),0,Math.cos(P.th));let want,look,fov=62+Math.min(Math.abs(P.v),22)*.35;
   const fp=running&&camMode===2&&!P.crash;bike.rider.headG.visible=!fp;
   if(!running){orbit+=dt*.18;const ang=P.th+Math.PI-.5+Math.sin(orbit)*.9;want=V(P.x+Math.sin(ang)*6.5,2+Math.sin(orbit*1.3)*.4,P.z+Math.cos(ang)*6.5);look=V(P.x,1.1,P.z);}
-  else if(fp){bike.g.updateMatrixWorld(true);want=bike.rider.headG.localToWorld(V(0,.77,.09));look=want.clone().addScaledVector(f,10);look.y-=.5-(Math.random()-.5)*.01*Math.min(Math.abs(P.v)/10,1);fov=66+Math.min(Math.abs(P.v),22)*.6;}
-  else{if(zoomDir)zoomT*=Math.exp(zoomDir*dt*.9);zoomT=clamp(zoomT,.55,4.5);zoom+=(zoomT-zoom)*(1-Math.exp(-dt*6));const zf=zoom,sp2=Math.abs(P.v),dist=[7.6,14][camMode]*zf+sp2*.08*Math.min(zf,1.5),hgt=[2.8,8][camMode]*(.55+.45*zf)+Math.max(0,zf-1)*(camMode===0?2.2:3)+(sp2>12?.2:0);
-    want=V(P.x-f.x*dist,P.y+hgt,P.z-f.z*dist);look=V(P.x+f.x*(camMode===1?6:7.5),P.y+1.2+(zf-1)*.5,P.z+f.z*(camMode===1?6:7.5));
+  else if(fp){bike.g.updateMatrixWorld(true);want=bike.rider.headG.localToWorld(V(0,.77,.09));look=want.clone().addScaledVector(f,10);look.y-=.5-(Math.random()-.5)*.01*Math.min(Math.abs(P.v)/10,1);fov=70+Math.min(Math.abs(P.v),22)*.4;}
+  else{if(zoomDir)zoomT*=Math.exp(zoomDir*dt*.9);zoomT=clamp(zoomT,.55,4.5);zoom+=(zoomT-zoom)*(1-Math.exp(-dt*6));const zf=zoom,sp2=Math.abs(P.v),dist=[9.2,16][camMode]*zf+sp2*.08*Math.min(zf,1.5),hgt=[3.4,9][camMode]*(.55+.45*zf)+Math.max(0,zf-1)*(camMode===0?2.2:3)+(sp2>12?.2:0);
+    want=V(P.x-f.x*dist,P.y+hgt,P.z-f.z*dist);look=V(P.x+f.x*(camMode===1?9:10),P.y+1.25+(zf-1)*.5,P.z+f.z*(camMode===1?9:10));
     if(want.y<9){const dx=want.x-P.x,dz=want.z-P.z;let tp=1;for(let sc=1;sc>=.25;sc-=.15){const x=P.x+dx*sc,z=P.z+dz*sc;let hit=false;for(const c of nearCols(colB,x,z)){if(x>c.x0-.25&&x<c.x1+.25&&z>c.z0-.25&&z<c.z1+.25){hit=true;break;}}if(!hit)for(const c of nearCols(treeB,x,z)){if(Math.hypot(x-c.x,z-c.z)<c.r+.4){hit=true;break;}}tp=sc;if(!hit)break;}want.x=P.x+dx*tp;want.z=P.z+dz*tp;want.y=Math.max(want.y,P.y+1.1);}
     if(P.crash&&rags[0]){look.copy(rags[0].g.position).y+=.6;}
     if(!onRoad(P.x,P.z)&&sp2>4)shake=Math.min(1,shake+dt*3);else shake=Math.max(0,shake-dt*4);want.y+=(Math.random()-.5)*.07*shake+(Math.random()-.5)*.012*Math.min(sp2/15,1);}
@@ -539,10 +548,11 @@ function frame0(now){
       windN.g.gain.setTargetAtTime(Math.min(.05,sp4*.0028)+rain*.04,n2,.15);windN.f.frequency.setTargetAtTime(500+sp4*60,n2,.2);}
   }
 }
-function start(){
-  $('title').hidden=true;$('hud').hidden=false;running=true;tryLandscape();initAudio();if(ac&&ac.state==='suspended')ac.resume();gameHour=17.67;
+async function start(){
+  if(isTouch&&!(await tryLandscape())){applyLayout();toast('Mets le téléphone à l’horizontale pour jouer.','info');return;}
+  $('title').hidden=true;$('hud').hidden=false;running=true;initAudio();if(ac&&ac.state==='suspended')ac.resume();gameHour=17.67;
   toast('Bienvenue à Cotonou ! Trouve ton premier client.','');
-  if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)$('touch').style.display='block';}
+  if(isTouch)$('touch').style.display='block';}
 $('go').addEventListener('click',start);
 $('go').addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();start();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const kk in keys)keys[kk]=false;hornOff();}});
