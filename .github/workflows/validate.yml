@@ -1,0 +1,15 @@
+name: Validate Cotonou LiVe
+on:
+  pull_request:
+  push:
+    branches: [main, feat/realistic-character-models]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate assembled game and JavaScript syntax
+        run: node scripts/validate.mjs
