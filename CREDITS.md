@@ -1,0 +1,39 @@
+# Crédits et licences — Cotonou LiVe
+
+Toutes les ressources externes utilisées dans ce projet sont listées ici avec leur
+licence d'origine. Aucune ressource n'est utilisée sans être créditée.
+
+## Données de ville
+
+### OpenStreetMap — réseau routier réel de Cotonou
+
+- **Fichier concerné** : `assets/data/roads.json`
+- **Source** : OpenStreetMap, API OSM 0.6
+  (`https://api.openstreetmap.org/api/0.6/map?bbox=2.415,6.355,2.446,6.378`),
+  extrait le 2026-12-05.
+- **Auteur** : © OpenStreetMap contributors
+- **Licence** : Open Data Commons Open Database License (**ODbL 1.0**)
+  <https://opendatacommons.org/licenses/odbl/1-0/>
+- **Attribution obligatoire** : « © OpenStreetMap contributors, ODbL 1.0 »
+- **Conséquences** : la base dérivée (le graphe routier extrait) reste sous ODbL.
+  Si le jeu redistribue cette base, elle doit rester sous ODbL et l'attribution
+  doit apparaître dans le jeu et ici. Le code du jeu, lui, n'est pas concerné.
+- **Détail de l'extraction** : `tools/build-roads.py` (projection locale en mètres,
+  découpage aux carrefours, simplification Douglas-Peucker à 0,4 m). Le fichier
+  n'est pas édité à la main : il est régénéré par cet outil.
+
+## Outils
+
+- `tools/build-roads.py`, `tools/render-roads.py`, `tools/r2-plan.py` :
+  Python 3 + Pillow (licence HPND/PIL Software License).
+- `tools/r2-dump.js` : Node.js (licence MIT).
+- Three.js **r128** (chargé depuis cdnjs) — licence MIT,
+  © three.js authors, <https://threejs.org>.
+- Tuiles de contrôle OpenStreetMap utilisées uniquement pour les captures de
+  vérification (non redistribuées dans le jeu) — © OpenStreetMap contributors.
+
+## Ressources à venir
+
+Les textures PBR (asphalte, pavés, latérite, béton) et les modèles 3D
+(personnages, motos) ne sont **pas encore intégrés**. Chacun sera ajouté ici
+avec son auteur et sa licence au moment de son intégration.
