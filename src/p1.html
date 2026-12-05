@@ -173,6 +173,22 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
  #stage.touch #joy{width:132px;height:132px}
  #stage.touch #tg{width:88px;height:88px}
 }
+
+/* Corrections finales phase 1 : priorité des commandes sur les règles compactes. */
+@media (orientation:landscape) and (max-height:520px){
+ #stage #joy{left:max(14px,env(safe-area-inset-left,0px));bottom:12px;width:clamp(96px,23vh,126px);height:clamp(96px,23vh,126px)}
+ #stage #knob{width:48px;height:48px;margin:-24px 0 0 -24px}
+ #stage.compact .wallet{min-width:104px;padding:5px 8px}
+ #stage.compact .mapwrap{width:clamp(66px,15vh,86px)}
+ #stage.compact #gauge{left:auto;right:28%;bottom:5px;transform:none;width:clamp(76px,18vh,100px)}
+ #stage.compact .mission{top:76px;right:max(12px,env(safe-area-inset-right,0px));max-width:clamp(150px,26vw,230px)}
+ #stage.compact #hint{bottom:clamp(82px,17vh,104px);font-size:13px}
+ #stage.touch #tg{right:max(14px,env(safe-area-inset-right,0px));bottom:12px;width:clamp(72px,17vh,88px);height:clamp(72px,17vh,88px)}
+ #stage.touch #tb{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:12px;width:clamp(62px,15vh,76px);height:clamp(62px,15vh,76px)}
+ #stage.touch #th{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(20px + clamp(72px,17vh,88px));width:48px;height:48px}
+ #stage.touch #ta{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:calc(20px + clamp(62px,15vh,76px));width:50px;height:50px}
+}
+
 </style>
 
 <div id="stage">
