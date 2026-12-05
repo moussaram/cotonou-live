@@ -258,7 +258,7 @@ function sphNormals(g,cx,cy,cz){const p=g.attributes.position.array,n=g.attribut
 const stage=$('stage'),canvas=$('c');
 const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'});
 const baseDPR=Math.min(window.devicePixelRatio||1,mobile?1.5:2);let resScale=1;
-renderer.outputEncoding=SRGB;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputEncoding=SRGB;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();
 scene.fog=new T.Fog(0xffa060,70,420);
@@ -295,15 +295,18 @@ const starGeo=new T.BufferGeometry();{const p=[];for(let i=0;i<700;i++){const a=
 const starMat=new T.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false});
 const stars=new T.Points(starGeo,starMat);scene.add(stars);
 const KEYS=[ // heure, haut, horizon, hémi ciel, hémi sol, int hémi, couleur soleil, int soleil, nuit
- [0,0x050a1c,0x16223f,0x34467a,0x15111a,.7,0x8aa0ff,.35,1],
- [5,0x050a1c,0x16223f,0x34467a,0x15111a,.7,0x8aa0ff,.35,1],
- [6.2,0x3a5a9a,0xf2a07a,0x8aa0c8,0x3a2a24,.8,0xffb070,.8,.3],
- [8,0x3d86d6,0xbfe0f5,0xc4daf0,0x7a6a55,1.0,0xfff2dd,1.0,0],
- [16,0x3d86d6,0xbfe0f5,0xc4daf0,0x7a6a55,1.0,0xfff2dd,1.0,0],
- [17.6,0x4a5f9a,0xff9a45,0xe0a884,0x4a3328,.9,0xff9a3a,.95,.08],
- [18.6,0x1c2550,0xe0604a,0x7a6a95,0x2a1c20,.7,0xff6a3a,.45,.6],
- [19.7,0x070d24,0x2a2a52,0x34467a,0x15111a,.7,0x8aa0ff,.35,1],
- [24,0x050a1c,0x16223f,0x34467a,0x15111a,.7,0x8aa0ff,.35,1]];
+ /* Cotonou : ciel pâle et brumeux en journée, lumière très diffuse, ombres douces (cf. photos) */
+ [0,0x0a1430,0x1b2a4a,0x40558a,0x1a1622,.9,0x9db4ff,.34,1],
+ [4.8,0x0a1430,0x1b2a4a,0x40558a,0x1a1622,.9,0x9db4ff,.34,1],
+ [6.1,0x4e6fa8,0xefb492,0x9fb6cf,0x4a382e,.95,0xffbe92,.7,.25],
+ [7.2,0x74a6d6,0xdfeaf2,0xd2e2ef,0x8c7b61,1.05,0xfff3e0,.85,0],
+ [10,0x6ba3d6,0xd7e5ee,0xd2e4f2,0x8f8168,1.15,0xfffaf0,1.0,0],
+ [14,0x6ba3d6,0xd7e5ee,0xd2e4f2,0x8f8168,1.15,0xfffaf0,1.0,0],
+ [16.4,0x7fabd4,0xe9e2d2,0xdae4e6,0x8c7b61,1.1,0xfff0cf,.92,.03],
+ [17.6,0x6b83b4,0xffb277,0xd9ae92,0x5a4032,.95,0xff9a4a,.7,.35],
+ [18.8,0x25305e,0xe2775a,0x8a7a9c,0x30202a,.8,0xff7a4a,.42,.72],
+ [19.8,0x0c1738,0x2a2f58,0x40558a,0x1a1622,.9,0x9db4ff,.34,1],
+ [24,0x0a1430,0x1b2a4a,0x40558a,0x1a1622,.9,0x9db4ff,.34,1]];
 const cA=new T.Color(),cB=new T.Color();
 function mixKey(h){let i=0;while(i<KEYS.length-2&&h>=KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1],t=clamp((h-a[0])/(b[0]-a[0]),0,1);
   const c=k=>cA.set(a[k]).lerp(cB.set(b[k]),t).clone();return{top:c(1),hor:c(2),hs:c(3),hg:c(4),hi:lerp(a[5],b[5],t),sc:c(6),si:lerp(a[7],b[7],t),n:lerp(a[8],b[8],t)};}
@@ -318,7 +321,7 @@ function updateEnv(k,sd){envMat.uniforms.top.value.copy(k.top).convertSRGBToLine
 
 /* ---------- textures ---------- */
 const asphaltTex=ctex(256,512,(g,w,h)=>{
-  g.fillStyle='#303034';g.fillRect(0,0,w,h);
+  g.fillStyle='#414247';g.fillRect(0,0,w,h);
   for(let i=0;i<16;i++){g.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,255,255')+','+(.03+Math.random()*.05)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,20+Math.random()*60,30+Math.random()*90,Math.random()*3,0,7);g.fill();}
   noise(g,w,h,6000,.03,.15,1.6);
   for(const cx of [64,192])for(const ox of [-17,17]){const gr=g.createLinearGradient(cx+ox-10,0,cx+ox+10,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.18)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(cx+ox-10,0,20,h);}
@@ -328,7 +331,7 @@ const asphaltTex=ctex(256,512,(g,w,h)=>{
   g.fillStyle='rgba(236,232,220,.92)';g.fillRect(14,0,3,h);g.fillRect(w-17,0,3,h);for(const y of [20,270])g.fillRect(w/2-2,y,4,150);
   g.fillStyle='rgba(50,50,54,.85)';for(let i=0;i<320;i++){const x=pick([14,15,16,w-17,w-16,w-15,w/2-2,w/2,w/2+1]);g.fillRect(x,Math.random()*h,2+Math.random()*2,1+Math.random()*9);}
 });
-const plainAsphalt=ctex(256,256,(g,w,h)=>{g.fillStyle='#303034';g.fillRect(0,0,w,h);for(let i=0;i<10;i++){g.fillStyle='rgba(0,0,0,'+(.04+Math.random()*.06)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,30+Math.random()*60,20+Math.random()*60,Math.random()*3,0,7);g.fill();}
+const plainAsphalt=ctex(256,256,(g,w,h)=>{g.fillStyle='#414247';g.fillRect(0,0,w,h);for(let i=0;i<10;i++){g.fillStyle='rgba(0,0,0,'+(.04+Math.random()*.06)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,30+Math.random()*60,20+Math.random()*60,Math.random()*3,0,7);g.fill();}
   noise(g,w,h,4000,.03,.14,1.6);for(let i=0;i<6;i++){const x=Math.random()*w,gr=g.createLinearGradient(x-12,0,x+12,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,.16)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-12,0,24,h);}});
 const lateriteTex=ctex(512,512,(g,w,h)=>{g.fillStyle='#9b6a45';g.fillRect(0,0,w,h);for(let i=0;i<40;i++){g.fillStyle='rgba('+(Math.random()<.5?'60,30,12':'210,150,100')+','+(.05+Math.random()*.08)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,20+Math.random()*70,10+Math.random()*40,Math.random()*3,0,7);g.fill();}
   noise(g,w,h,9000,.04,.2,2);g.strokeStyle='rgba(110,120,50,.5)';g.lineWidth=1;for(let i=0;i<120;i++){const x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*6,y-4-Math.random()*8);g.stroke();}});
@@ -939,7 +942,7 @@ const P={x:120,y:0,z:-3.5,th:-Math.PI/2,v:0,steer:0,vis:0,lean:0,pitch:0,fuel:10
   cF:.03,vF:0,cR:.03,vR:0,kicks:[],lock:0,crash:null,prevX:120,prevZ:-3.5,acc:0,thr:0,brk:0,slip:0};
 P.hp=100;P.stat={trips:0,earn:0};P.hist=[];P.total=0;P.day=1;P.spent=0;
 const GMAX=[0,7,12,17,22],GACC=[0,5.8,4.6,3.5,2.6];
-let rain=0,rainT=0,wet=0,wxT=70,evT=75,prevHr=17.67,saveT=8,quality=mobile?1:2;
+let rain=0,rainT=0,wet=0,wxT=70,evT=75,prevHr=9.5,saveT=8,quality=mobile?1:2;
 let zoom=1,zoomT=1,zoomDir=0,presetI=1;const ZP=[.62,1,2.1,4];
 function cyclePreset(){presetI=(presetI+1)%4;zoomT=ZP[presetI];toast(['Vue rapprochée','Vue normale','Vue éloignée','Vue panoramique'][presetI],'info');}
 const keys={},touch={l:0,r:0,g:0,b:0,h:0,ax:0};let camMode=0,running=false,muted=false;
@@ -1290,7 +1293,7 @@ addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space'||e.code==='K
 {const gc2=document.createElement('canvas');gc2.width=gc2.height=128;const g2=gc2.getContext('2d'),id=g2.createImageData(128,128);for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255;}g2.putImageData(id,0,0);$('grain').style.backgroundImage='url('+gc2.toDataURL()+')';}
 
 /* ---- boucle ---- */
-let camPos=V(0,3,0),camLook=V(0,1,0),orbit=0,last=performance.now(),tAbs=0,first=true,shake=0,gameHour=17.67,night=0,envH=-99,fpsAvg=16,lowT=0,tmpC=new T.Color();
+let camPos=V(0,3,0),camLook=V(0,1,0),orbit=0,last=performance.now(),tAbs=0,first=true,shake=0,gameHour=9.5,night=0,envH=-99,fpsAvg=16,lowT=0,tmpC=new T.Color();
 const RN=mobile?450:1000,rdx=new Float32Array(RN),rdy=new Float32Array(RN),rdz=new Float32Array(RN);
 for(let i=0;i<RN;i++){rdx[i]=(Math.random()-.5)*34;rdy[i]=Math.random()*22-2;rdz[i]=(Math.random()-.5)*34;}
 const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(RN*6),3));
@@ -1331,7 +1334,7 @@ function frame0(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;tAbs+=dt;
   fpsAvg=lerp(fpsAvg,dt*1000,.03);
   if(fpsAvg>30){lowT+=dt;if(lowT>3&&resScale>.6){resScale=Math.max(.6,resScale-.1);resize();lowT=0;}}else lowT=Math.max(0,lowT-dt);
-  if(running){gameHour=(gameHour+dt/110)%24;lightPhase+=dt;}else gameHour=(gameHour+dt/600)%24;
+  if(running){gameHour=(gameHour+dt/1200)%24;lightPhase+=dt;}else gameHour=(gameHour+dt/600)%24;
   if(running){wxT-=dt;if(wxT<=0){rainT=rainT>0?0:(Math.random()<.5?R(.6,1):0);wxT=R(70,150);if(rainT>0)toast('La pluie arrive sur Cotonou','info');}
     evT-=dt;if(evT<=0&&!P.crash&&!dlg){evT=R(70,130);randomEvent();}if(jamT>0){jamT-=dt;if(jamT<=0)jam=1;}}
   if(gameHour<prevHr-12)newDay();prevHr=gameHour;saveT-=dt;if(running&&saveT<=0){saveT=8;save();}
@@ -1339,8 +1342,8 @@ function frame0(now){
   const k=mixKey(gameHour);night=k.n;
   const a=(gameHour-6)/12*Math.PI,sd=V(Math.cos(a),Math.sin(a)*.55,-.25).normalize(),md2=sd.y>-.02?sd.clone():V(-sd.x,-sd.y,sd.z).normalize();
   if(Math.abs(gameHour-envH)>.35||envH<-50){envH=gameHour;updateEnv(k,sd);const ei=lerp(.75,.2,night);for(const m of stdAll)m.envMapIntensity=ei;}
-  skyMat.uniforms.top.value.copy(k.top);skyMat.uniforms.bot.value.copy(k.hor);skyMat.uniforms.sunDir.value.copy(sd);skyMat.uniforms.sunCol.value.copy(k.sc);skyMat.uniforms.time.value=tAbs;skyMat.uniforms.cover.value=Math.min(1,.85-night*.45+rain*.2);roadMat.color.setRGB(1-.4*wet,1-.4*wet,1-.4*wet);scene.fog.near=70-30*rain;scene.fog.far=420-190*rain;
-  scene.fog.color.copy(k.hor).convertSRGBToLinear();
+  skyMat.uniforms.top.value.copy(k.top);skyMat.uniforms.bot.value.copy(k.hor);skyMat.uniforms.sunDir.value.copy(sd);skyMat.uniforms.sunCol.value.copy(k.sc);skyMat.uniforms.time.value=tAbs;skyMat.uniforms.cover.value=Math.min(1,.42+rain*.4-night*.3);roadMat.color.setRGB(1-.4*wet,1-.4*wet,1-.4*wet);scene.fog.near=58-25*rain;scene.fog.far=(660-260*rain)*(1-.42*night);
+  scene.fog.color.copy(k.hor).convertSRGBToLinear();renderer.toneMappingExposure=1.08-.08*night;
   hemi.color.copy(k.hs).convertSRGBToLinear();hemi.groundColor.copy(k.hg).convertSRGBToLinear();hemi.intensity=k.hi*1.1*(1-.3*rain);
   sunL.color.copy(k.sc).convertSRGBToLinear();sunL.intensity=k.si*1.9*(1-.65*rain);
   sunL.position.set(P.x+md2.x*150,Math.max(30,md2.y*150+30),P.z+md2.z*150);sunL.target.position.set(P.x,0,P.z);
@@ -1395,7 +1398,7 @@ function frame0(now){
   }
 }
 function start(){
-  $('title').classList.add('hide');$('hud').hidden=false;running=true;tryLandscape();initAudio();if(ac&&ac.state==='suspended')ac.resume();gameHour=17.67;
+  $('title').classList.add('hide');$('hud').hidden=false;running=true;tryLandscape();initAudio();if(ac&&ac.state==='suspended')ac.resume();gameHour=9.5;prevHr=9.5;
   toast('Bienvenue à Cotonou ! Trouve ton premier client.','');
   if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)$('touch').style.display='block';}
 $('go').addEventListener('click',start);
