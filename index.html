@@ -1,5 +1,6 @@
 <title>Cotonou LiVe</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
 /* Layout : scène 3D plein écran filmée, HUD discret sur les bords (portefeuille, carte, course, compteur de moto).
@@ -16,7 +17,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #stage{position:absolute;inset:0;background:var(--bg);overflow:hidden}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,0,0,.5) 100%)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,0,0,.22) 100%)}
 #grain{position:absolute;inset:-60px;opacity:.09;mix-blend-mode:overlay;animation:gr .5s steps(5) infinite}
 @keyframes gr{0%{transform:translate(0,0)}20%{transform:translate(-18px,10px)}40%{transform:translate(14px,-22px)}60%{transform:translate(-30px,-8px)}80%{transform:translate(22px,26px)}100%{transform:translate(0,0)}}
 #glare{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at var(--gx,50%) var(--gy,40%),rgba(255,214,150,.9) 0,rgba(255,170,80,.35) 14%,rgba(255,140,60,0) 42%)}
@@ -92,7 +93,41 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #q button{pointer-events:auto;font:700 15px var(--body);padding:8px 12px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer}
 #q button.on{background:var(--jaune);color:#1a0e04}
 
-#stage.rot{inset:auto;left:0;top:0;transform-origin:0 0}
+#rotateNotice{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;background:rgba(8,8,10,.96);color:#fff4e0;font:700 clamp(20px,4vw,30px) var(--display);letter-spacing:.03em}
+#rotateNotice[hidden]{display:none}
+#rotateNotice .inner{max-width:520px}
+#rotateNotice small{display:block;margin-top:12px;font:600 16px/1.4 var(--body);color:var(--muted)}
+@media (orientation:landscape) and (max-height:520px){
+ #hud{padding-block:6px}
+ #hud .card{padding:5px 9px}
+ #hud .wallet{min-width:112px}
+ #hud .money{font-size:18px}
+ #hud .rank,#hud #daily{display:none}
+ #hud .stars{font-size:12px;min-height:0}
+ #hud .sub{font-size:11px;margin-top:1px}
+ #hud .mapwrap{width:clamp(66px,15vh,92px)}
+ #hud #clock{font-size:11px;bottom:-8px}
+ #hud .mission{max-width:clamp(150px,26vw,230px);padding:5px 8px}
+ #hud .mission .t{font-size:10px}
+ #hud .mission .d{font-size:13px}
+ #hud .mission .r{font-size:12px;margin-top:2px}
+ #hud #gauge{width:clamp(78px,19vh,112px)}
+ #hud #hint{bottom:clamp(86px,17vh,108px);font-size:13px}
+ #joy{left:max(14px,env(safe-area-inset-left,0px));bottom:12px;width:clamp(96px,23vh,126px);height:clamp(96px,23vh,126px)}
+ #knob{width:48px;height:48px;margin:-24px 0 0 -24px}
+ #stage.touch #tg{right:max(14px,env(safe-area-inset-right,0px));bottom:12px;width:clamp(72px,17vh,88px);height:clamp(72px,17vh,88px)}
+ #stage.touch #tb{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:12px;width:clamp(62px,15vh,76px);height:clamp(62px,15vh,76px)}
+ #stage.touch #th{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(20px + clamp(72px,17vh,88px));width:48px;height:48px}
+ #stage.touch #ta{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:calc(20px + clamp(62px,15vh,76px));width:50px;height:50px}
+ #stage.compact .mission{top:76px;right:max(12px,env(safe-area-inset-right,0px))}
+ #stage.compact #gauge{left:auto;right:28%;bottom:5px;transform:none}
+ #stage.compact #neg{top:42px;width:min(340px,40vw)}
+ #stage.compact #phone{top:74px}
+}
+@media (orientation:landscape) and (min-height:521px){
+ #stage.touch #joy{width:132px;height:132px}
+ #stage.touch #tg{width:88px;height:88px}
+}
 #joy{display:none;position:absolute;left:max(22px,env(safe-area-inset-left,0px));bottom:20px;width:140px;height:140px;border-radius:50%;background:rgba(22,14,8,.35);border:2px solid var(--line);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,162,58,.55);border:2px solid rgba(255,255,255,.45);pointer-events:none}
 #ta{display:none}
@@ -122,6 +157,41 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #stage.compact #neg button,#stage.compact #phone button{font-size:14px;min-height:36px;padding:4px 6px}
 #stage.compact #phone{top:92px;left:max(16px,env(safe-area-inset-left,0px));right:auto;width:200px;font-size:13px;padding:7px 9px}
 #stage.compact #hist{max-height:80%}
+
+/* Surcharges finales : priorités des règles paysage après les styles compacts généraux. */
+@media (orientation:landscape) and (max-height:520px){
+ #stage #joy{left:max(14px,env(safe-area-inset-left,0px));bottom:12px;width:clamp(96px,23vh,126px);height:clamp(96px,23vh,126px)}
+ #stage #knob{width:48px;height:48px;margin:-24px 0 0 -24px}
+ #stage.touch #tg{right:max(14px,env(safe-area-inset-right,0px));bottom:12px;width:clamp(72px,17vh,88px);height:clamp(72px,17vh,88px)}
+ #stage.touch #tb{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:12px;width:clamp(62px,15vh,76px);height:clamp(62px,15vh,76px)}
+ #stage.touch #th{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(20px + clamp(72px,17vh,88px));width:48px;height:48px}
+ #stage.touch #ta{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:calc(20px + clamp(62px,15vh,76px));width:50px;height:50px}
+ #stage.compact .mission{top:76px;right:max(12px,env(safe-area-inset-right,0px))}
+ #stage.compact #gauge{left:auto;right:28%;bottom:5px;transform:none}
+}
+@media (orientation:landscape) and (min-height:521px){
+ #stage.touch #joy{width:132px;height:132px}
+ #stage.touch #tg{width:88px;height:88px}
+}
+
+/* Corrections finales phase 1 : priorité des commandes sur les règles compactes. */
+@media (orientation:landscape) and (max-height:520px){
+ #stage #joy{left:max(14px,env(safe-area-inset-left,0px));bottom:12px;width:clamp(96px,23vh,126px);height:clamp(96px,23vh,126px)}
+ #stage #knob{width:48px;height:48px;margin:-24px 0 0 -24px}
+ #stage.compact .wallet{min-width:104px;padding:5px 8px}
+ #stage.compact .mapwrap{width:clamp(66px,15vh,86px)}
+ #stage.compact #gauge{left:auto;right:28%;bottom:5px;transform:none;width:clamp(76px,18vh,100px)}
+ #stage.compact .mission{top:76px;right:max(12px,env(safe-area-inset-right,0px));max-width:clamp(150px,26vw,230px)}
+ #stage.compact #hint{bottom:clamp(82px,17vh,104px);font-size:13px}
+ #stage.touch #tg{right:max(14px,env(safe-area-inset-right,0px));bottom:12px;width:clamp(72px,17vh,88px);height:clamp(72px,17vh,88px)}
+ #stage.touch #tb{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:12px;width:clamp(62px,15vh,76px);height:clamp(62px,15vh,76px)}
+ #stage.touch #th{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(20px + clamp(72px,17vh,88px));width:48px;height:48px}
+ #stage.touch #ta{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:calc(20px + clamp(62px,15vh,76px));width:50px;height:50px}
+}
+
+
+/* Intro masquée sans exception après le démarrage. */
+#title[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 
 <div id="stage">
@@ -176,6 +246,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
       <button id="go" type="button">Démarrer la moto</button>
     </div>
   </div>
+  <div id="rotateNotice" hidden><div class="inner">TOURNE TON TÉLÉPHONE<br>À L’HORIZONTALE<small>COTONOU LiVe est conçu pour être joué en mode paysage. Le jeu reprendra dès que l’écran sera horizontal.</small></div></div>
   <pre id="err"></pre>
   <div id="load"><span>Chargement de Cotonou…</span><small id="loadmsg">Préparation des textures</small></div>
 </div>
@@ -706,11 +777,23 @@ function makeHuman(o){
   const BT=new Batch(),tg=new T.CylinderGeometry(.165,.145,.55,12);tg.scale(1.2,1,.78);BT.add(tg,topM,0,.30,0);
   BT.add(SG(.07,8,6),o.sleeve===false?skinM:topM,-.205,.55,0);BT.add(SG(.07,8,6),o.sleeve===false?skinM:topM,.205,.55,0);BT.add(CG(.045,.05,.1,8),skinM,0,.62,0);BT.build(H.torsoG);
   H.headG=new T.Group();H.torsoG.add(H.headG);
-  const BH2=new Batch(),hg=new T.SphereGeometry(1,14,12);hg.scale(.095,.12,.105);BH2.add(hg,skinM,0,.76,0);BH2.add(BG(.026,.04,.036),skinM,0,.745,.103);
+  const BH2=new Batch(),hg=new T.SphereGeometry(1,22,18);hg.scale(.095,.12,.105);BH2.add(hg,skinM,0,.76,0);BH2.add(BG(.026,.04,.036),skinM,0,.745,.103);
   BH2.add(SG(.022,6,5),skinM,-.098,.76,0);BH2.add(SG(.022,6,5),skinM,.098,.76,0);BH2.add(SG(.011,6,5),darkM,-.038,.78,.093);BH2.add(SG(.011,6,5),darkM,.038,.78,.093);
   const eyeW=S(0xf2efe6,.35,0),iris=S(0x1a0d07,.3,0),lipM=S(o.lip||0x4a2420,.55,0);
   for(const sx of [-1,1]){BH2.add(SG(.017,8,6),eyeW,sx*.039,.781,.088);BH2.add(SG(.0095,6,5),iris,sx*.039,.781,.103);BH2.add(BG(.04,.008,.012),hairM,sx*.039,.808,.097,sx*.12);}
   BH2.add(BG(.05,.011,.014),lipM,0,.713,.099);BH2.add(BG(.03,.006,.012),S(0x2a1210,.6,0),0,.704,.098);
+  // Détails faciaux supplémentaires : oreilles, relief du nez, narines et sourcils.
+  const earInner=S(0x6b4030,.82,0),browM=S(o.hairC||0x21140f,.9,0);
+  for(const sx of [-1,1]){
+    BH2.add(SG(.023,.036,.018),skinM,sx*.112,.755,.002);
+    BH2.add(SG(.010,.021,.006),earInner,sx*.119,.755,.014);
+    BH2.add(BG(.043,.012,.014),browM,sx*.039,.813,.094,sx*-.08);
+    BH2.add(SG(.0045,.0045,.003),S(0xffffff,.15,0),sx*.036,.783,.108);
+  }
+  BH2.add(SG(.018,.033,.026),skinM,0,.752,.112);
+  BH2.add(SG(.009,.009,.009),skinM,0,.729,.12);
+  BH2.add(SG(.005,.003,.003),darkM,-.012,.727,.126);
+  BH2.add(SG(.005,.003,.003),darkM,.012,.727,.126);
   const hair=o.hair||'short';
   if(o.helmet){const hs=new T.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI*.58);hs.scale(.135,.125,.145);BH2.add(hs,S(o.helmet,.25,.2),0,.765,-.005);BH2.add(BG(.2,.02,.05),S(o.helmet,.25,.2),0,.745,.14);}
   else if(hair==='short'){const hs=new T.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI*.55);hs.scale(.1,.105,.112);BH2.add(hs,hairM,0,.775,-.004);}
@@ -719,15 +802,28 @@ function makeHuman(o){
   if(o.cap){BH2.add(CG(.1,.105,.07,12),S(o.cap,.8,0),0,.84,0);BH2.add(BG(.14,.015,.09),S(o.cap,.8,0),0,.81,.1);}
   if(o.mask)BH2.add(BG(.15,.075,.05),S(0xf2f2f2,.9,0),0,.725,.098);
   BH2.build(H.headG);
+  // Col et coutures discrètes sur les vêtements.
+  const neck=new T.Mesh(new T.CylinderGeometry(.047,.052,.105,12),skinM);
+  neck.position.set(0,.625,0);H.torsoG.add(neck);
+  const collar=new T.Mesh(new T.TorusGeometry(.052,.009,5,16),topM);
+  collar.rotation.x=Math.PI/2;collar.position.set(0,.605,0);H.torsoG.add(collar);
+  const seamM=S(o.seam||0x8b8172,.9,0),seamGeo=new T.BoxGeometry(.006,.34,.006);
+  for(const sx of [-1,1]){const seam=new T.Mesh(seamGeo,seamM);seam.position.set(sx*.157,.29,.012);H.torsoG.add(seam);}
   if(o.skirt!==undefined){const sk=new T.Mesh(new T.CylinderGeometry(.19,.27,.88,14,1,true),WAXM[o.skirt%4]);sk.position.set(0,.55,0);sk.castShadow=true;H.g.add(sk);}
   if(o.robe){const rb=new T.Mesh(new T.CylinderGeometry(.2,.31,1.15,14,1,true),new T.MeshLambertMaterial({color:col(o.robe),side:T.DoubleSide}));rb.position.set(0,.68,0);rb.castShadow=true;H.g.add(rb);}
   const lowerM=(o.skirt!==undefined||o.robe)?skinM:botM;
   H.th=[limbMesh(botM),limbMesh(botM)];H.sh=[limbMesh(lowerM),limbMesh(lowerM)];H.ua=[limbMesh(o.sleeve===false?skinM:topM),limbMesh(o.sleeve===false?skinM:topM)];H.fa=[limbMesh(skinM),limbMesh(skinM)];
-  H.hand=[0,1].map(()=>{const m=new T.Mesh(HANDG,skinM);m.castShadow=false;return m;});H.foot=[0,1].map(()=>{const m=new T.Mesh(BG(.1,.08,.26),shoeM);m.castShadow=true;return m;});
+  H.hand=[0,1].map(()=>{const m=new T.Mesh(HANDG,skinM);m.castShadow=false;return m;});
+  H.foot=[0,1].map(()=>{const m=new T.Mesh(BG(.1,.08,.26),shoeM);m.castShadow=true;return m;});
+  H.sole=[0,1].map(()=>{const m=new T.Mesh(BG(.105,.018,.265),S(0x171717,.96,0));m.castShadow=true;H.g.add(m);return m;});
   for(const a of [H.th,H.sh,H.ua,H.fa,H.hand,H.foot])for(const m of a)H.g.add(m);
   return H;}
 const hk=V(0,0,0),hn=V(0,0,0),ha=V(0,0,0),hs=V(0,0,0),he=V(0,0,0),hw=V(0,0,0);
-function applyLeg(H,i,hip,knee,ankle){setLimb(H.th[i],hip,knee,.072);setLimb(H.sh[i],knee,ankle,.054);H.foot[i].position.set(ankle.x,ankle.y-.045,ankle.z+.05);}
+function applyLeg(H,i,hip,knee,ankle){
+  setLimb(H.th[i],hip,knee,.072);setLimb(H.sh[i],knee,ankle,.054);
+  H.foot[i].position.set(ankle.x,ankle.y-.045,ankle.z+.05);
+  if(H.sole)H.sole[i].position.set(ankle.x,ankle.y-.084,ankle.z+.05);
+}
 function applyArm(H,i,sh,el,wr){setLimb(H.ua[i],sh,el,.052);setLimb(H.fa[i],el,wr,.042);H.hand[i].position.copy(wr);}
 function fk(H,tL,tR,aL,aR,kb,eb){ // angles de balancier (rad), + vers l'avant
   for(let i=0;i<2;i++){const x=i?.1:-.1,th=i?tR:tL;hs.set(x,.93,0);hk.set(x,.93-.45*Math.cos(th),.45*Math.sin(th));const ph=th-(kb+(th<0?-th*.9:0));ha.set(x,hk.y-.44*Math.cos(ph),hk.z+.44*Math.sin(ph));applyLeg(H,i,hs,hk,ha);}
@@ -936,7 +1032,7 @@ const P={x:120,y:0,z:-3.5,th:-Math.PI/2,v:0,steer:0,vis:0,lean:0,pitch:0,fuel:10
   cF:.03,vF:0,cR:.03,vR:0,kicks:[],lock:0,crash:null,prevX:120,prevZ:-3.5,acc:0,thr:0,brk:0,slip:0};
 P.hp=100;P.stat={trips:0,earn:0};P.hist=[];P.total=0;P.day=1;P.spent=0;
 const GMAX=[0,7,12,17,22],GACC=[0,5.8,4.6,3.5,2.6];
-let rain=0,rainT=0,wet=0,wxT=70,evT=75,prevHr=17.67,saveT=8,quality=mobile?1:2;
+let rain=0,rainT=0,wet=0,wxT=70,evT=75,prevHr=12.5,saveT=8,quality=mobile?1:2;
 let zoom=1,zoomT=1,zoomDir=0,presetI=1;const ZP=[.62,1,2.1,4];
 function cyclePreset(){presetI=(presetI+1)%4;zoomT=ZP[presetI];toast(['Vue rapprochée','Vue normale','Vue éloignée','Vue panoramique'][presetI],'info');}
 const keys={},touch={l:0,r:0,g:0,b:0,h:0,ax:0};let camMode=0,running=false,muted=false;
@@ -1289,7 +1385,7 @@ addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space'||e.code==='K
 {const gc2=document.createElement('canvas');gc2.width=gc2.height=128;const g2=gc2.getContext('2d'),id=g2.createImageData(128,128);for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255;}g2.putImageData(id,0,0);$('grain').style.backgroundImage='url('+gc2.toDataURL()+')';}
 
 /* ---- boucle ---- */
-let camPos=V(0,3,0),camLook=V(0,1,0),orbit=0,last=performance.now(),tAbs=0,first=true,shake=0,gameHour=17.67,night=0,envH=-99,fpsAvg=16,lowT=0,tmpC=new T.Color();
+let camPos=V(0,3,0),camLook=V(0,1,0),orbit=0,last=performance.now(),tAbs=0,first=true,shake=0,gameHour=12.5,night=0,envH=-99,fpsAvg=16,lowT=0,tmpC=new T.Color();
 const RN=mobile?450:1000,rdx=new Float32Array(RN),rdy=new Float32Array(RN),rdz=new Float32Array(RN);
 for(let i=0;i<RN;i++){rdx[i]=(Math.random()-.5)*34;rdy[i]=Math.random()*22-2;rdz[i]=(Math.random()-.5)*34;}
 const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(RN*6),3));
@@ -1297,17 +1393,23 @@ const rainMat=new T.LineBasicMaterial({color:0xcfd8e0,transparent:true,opacity:.
 const rainLines=new T.LineSegments(rainGeo,rainMat);rainLines.frustumCulled=false;rainLines.visible=false;scene.add(rainLines);
 function applyQuality(){resScale=[.6,.8,1][quality];sunL.castShadow=quality>0;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
 document.querySelectorAll('#q button').forEach(b=>b.addEventListener('click',()=>{quality=+b.dataset.q;applyQuality();}));applyQuality();
-/* ---- mode paysage : pivote l'écran si le téléphone est tenu en portrait ---- */
+/* ---- orientation paysage native : aucun pivot artificiel de l'interface ---- */
 let rotMode=false;const isTouch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window);
-function applyLayout(){const W=innerWidth,H=innerHeight,portrait=H>W*1.02;rotMode=portrait;stage.classList.toggle('touch',isTouch);
-  if(portrait){stage.classList.add('rot');stage.style.width=H+'px';stage.style.height=W+'px';stage.style.transform='translateX('+W+'px) rotate(90deg)';}
-  else{stage.classList.remove('rot');stage.style.width='';stage.style.height='';stage.style.transform='';}
-  stage.classList.toggle('compact',(portrait?W:H)<=560);resize();}
+function applyLayout(){const W=innerWidth,H=innerHeight,portrait=H>W;rotMode=false;stage.classList.toggle('touch',isTouch);
+  stage.classList.remove('rot');stage.style.width='';stage.style.height='';stage.style.transform='';
+  stage.classList.toggle('compact',Math.min(W,H)<=420);
+  const notice=$('rotateNotice');if(notice)notice.hidden=!(isTouch&&portrait);
+  resize();}
 addEventListener('resize',applyLayout);addEventListener('orientationchange',()=>setTimeout(applyLayout,150));applyLayout();
-function tryLandscape(){try{const el=document.documentElement,p=el.requestFullscreen?el.requestFullscreen():null;Promise.resolve(p).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}}
+async function tryLandscape(){
+  try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen();}catch(e){}
+  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}
+  applyLayout();
+  return innerWidth>=innerHeight;
+}
 /* joystick gauche = direction */
 {const joy=$('joy'),knob=$('knob');let jid=null;
-  const mv=e=>{const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lx=rotMode?dy:dx,Rr=r.width/2-10;let a=clamp(lx/Rr,-1,1);if(Math.abs(a)<.1)a=0;touch.ax=a;knob.style.transform='translateX('+(a*Rr*.75)+'px)';};
+  const mv=e=>{const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lx=dx,Rr=r.width/2-10;let a=clamp(lx/Rr,-1,1);if(Math.abs(a)<.1)a=0;touch.ax=a;knob.style.transform='translateX('+(a*Rr*.75)+'px)';};
   joy.addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;try{joy.setPointerCapture(jid);}catch(x){}mv(e);});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)mv(e);});
   const up=e=>{if(e.pointerId!==jid)return;jid=null;touch.ax=0;knob.style.transform='';};['pointerup','pointercancel'].forEach(n=>joy.addEventListener(n,up));}
@@ -1330,7 +1432,7 @@ function frame0(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;tAbs+=dt;
   fpsAvg=lerp(fpsAvg,dt*1000,.03);
   if(fpsAvg>30){lowT+=dt;if(lowT>3&&resScale>.6){resScale=Math.max(.6,resScale-.1);resize();lowT=0;}}else lowT=Math.max(0,lowT-dt);
-  if(running){gameHour=(gameHour+dt/110)%24;lightPhase+=dt;}else gameHour=(gameHour+dt/600)%24;
+  if(running){gameHour=12.5;lightPhase+=dt;}else gameHour=12.5;
   if(running){wxT-=dt;if(wxT<=0){rainT=rainT>0?0:(Math.random()<.5?R(.6,1):0);wxT=R(70,150);if(rainT>0)toast('La pluie arrive sur Cotonou','info');}
     evT-=dt;if(evT<=0&&!P.crash&&!dlg){evT=R(70,130);randomEvent();}if(jamT>0){jamT-=dt;if(jamT<=0)jam=1;}}
   if(gameHour<prevHr-12)newDay();prevHr=gameHour;saveT-=dt;if(running&&saveT<=0){saveT=8;save();}
@@ -1340,8 +1442,8 @@ function frame0(now){
   if(Math.abs(gameHour-envH)>.35||envH<-50){envH=gameHour;updateEnv(k,sd);const ei=lerp(.75,.2,night);for(const m of stdAll)m.envMapIntensity=ei;}
   skyMat.uniforms.top.value.copy(k.top);skyMat.uniforms.bot.value.copy(k.hor);skyMat.uniforms.sunDir.value.copy(sd);skyMat.uniforms.sunCol.value.copy(k.sc);skyMat.uniforms.time.value=tAbs;skyMat.uniforms.cover.value=Math.min(1,.85-night*.45+rain*.2);roadMat.color.setRGB(1-.4*wet,1-.4*wet,1-.4*wet);scene.fog.near=70-30*rain;scene.fog.far=420-190*rain;
   scene.fog.color.copy(k.hor).convertSRGBToLinear();
-  hemi.color.copy(k.hs).convertSRGBToLinear();hemi.groundColor.copy(k.hg).convertSRGBToLinear();hemi.intensity=k.hi*1.1*(1-.3*rain);
-  sunL.color.copy(k.sc).convertSRGBToLinear();sunL.intensity=k.si*1.9*(1-.65*rain);
+  hemi.color.copy(k.hs).convertSRGBToLinear();hemi.groundColor.copy(k.hg).convertSRGBToLinear();hemi.intensity=k.hi*1.35*(1-.18*rain);
+  sunL.color.copy(k.sc).convertSRGBToLinear();sunL.intensity=k.si*2.1*(1-.45*rain);
   sunL.position.set(P.x+md2.x*150,Math.max(30,md2.y*150+30),P.z+md2.z*150);sunL.target.position.set(P.x,0,P.z);
   sky.position.copy(camera.position);stars.position.copy(camera.position);
   sunSpr.position.copy(camera.position).addScaledVector(sd,520);sunSpr.visible=sd.y>-.12;
@@ -1360,12 +1462,12 @@ function frame0(now){
   {const ha=P.th-P.vis;headlamp.position.set(P.x+Math.sin(ha)*.85,P.y+1.05,P.z+Math.cos(ha)*.85);headlamp.target.position.set(P.x+Math.sin(ha)*16,P.y,P.z+Math.cos(ha)*16);beamP.position.set(P.x,P.y+.1,P.z);beamP.rotation.y=ha;beamP.visible=!P.crash;}
   if(beacon.visible){beacon.rotation.y+=dt;const s=1+Math.sin(tAbs*3)*.06;beacon.scale.set(s,1,s);ring.scale.set(s,1,s);}
   /* caméra */
-  const f=V(Math.sin(P.th),0,Math.cos(P.th));let want,look,fov=56+Math.min(Math.abs(P.v),22)*.5;
+  const f=V(Math.sin(P.th),0,Math.cos(P.th));let want,look,fov=62+Math.min(Math.abs(P.v),22)*.35;
   const fp=running&&camMode===2&&!P.crash;bike.rider.headG.visible=!fp;
   if(!running){orbit+=dt*.18;const ang=P.th+Math.PI-.5+Math.sin(orbit)*.9;want=V(P.x+Math.sin(ang)*6.5,2+Math.sin(orbit*1.3)*.4,P.z+Math.cos(ang)*6.5);look=V(P.x,1.1,P.z);}
-  else if(fp){bike.g.updateMatrixWorld(true);want=bike.rider.headG.localToWorld(V(0,.77,.09));look=want.clone().addScaledVector(f,10);look.y-=.5-(Math.random()-.5)*.01*Math.min(Math.abs(P.v)/10,1);fov=66+Math.min(Math.abs(P.v),22)*.6;}
-  else{if(zoomDir)zoomT*=Math.exp(zoomDir*dt*.9);zoomT=clamp(zoomT,.55,4.5);zoom+=(zoomT-zoom)*(1-Math.exp(-dt*6));const zf=zoom,sp2=Math.abs(P.v),dist=[7.6,14][camMode]*zf+sp2*.08*Math.min(zf,1.5),hgt=[2.8,8][camMode]*(.55+.45*zf)+Math.max(0,zf-1)*(camMode===0?2.2:3)+(sp2>12?.2:0);
-    want=V(P.x-f.x*dist,P.y+hgt,P.z-f.z*dist);look=V(P.x+f.x*(camMode===1?6:7.5),P.y+1.2+(zf-1)*.5,P.z+f.z*(camMode===1?6:7.5));
+  else if(fp){bike.g.updateMatrixWorld(true);want=bike.rider.headG.localToWorld(V(0,.77,.09));look=want.clone().addScaledVector(f,10);look.y-=.5-(Math.random()-.5)*.01*Math.min(Math.abs(P.v)/10,1);fov=70+Math.min(Math.abs(P.v),22)*.4;}
+  else{if(zoomDir)zoomT*=Math.exp(zoomDir*dt*.9);zoomT=clamp(zoomT,.55,4.5);zoom+=(zoomT-zoom)*(1-Math.exp(-dt*6));const zf=zoom,sp2=Math.abs(P.v),dist=[9.2,16][camMode]*zf+sp2*.08*Math.min(zf,1.5),hgt=[3.4,9][camMode]*(.55+.45*zf)+Math.max(0,zf-1)*(camMode===0?2.2:3)+(sp2>12?.2:0);
+    want=V(P.x-f.x*dist,P.y+hgt,P.z-f.z*dist);look=V(P.x+f.x*(camMode===1?9:10),P.y+1.25+(zf-1)*.5,P.z+f.z*(camMode===1?9:10));
     if(want.y<9){const dx=want.x-P.x,dz=want.z-P.z;let tp=1;for(let sc=1;sc>=.25;sc-=.15){const x=P.x+dx*sc,z=P.z+dz*sc;let hit=false;for(const c of nearCols(colB,x,z)){if(x>c.x0-.25&&x<c.x1+.25&&z>c.z0-.25&&z<c.z1+.25){hit=true;break;}}if(!hit)for(const c of nearCols(treeB,x,z)){if(Math.hypot(x-c.x,z-c.z)<c.r+.4){hit=true;break;}}tp=sc;if(!hit)break;}want.x=P.x+dx*tp;want.z=P.z+dz*tp;want.y=Math.max(want.y,P.y+1.1);}
     if(P.crash&&rags[0]){look.copy(rags[0].g.position).y+=.6;}
     if(!onRoad(P.x,P.z)&&sp2>4)shake=Math.min(1,shake+dt*3);else shake=Math.max(0,shake-dt*4);want.y+=(Math.random()-.5)*.07*shake+(Math.random()-.5)*.012*Math.min(sp2/15,1);}
@@ -1394,10 +1496,17 @@ function frame0(now){
   }
 }
 function start(){
-  $('title').hidden=true;$('hud').hidden=false;running=true;tryLandscape();initAudio();if(ac&&ac.state==='suspended')ac.resume();gameHour=17.67;
+  if(running)return;
+  /* Démarrage immédiat : ne pas attendre les API plein écran/orientation du navigateur. */
+  const intro=$('title');intro.hidden=true;intro.style.display='none';intro.style.visibility='hidden';intro.style.pointerEvents='none';
+  $('hud').hidden=false;running=true;gameHour=12.5;prevHr=gameHour;
+  initAudio();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});
   toast('Bienvenue à Cotonou ! Trouve ton premier client.','');
-  if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)$('touch').style.display='block';}
+  if(isTouch)$('touch').style.display='block';
+  if(isTouch)tryLandscape().catch(()=>applyLayout());
+}
 $('go').addEventListener('click',start);
+$('go').addEventListener('pointerup',e=>{if(e.pointerType==='touch')start();});
 $('go').addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();start();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const kk in keys)keys[kk]=false;hornOff();}});
 loadSave();
