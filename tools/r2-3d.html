@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>R2 - controle 3D des routes reelles</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#9ec6d8;font:13px/1.4 system-ui,sans-serif}
+  #hud{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.86);padding:8px 10px;
+       border-radius:6px;color:#222;max-width:520px}
+  #hud b{color:#a03010}
+</style>
+</head>
+<body>
+<div id="hud">Chargement…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../src/roads3d.js"></script>
+<script>
+var hud = document.getElementById('hud');
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9ec6d8);
+scene.fog = new THREE.Fog(0xb9c9cd, 260, 900);
+
+var renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.85;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+var camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 1.0, 2600);
+
+// lumiere de fin d'apres-midi
+var hemi = new THREE.HemisphereLight(0xcfe4f2, 0x6b5a45, 0.42);
+scene.add(hemi);
+var sun = new THREE.DirectionalLight(0xfff0d8, 1.15);
+sun.position.set(-320, 420, -180);
+sun.target.position.set(-120, 0, -380);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -600; sun.shadow.camera.right = 600;
+sun.shadow.camera.top = 600; sun.shadow.camera.bottom = -600;
+sun.shadow.camera.far = 1600;
+scene.add(sun); scene.add(sun.target);
+
+// sol de latérite (provisoire, R3 s'en occupe)
+var ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(4000, 4000),
+  new THREE.MeshStandardMaterial({ color: 0x6f452b, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.6;   // sous les routes : evite le z-fighting a distance
+ground.receiveShadow = true;
+scene.add(ground);
+
+window.__ready = false;
+
+CotonouRoads.load('../assets/data/roads.json').then(function (doc) {
+  var t0 = performance.now();
+  var geo = CotonouRoads.buildGeometry(doc, { window: { cx: 0, cy: 276, hw: 450, hh: 594 } });
+  var group = CotonouRoads.toObject3D(THREE, geo, null);
+  scene.add(group);
+  window.__scene = scene; window.__group = group; window.__geo = geo;
+  var ms = (performance.now() - t0).toFixed(0);
+  var tri = Math.round(geo.stats.triangles);
+  hud.innerHTML = 'R2 · <b>' + geo.stats.edges + '</b> troncons · <b>' +
+    (geo.stats.asphaltKm / 1000).toFixed(2) + ' km</b> de chaussee · <b>' + tri +
+    '</b> triangles · <b>' + geo.stats.medianPairs + '</b> terre-pleins<br>' +
+    'geometrie construite en ' + ms + ' ms · 1 unite = 1 m';
+
+  // v=2 : vue rapprochee depuis la chaussee ouest, a hauteur d'oeil
+  var v = new URLSearchParams(location.search).get('v');
+  if (v === '3') {
+    // vue oblique rapprochee : carrefour, terre-plein, bordures, trottoirs
+    camera.position.set(-470, 26, -288);
+    camera.lookAt(-305, 0, -392);
+  } else if (v === '2') {
+    camera.position.set(-395, 2.6, -300);
+    camera.lookAt(-300, 0.6, -372);
+  } else {
+    // vue en hauteur depuis l'ouest, sur le carrefour Legba et l'avenue vers l'est
+    camera.position.set(-560, 95, -262);
+    camera.lookAt(-170, 0, -420);
+  }
+  window.__ready = true;
+}).catch(function (e) {
+  hud.textContent = 'Erreur : ' + e;
+});
+
+window.addEventListener('resize', function () {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+(function loop() {
+  requestAnimationFrame(loop);
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>
