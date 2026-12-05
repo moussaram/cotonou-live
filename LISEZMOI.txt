@@ -1,0 +1,14 @@
+COTONOU LiVe - un zémidjan dans la ville de Cotonou (jeu 3D navigateur, three.js r128)
+
+Lancer : ouvrir index.html dans un navigateur (connexion internet requise : three.js et les polices viennent d'un CDN).
+index.html = le jeu complet en un seul fichier.
+src/ = le même code découpé :
+  p1.html  page, styles, interface (HUD)
+  p2.js    moteur : rendu, ciel, lumière, textures
+  p3.js    ville : routes, immeubles, arbres, feux, repères
+  p4.js    modèles : humains, moto, voitures, tricycle
+  p5.js    jeu : physique, collisions/chutes, circulation, courses, sons, interface
+Pour reconstruire : cat src/p1.html src/p2.js src/p3.js src/p4.js src/p5.js > index.html
+
+Commandes : W/A/S/D ou flèches, Espace = klaxon, C = caméra, R = remise sur route, M = son, 1-4 = dialogue avec le client (+/- pour ton prix), 5/6 = appel téléphonique, J = journal des courses, molette ou Z/X ou pincement = zoom, V = vues de caméra.
+Note : rendu et réglages non vérifiés visuellement par l'auteur.

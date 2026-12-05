@@ -1,0 +1,186 @@
+<title>Cotonou LiVe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout : scène 3D plein écran filmée, HUD discret sur les bords (portefeuille, carte, course, compteur de moto).
+   Look unique voulu : lumière de fin de journée à Cotonou, grain de pellicule, couleurs du drapeau béninois pour les accents. */
+:root{
+  --bg:#0d0a08; --ink:#fff4e0; --muted:#e0c49a; --sun:#ffa23a;
+  --vert:#008751; --jaune:#fcd116; --rouge:#e8112d;
+  --panel:rgba(18,12,8,.58); --line:rgba(255,222,170,.2);
+  --display:'Bungee','Impact',sans-serif; --body:'Barlow Condensed','Arial Narrow',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;-webkit-user-select:none;user-select:none;touch-action:none}
+#stage{position:absolute;inset:0;background:var(--bg);overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,0,0,.5) 100%)}
+#grain{position:absolute;inset:-60px;opacity:.09;mix-blend-mode:overlay;animation:gr .5s steps(5) infinite}
+@keyframes gr{0%{transform:translate(0,0)}20%{transform:translate(-18px,10px)}40%{transform:translate(14px,-22px)}60%{transform:translate(-30px,-8px)}80%{transform:translate(22px,26px)}100%{transform:translate(0,0)}}
+#glare{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at var(--gx,50%) var(--gy,40%),rgba(255,214,150,.9) 0,rgba(255,170,80,.35) 14%,rgba(255,140,60,0) 42%)}
+#flash{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,rgba(160,0,0,.15) 20%,rgba(160,0,0,.75) 100%);transition:opacity .9s}
+#hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#hud .top,#hud .bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#hud .bottom{align-items:flex-end}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;backdrop-filter:blur(6px)}
+.wallet{min-width:136px}
+.money{font-family:var(--display);font-size:22px;line-height:1;color:var(--jaune);font-variant-numeric:tabular-nums}
+.money small{font-family:var(--body);font-size:13px;color:var(--muted);margin-left:5px;letter-spacing:.08em}
+.rank{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.stars{font-size:15px;color:var(--jaune);letter-spacing:2px;margin-top:2px;min-height:18px}
+.toastwrap{flex:1;display:flex;justify-content:center;min-width:0;padding-top:4px}
+#toast{max-width:min(420px,100%);text-align:center;font-size:19px;font-weight:700;padding:7px 14px;border-radius:8px;background:rgba(0,0,0,.6);border:1px solid var(--line);opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s}
+#toast.show{opacity:1;transform:none}
+#toast.good{border-color:var(--vert);color:#9dffc9}
+#toast.bad{border-color:var(--rouge);color:#ffb3bb}
+.mapwrap{position:relative;width:clamp(96px,22vw,138px);aspect-ratio:1}
+#mini{width:100%;height:100%;border-radius:50%;border:2px solid var(--line);background:#1a120c;display:block}
+#clock{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0 8px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.mission{min-width:0;max-width:min(320px,56vw)}
+.mission .t{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.mission .d{font-family:var(--display);font-size:16px;line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
+.mission .r{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+#arrow{width:24px;height:24px;flex:none}
+#gauge{width:clamp(118px,30vw,160px);height:auto;aspect-ratio:1;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+#hint{position:absolute;left:0;right:0;bottom:calc(10px + 100px);text-align:center;font-size:17px;font-weight:600;color:var(--ink);text-shadow:0 1px 6px #000;padding:0 16px}
+#touch{display:none;position:absolute;left:0;right:0;bottom:0;padding-inline:inherit;pointer-events:none}
+.tb{pointer-events:auto;position:absolute;bottom:12px;width:74px;height:74px;border-radius:50%;border:2px solid var(--line);background:rgba(22,14,8,.5);color:var(--ink);font:700 15px var(--body);display:flex;align-items:center;justify-content:center;touch-action:none;letter-spacing:.06em}
+.tb.on{background:rgba(255,162,58,.55)}
+#tl{left:max(16px,env(safe-area-inset-left,0px))}#tr{left:calc(max(16px,env(safe-area-inset-left,0px)) + 84px)}
+#tg{right:max(16px,env(safe-area-inset-right,0px));width:86px;height:86px;background:rgba(0,135,81,.55)}
+#tb{right:calc(max(16px,env(safe-area-inset-right,0px)) + 96px);background:rgba(232,17,45,.5)}
+#th{right:calc(max(16px,env(safe-area-inset-right,0px)) + 20px);bottom:108px;width:58px;height:58px;font-size:13px}
+#title{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:linear-gradient(0deg,rgba(13,10,8,.92) 0%,rgba(13,10,8,.55) 42%,rgba(13,10,8,0) 72%)}
+#title .in{max-width:560px}
+#title .flag{display:flex;height:6px;width:96px;border-radius:3px;overflow:hidden;margin-bottom:12px}
+#title .flag i{flex:1}
+#title h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,10vw,76px);line-height:.95;margin:0;letter-spacing:.01em;text-shadow:0 3px 18px rgba(0,0,0,.6)}
+#title h1 span{color:var(--sun)}
+#title p{margin:10px 0 0;font-size:19px;line-height:1.3;color:var(--muted);max-width:46ch}
+#title ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;font-weight:600;letter-spacing:.04em}
+#title ul b{color:var(--jaune);margin-right:5px}
+#go{pointer-events:auto;margin-top:18px;font-family:var(--display);font-size:20px;letter-spacing:.04em;color:#1a0e04;background:var(--sun);border:0;border-radius:10px;padding:12px 26px;cursor:pointer;min-height:48px}
+#go:focus-visible{outline:3px solid var(--jaune);outline-offset:3px}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:var(--bg);font-family:var(--display);font-size:20px;color:var(--sun);z-index:5;text-align:center;padding:0 24px}
+#err{position:absolute;left:8px;right:8px;top:8px;z-index:9;margin:0;background:rgba(110,0,0,.92);color:#fff;font:12px/1.3 monospace;padding:8px;border-radius:6px;display:none;white-space:pre-wrap;word-break:break-all;max-height:45vh;overflow:auto;-webkit-user-select:text;user-select:text;pointer-events:auto}
+#load small{font-family:var(--body);font-size:15px;color:var(--muted);letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}#grain{animation:none}}
+#hud .sub{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--muted);margin-top:3px;line-height:1.15}
+#hud .sub b{color:var(--ink)}
+#cond.low{color:#ffb3bb}
+#neg{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);width:min(430px,94vw);pointer-events:auto;background:rgba(18,12,8,.9);border:1px solid var(--jaune);border-radius:12px;padding:10px 12px;display:none}
+#ntag{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#nlog{margin:6px 0;font-size:18px;font-weight:600;line-height:1.2;min-height:70px}
+#nlog .c{color:var(--ink)}#nlog .m{color:#9dffc9}
+#nstep{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 6px;font-family:var(--display);font-size:20px;color:var(--jaune)}
+#neg button,#phone button{font:700 16px var(--body);letter-spacing:.03em;padding:8px 10px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--sun);color:#1a0e04;cursor:pointer}
+#neg button.alt,#phone button.alt{background:rgba(255,255,255,.12);color:var(--ink)}
+#nb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#nstep button{min-width:48px}
+#phone{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:150px;width:min(260px,70vw);pointer-events:auto;background:rgba(18,12,8,.92);border:1px solid var(--vert);border-radius:12px;padding:10px 12px;display:none;font-size:16px;font-weight:600;line-height:1.25}
+#phone .row{display:flex;gap:6px;margin-top:8px}#phone .row button{flex:1}
+#hist{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:70vh;overflow:auto;pointer-events:auto;background:rgba(18,12,8,.94);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:none;font-size:16px;font-weight:600}
+#hist h3{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:18px;color:var(--jaune)}#hist p{margin:4px 0}#hist ul{margin:6px 0 0;padding-left:18px}#hist li{margin:3px 0}#hist small{color:var(--muted)}
+#hud .card.wallet{pointer-events:auto;cursor:pointer}
+@media (max-width:380px){.money{font-size:19px}.wallet{min-width:112px}#hud .sub{font-size:12px}}
+#q{display:flex;gap:6px;margin-top:14px;align-items:center;font-size:15px;font-weight:600;color:var(--muted)}
+#q button{pointer-events:auto;font:700 15px var(--body);padding:8px 12px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer}
+#q button.on{background:var(--jaune);color:#1a0e04}
+
+#stage.rot{inset:auto;left:0;top:0;transform-origin:0 0}
+#joy{display:none;position:absolute;left:max(22px,env(safe-area-inset-left,0px));bottom:20px;width:140px;height:140px;border-radius:50%;background:rgba(22,14,8,.35);border:2px solid var(--line);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,162,58,.55);border:2px solid rgba(255,255,255,.45);pointer-events:none}
+#ta{display:none}
+.zb{width:46px;height:46px;bottom:14px;font-size:26px;z-index:2}
+#zo{left:calc(50% - 108px)}#zi{left:calc(50% + 62px)}
+#stage.touch #joy,#stage.touch #touch{display:block}
+#stage.touch #tl,#stage.touch #tr{display:none}
+#stage.touch #tg{right:max(22px,env(safe-area-inset-right,0px));bottom:20px;width:96px;height:96px}
+#stage.touch #tb{right:calc(max(22px,env(safe-area-inset-right,0px)) + 108px);bottom:20px;width:78px;height:78px}
+#stage.touch #th{right:max(22px,env(safe-area-inset-right,0px));bottom:128px;width:58px;height:58px}
+#stage.touch #ta{display:flex;right:calc(max(22px,env(safe-area-inset-right,0px)) + 84px);bottom:108px;width:66px;height:66px;font-size:11px}
+#stage.compact #hud{padding-block:6px}
+#stage.compact .wallet{min-width:0;padding:5px 9px}
+#stage.compact .money{font-size:17px}
+#stage.compact .rank,#stage.compact #daily{display:none}
+#stage.compact .stars{font-size:12px;min-height:0;margin-top:1px}
+#stage.compact #hud .sub{font-size:11px;margin-top:1px}
+#stage.compact .mapwrap{width:92px}#stage.compact #clock{font-size:12px}
+#stage.compact #hud .bottom{position:static;display:block;height:0}
+#stage.compact .mission{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:114px;max-width:170px;padding:5px 9px}
+#stage.compact .mission .t{font-size:10px}#stage.compact .mission .d{font-size:13px}#stage.compact .mission .r{font-size:13px;margin-top:3px;gap:6px}#stage.compact #arrow{width:18px;height:18px}
+#stage.compact #gauge{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:92px}
+#stage.compact #hint{bottom:104px;font-size:15px}
+#stage.compact #toast{font-size:15px;padding:4px 10px}
+#stage.compact #neg{top:46px;bottom:auto;left:50%;transform:translateX(-50%);width:min(380px,calc(100% - 330px));padding:8px 10px}
+#stage.compact #nlog{font-size:15px;min-height:44px;margin:3px 0}#stage.compact #nstep{font-size:17px;margin:2px 0 4px}
+#stage.compact #neg button,#stage.compact #phone button{font-size:14px;min-height:36px;padding:4px 6px}
+#stage.compact #phone{top:92px;left:max(16px,env(safe-area-inset-left,0px));right:auto;width:200px;font-size:13px;padding:7px 9px}
+#stage.compact #hist{max-height:80%}
+</style>
+
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="fx"><div id="vig"></div><div id="grain"></div><div id="glare"></div><div id="flash"></div></div>
+  <div id="hud" hidden>
+    <div class="top">
+      <div class="card wallet">
+        <div class="money"><span id="money">2 000</span><small>FCFA</small></div>
+        <div class="rank" id="rank">Apprenti zem</div>
+        <div class="stars" id="stars"></div>
+        <div class="sub" id="dist"></div><button id="hbtn" type="button">Carnet (J)</button><div class="sub" id="cond"></div><div class="sub" id="daily"></div>
+      </div>
+      <div class="toastwrap"><div id="toast" role="status"></div></div>
+      <div class="mapwrap"><canvas id="mini" width="200" height="200"></canvas><div id="clock">17:40</div></div>
+    </div>
+    <div class="bottom">
+      <div class="card mission">
+        <div class="t" id="mt">Libre</div>
+        <div class="d" id="md">Cherche un client</div>
+        <div class="r">
+          <svg id="arrow" viewBox="0 0 24 24"><path d="M12 2 L20 20 L12 15 L4 20 Z" fill="#fcd116" stroke="#1a0e04" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span id="mdist">—</span><span id="mfare"></span>
+        </div>
+      </div>
+      <canvas id="gauge" width="320" height="320"></canvas>
+    </div>
+    <div id="hint"></div>
+    <div id="joy"><div id="knob"></div></div>
+    <div class="tb zb" id="zo">&minus;</div><div class="tb zb" id="zi">+</div>
+    <div id="bubble" role="status"></div>
+    <div id="neg"><div id="ntag"></div><div id="nlog"></div>
+      <div id="nstep"><button id="nm" type="button" class="alt">−</button><span id="nv"></span><button id="np2" type="button" class="alt">+</button></div>
+      <div id="nb"><button id="n1" type="button"></button><button id="n2" type="button"></button><button id="n3" type="button" class="alt"></button><button id="n4" type="button" class="alt"></button></div></div>
+    <div id="phone"><div id="pt"></div><div class="row"><button id="p1" type="button">5 · Accepter</button><button id="p2" type="button" class="alt">6 · Refuser</button></div></div>
+    <div id="hist"><div id="ht"></div><small>Touche J ou clic pour fermer</small></div>
+    <div id="touch">
+      <div class="tb" id="tl">◀</div><div class="tb" id="tr">▶</div>
+      <div class="tb" id="tb">FREIN</div><div class="tb" id="tg">GAZ</div>
+      <div class="tb" id="th">PIP</div><div class="tb" id="ta">CAM</div>
+    </div>
+  </div>
+  <div id="title">
+    <div class="in">
+      <div class="flag"><i style="background:#008751"></i><i style="background:#fcd116"></i><i style="background:#e8112d"></i></div>
+      <h1>Cotonou<br><span>LiVe</span></h1>
+      <p>Un zémidjan dans la ville de Cotonou. Jeu en mode paysage (le téléphone se met en horizontal tout seul). Moto à suspension, boîte de vitesses, vrais impacts : un mur ou un véhicule à pleine vitesse, et tu tombes.</p>
+      <ul>
+        <li><b>W A S D</b>ou flèches</li><li><b>Espace</b>klaxon</li><li><b>C</b>caméra (3 vues, dont le guidon)</li><li><b>Molette / Z X / pincement</b>zoom</li><li><b>V</b>vues proche, normale, éloignée, panoramique</li><li><b>R</b>remettre sur la route</li><li><b>M</b>son</li><li><b>1 2 3 4</b>dialogue</li><li><b>J</b>carnet</li><li><b>F U</b>repas, moto (station)</li><li><b>1 / 2</b>prix</li>
+      </ul>
+      <div id="q"><span>Qualité</span><button type="button" data-q="0">Basse</button><button type="button" data-q="1">Moyenne</button><button type="button" data-q="2">Haute</button></div>
+      <button id="go" type="button">Démarrer la moto</button>
+    </div>
+  </div>
+  <pre id="err"></pre>
+  <div id="load"><span>Chargement de Cotonou…</span><small id="loadmsg">Préparation des textures</small></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+window.__errs=new Set();window.__err=function(m){try{if(window.__errs.has(m))return;window.__errs.add(m);var e=document.getElementById('err');e.style.display='block';e.textContent+=m+'\n';}catch(x){}};
+window.addEventListener('error',function(ev){window.__err('ERREUR : '+ev.message+' ('+String(ev.filename||'').split('/').pop()+':'+ev.lineno+')');});
