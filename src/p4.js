@@ -22,11 +22,23 @@ function makeHuman(o){
   const BT=new Batch(),tg=new T.CylinderGeometry(.165,.145,.55,12);tg.scale(1.2,1,.78);BT.add(tg,topM,0,.30,0);
   BT.add(SG(.07,8,6),o.sleeve===false?skinM:topM,-.205,.55,0);BT.add(SG(.07,8,6),o.sleeve===false?skinM:topM,.205,.55,0);BT.add(CG(.045,.05,.1,8),skinM,0,.62,0);BT.build(H.torsoG);
   H.headG=new T.Group();H.torsoG.add(H.headG);
-  const BH2=new Batch(),hg=new T.SphereGeometry(1,14,12);hg.scale(.095,.12,.105);BH2.add(hg,skinM,0,.76,0);BH2.add(BG(.026,.04,.036),skinM,0,.745,.103);
+  const BH2=new Batch(),hg=new T.SphereGeometry(1,22,18);hg.scale(.095,.12,.105);BH2.add(hg,skinM,0,.76,0);BH2.add(BG(.026,.04,.036),skinM,0,.745,.103);
   BH2.add(SG(.022,6,5),skinM,-.098,.76,0);BH2.add(SG(.022,6,5),skinM,.098,.76,0);BH2.add(SG(.011,6,5),darkM,-.038,.78,.093);BH2.add(SG(.011,6,5),darkM,.038,.78,.093);
   const eyeW=S(0xf2efe6,.35,0),iris=S(0x1a0d07,.3,0),lipM=S(o.lip||0x4a2420,.55,0);
   for(const sx of [-1,1]){BH2.add(SG(.017,8,6),eyeW,sx*.039,.781,.088);BH2.add(SG(.0095,6,5),iris,sx*.039,.781,.103);BH2.add(BG(.04,.008,.012),hairM,sx*.039,.808,.097,sx*.12);}
   BH2.add(BG(.05,.011,.014),lipM,0,.713,.099);BH2.add(BG(.03,.006,.012),S(0x2a1210,.6,0),0,.704,.098);
+  // Détails faciaux supplémentaires : oreilles, relief du nez, narines et sourcils.
+  const earInner=S(0x6b4030,.82,0),browM=S(o.hairC||0x21140f,.9,0);
+  for(const sx of [-1,1]){
+    BH2.add(SG(.023,.036,.018),skinM,sx*.112,.755,.002);
+    BH2.add(SG(.010,.021,.006),earInner,sx*.119,.755,.014);
+    BH2.add(BG(.043,.012,.014),browM,sx*.039,.813,.094,sx*-.08);
+    BH2.add(SG(.0045,.0045,.003),S(0xffffff,.15,0),sx*.036,.783,.108);
+  }
+  BH2.add(SG(.018,.033,.026),skinM,0,.752,.112);
+  BH2.add(SG(.009,.009,.009),skinM,0,.729,.12);
+  BH2.add(SG(.005,.003,.003),darkM,-.012,.727,.126);
+  BH2.add(SG(.005,.003,.003),darkM,.012,.727,.126);
   const hair=o.hair||'short';
   if(o.helmet){const hs=new T.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI*.58);hs.scale(.135,.125,.145);BH2.add(hs,S(o.helmet,.25,.2),0,.765,-.005);BH2.add(BG(.2,.02,.05),S(o.helmet,.25,.2),0,.745,.14);}
   else if(hair==='short'){const hs=new T.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI*.55);hs.scale(.1,.105,.112);BH2.add(hs,hairM,0,.775,-.004);}
@@ -35,15 +47,28 @@ function makeHuman(o){
   if(o.cap){BH2.add(CG(.1,.105,.07,12),S(o.cap,.8,0),0,.84,0);BH2.add(BG(.14,.015,.09),S(o.cap,.8,0),0,.81,.1);}
   if(o.mask)BH2.add(BG(.15,.075,.05),S(0xf2f2f2,.9,0),0,.725,.098);
   BH2.build(H.headG);
+  // Col et coutures discrètes sur les vêtements.
+  const neck=new T.Mesh(new T.CylinderGeometry(.047,.052,.105,12),skinM);
+  neck.position.set(0,.625,0);H.torsoG.add(neck);
+  const collar=new T.Mesh(new T.TorusGeometry(.052,.009,5,16),topM);
+  collar.rotation.x=Math.PI/2;collar.position.set(0,.605,0);H.torsoG.add(collar);
+  const seamM=S(o.seam||0x8b8172,.9,0),seamGeo=new T.BoxGeometry(.006,.34,.006);
+  for(const sx of [-1,1]){const seam=new T.Mesh(seamGeo,seamM);seam.position.set(sx*.157,.29,.012);H.torsoG.add(seam);}
   if(o.skirt!==undefined){const sk=new T.Mesh(new T.CylinderGeometry(.19,.27,.88,14,1,true),WAXM[o.skirt%4]);sk.position.set(0,.55,0);sk.castShadow=true;H.g.add(sk);}
   if(o.robe){const rb=new T.Mesh(new T.CylinderGeometry(.2,.31,1.15,14,1,true),new T.MeshLambertMaterial({color:col(o.robe),side:T.DoubleSide}));rb.position.set(0,.68,0);rb.castShadow=true;H.g.add(rb);}
   const lowerM=(o.skirt!==undefined||o.robe)?skinM:botM;
   H.th=[limbMesh(botM),limbMesh(botM)];H.sh=[limbMesh(lowerM),limbMesh(lowerM)];H.ua=[limbMesh(o.sleeve===false?skinM:topM),limbMesh(o.sleeve===false?skinM:topM)];H.fa=[limbMesh(skinM),limbMesh(skinM)];
-  H.hand=[0,1].map(()=>{const m=new T.Mesh(HANDG,skinM);m.castShadow=false;return m;});H.foot=[0,1].map(()=>{const m=new T.Mesh(BG(.1,.08,.26),shoeM);m.castShadow=true;return m;});
+  H.hand=[0,1].map(()=>{const m=new T.Mesh(HANDG,skinM);m.castShadow=false;return m;});
+  H.foot=[0,1].map(()=>{const m=new T.Mesh(BG(.1,.08,.26),shoeM);m.castShadow=true;return m;});
+  H.sole=[0,1].map(()=>{const m=new T.Mesh(BG(.105,.018,.265),S(0x171717,.96,0));m.castShadow=true;H.g.add(m);return m;});
   for(const a of [H.th,H.sh,H.ua,H.fa,H.hand,H.foot])for(const m of a)H.g.add(m);
   return H;}
 const hk=V(0,0,0),hn=V(0,0,0),ha=V(0,0,0),hs=V(0,0,0),he=V(0,0,0),hw=V(0,0,0);
-function applyLeg(H,i,hip,knee,ankle){setLimb(H.th[i],hip,knee,.072);setLimb(H.sh[i],knee,ankle,.054);H.foot[i].position.set(ankle.x,ankle.y-.045,ankle.z+.05);}
+function applyLeg(H,i,hip,knee,ankle){
+  setLimb(H.th[i],hip,knee,.072);setLimb(H.sh[i],knee,ankle,.054);
+  H.foot[i].position.set(ankle.x,ankle.y-.045,ankle.z+.05);
+  if(H.sole)H.sole[i].position.set(ankle.x,ankle.y-.084,ankle.z+.05);
+}
 function applyArm(H,i,sh,el,wr){setLimb(H.ua[i],sh,el,.052);setLimb(H.fa[i],el,wr,.042);H.hand[i].position.copy(wr);}
 function fk(H,tL,tR,aL,aR,kb,eb){ // angles de balancier (rad), + vers l'avant
   for(let i=0;i<2;i++){const x=i?.1:-.1,th=i?tR:tL;hs.set(x,.93,0);hk.set(x,.93-.45*Math.cos(th),.45*Math.sin(th));const ph=th-(kb+(th<0?-th*.9:0));ha.set(x,hk.y-.44*Math.cos(ph),hk.z+.44*Math.sin(ph));applyLeg(H,i,hs,hk,ha);}
