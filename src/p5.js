@@ -448,7 +448,7 @@ let rotMode=false;const isTouch=(window.matchMedia&&matchMedia('(pointer:coarse)
 function applyLayout(){const W=innerWidth,H=innerHeight,portrait=H>W;rotMode=false;stage.classList.toggle('touch',isTouch);
   stage.classList.remove('rot');stage.style.width='';stage.style.height='';stage.style.transform='';
   stage.classList.toggle('compact',Math.min(W,H)<=420);
-  const notice=$('rotateNotice');if(notice)notice.hidden=!(isTouch&&portrait);
+  const notice=$('rotateNotice');if(notice)notice.hidden=!portrait;
   resize();}
 addEventListener('resize',applyLayout);addEventListener('orientationchange',()=>setTimeout(applyLayout,150));applyLayout();
 async function tryLandscape(){
@@ -549,7 +549,7 @@ function frame0(now){
   }
 }
 async function start(){
-  if(isTouch&&!(await tryLandscape())){applyLayout();toast('Mets le téléphone à l’horizontale pour jouer.','info');return;}
+  if(innerHeight>innerWidth&&!(await tryLandscape())){applyLayout();toast('Mets le téléphone à l’horizontale pour jouer.','info');return;}
   $('title').hidden=true;$('hud').hidden=false;running=true;initAudio();if(ac&&ac.state==='suspended')ac.resume();gameHour=17.67;
   toast('Bienvenue à Cotonou ! Trouve ton premier client.','');
   if(isTouch)$('touch').style.display='block';}
