@@ -1432,7 +1432,7 @@ function frame0(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;tAbs+=dt;
   fpsAvg=lerp(fpsAvg,dt*1000,.03);
   if(fpsAvg>30){lowT+=dt;if(lowT>3&&resScale>.6){resScale=Math.max(.6,resScale-.1);resize();lowT=0;}}else lowT=Math.max(0,lowT-dt);
-  if(running){gameHour=(gameHour+dt/110)%24;lightPhase+=dt;}else gameHour=(gameHour+dt/600)%24;
+  if(running){gameHour=12.5;lightPhase+=dt;}else gameHour=12.5;
   if(running){wxT-=dt;if(wxT<=0){rainT=rainT>0?0:(Math.random()<.5?R(.6,1):0);wxT=R(70,150);if(rainT>0)toast('La pluie arrive sur Cotonou','info');}
     evT-=dt;if(evT<=0&&!P.crash&&!dlg){evT=R(70,130);randomEvent();}if(jamT>0){jamT-=dt;if(jamT<=0)jam=1;}}
   if(gameHour<prevHr-12)newDay();prevHr=gameHour;saveT-=dt;if(running&&saveT<=0){saveT=8;save();}
