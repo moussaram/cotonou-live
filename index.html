@@ -173,6 +173,22 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
  #stage.touch #joy{width:132px;height:132px}
  #stage.touch #tg{width:88px;height:88px}
 }
+
+/* Corrections finales phase 1 : priorité des commandes sur les règles compactes. */
+@media (orientation:landscape) and (max-height:520px){
+ #stage #joy{left:max(14px,env(safe-area-inset-left,0px));bottom:12px;width:clamp(96px,23vh,126px);height:clamp(96px,23vh,126px)}
+ #stage #knob{width:48px;height:48px;margin:-24px 0 0 -24px}
+ #stage.compact .wallet{min-width:104px;padding:5px 8px}
+ #stage.compact .mapwrap{width:clamp(66px,15vh,86px)}
+ #stage.compact #gauge{left:auto;right:28%;bottom:5px;transform:none;width:clamp(76px,18vh,100px)}
+ #stage.compact .mission{top:76px;right:max(12px,env(safe-area-inset-right,0px));max-width:clamp(150px,26vw,230px)}
+ #stage.compact #hint{bottom:clamp(82px,17vh,104px);font-size:13px}
+ #stage.touch #tg{right:max(14px,env(safe-area-inset-right,0px));bottom:12px;width:clamp(72px,17vh,88px);height:clamp(72px,17vh,88px)}
+ #stage.touch #tb{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:12px;width:clamp(62px,15vh,76px);height:clamp(62px,15vh,76px)}
+ #stage.touch #th{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(20px + clamp(72px,17vh,88px));width:48px;height:48px}
+ #stage.touch #ta{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:calc(20px + clamp(62px,15vh,76px));width:50px;height:50px}
+}
+
 </style>
 
 <div id="stage">
@@ -236,7 +252,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <script>
 window.__errs=new Set();window.__err=function(m){try{if(window.__errs.has(m))return;window.__errs.add(m);var e=document.getElementById('err');e.style.display='block';e.textContent+=m+'\n';}catch(x){}};
 window.addEventListener('error',function(ev){window.__err('ERREUR : '+ev.message+' ('+String(ev.filename||'').split('/').pop()+':'+ev.lineno+')');});
-
 (function(){
 'use strict';
 const T=THREE;
@@ -447,7 +462,6 @@ function upperTex(v){const a=document.createElement('canvas'),b=document.createE
   for(let i=0;i<60;i++){g.fillStyle='rgba(50,35,20,'+(.05+Math.random()*.08)+')';g.fillRect(Math.random()*1024,Math.random()*512,2+Math.random()*3,40+Math.random()*130);}
   const m=new T.CanvasTexture(a),em=new T.CanvasTexture(b);[m,em].forEach(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.encoding=SRGB;});return[m,em];}
 const lm=$('loadmsg');
-
 
 /* =================== MONDE =================== */
 const gc={};
@@ -737,7 +751,6 @@ function label(text,bg){const t=ctex(512,128,(g,w,h)=>{g.fillStyle=bg||'#0a6b45'
 for(const l of LM){const s=label(l.n);s.position.set(l.x,11.5,l.z);scene.add(s);mesh(CG(.12,.12,10,5),L(0xdddddd),l.x,5.3,l.z);}
 {const s=label('STATION ESSENCE','#c8302b');s.position.set(stationC.x,10,stationC.z);scene.add(s);}
 
-
 /* =================== MODÈLES =================== */
 lm.textContent='Motos, voitures et habitants';
 const LIMBG=new T.CylinderGeometry(1,.82,1,8);
@@ -932,7 +945,6 @@ function buildTricycle(){
   B.add(BG(1.7,.14,2.5),blue,0,.62,-2);for(const sx of [-.82,.82]){B.add(BG(.08,.5,2.5),blue,sx,.9,-2);B.add(CG(.34,.34,.2,14),S(0x101010,.95,0),sx*1.1,.34,-2.4,0,undefined,0,Math.PI/2);B.add(CG(.2,.2,.21,10),chrome0(),sx*1.1,.34,-2.4,0,undefined,0,Math.PI/2);}
   for(let i=0;i<5;i++)B.add(CG(.2,.2,3.2,10),pipe,-.7+i*.35,1.5+(i%2)*.1,-2,0,undefined,Math.PI/2);B.build(m.body);m.len=5.2;m.wid=1.9;return m;}
 function chrome0(){return S(0xd0d3d6,.15,1);}
-
 
 /* =================== JEU =================== */
 lm.textContent='Circulation et habitants';
@@ -1383,15 +1395,12 @@ let rotMode=false;const isTouch=(window.matchMedia&&matchMedia('(pointer:coarse)
 function applyLayout(){const W=innerWidth,H=innerHeight,portrait=H>W;rotMode=false;stage.classList.toggle('touch',isTouch);
   stage.classList.remove('rot');stage.style.width='';stage.style.height='';stage.style.transform='';
   stage.classList.toggle('compact',Math.min(W,H)<=420);
-  const notice=$('rotateNotice');if(notice)notice.hidden=!portrait;
+  const notice=$('rotateNotice');if(notice)notice.hidden=!(isTouch&&portrait);
   resize();}
 addEventListener('resize',applyLayout);addEventListener('orientationchange',()=>setTimeout(applyLayout,150));applyLayout();
 async function tryLandscape(){
-  try{
-    const el=document.documentElement;
-    if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen();
-    if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');
-  }catch(e){}
+  try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen();}catch(e){}
+  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}
   applyLayout();
   return innerWidth>=innerHeight;
 }
@@ -1484,7 +1493,7 @@ function frame0(now){
   }
 }
 async function start(){
-  if(innerHeight>innerWidth&&!(await tryLandscape())){applyLayout();toast('Mets le téléphone à l’horizontale pour jouer.','info');return;}
+  if(isTouch&&!(await tryLandscape())){applyLayout();toast('Mets le téléphone à l’horizontale pour jouer.','info');return;}
   $('title').hidden=true;$('hud').hidden=false;running=true;initAudio();if(ac&&ac.state==='suspended')ac.resume();gameHour=17.67;
   toast('Bienvenue à Cotonou ! Trouve ton premier client.','');
   if(isTouch)$('touch').style.display='block';}
