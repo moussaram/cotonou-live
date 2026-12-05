@@ -17,7 +17,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #stage{position:absolute;inset:0;background:var(--bg);overflow:hidden}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,0,0,.5) 100%)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,0,0,.22) 100%)}
 #grain{position:absolute;inset:-60px;opacity:.09;mix-blend-mode:overlay;animation:gr .5s steps(5) infinite}
 @keyframes gr{0%{transform:translate(0,0)}20%{transform:translate(-18px,10px)}40%{transform:translate(14px,-22px)}60%{transform:translate(-30px,-8px)}80%{transform:translate(22px,26px)}100%{transform:translate(0,0)}}
 #glare{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at var(--gx,50%) var(--gy,40%),rgba(255,214,150,.9) 0,rgba(255,170,80,.35) 14%,rgba(255,140,60,0) 42%)}
@@ -189,8 +189,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
  #stage.touch #ta{right:calc(max(14px,env(safe-area-inset-right,0px)) + clamp(82px,19vh,98px));bottom:calc(20px + clamp(62px,15vh,76px));width:50px;height:50px}
 }
 
-/* L'attribut hidden doit rester prioritaire sur #title { display:flex }. */
-#title[hidden]{display:none!important;pointer-events:none!important}
+
+/* Intro masquée sans exception après le démarrage. */
+#title[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 
 <div id="stage">
