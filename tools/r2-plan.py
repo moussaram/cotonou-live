@@ -19,6 +19,7 @@ COLORS = [
     ('median', '#a8523f'),
     ('medianKerb', '#efe9da'),
     ('kerb', '#efe9da'),
+    ('marking', '#f7f5ec'),
 ]
 
 d0 = json.load(open(SRC))
@@ -88,7 +89,7 @@ dr.text((14, 34), "fenetre jouable 900 x 1188 m - 1 px = %.1f m" % PX, font=smal
         fill='#222', stroke_width=3, stroke_fill='white')
 
 leg = [('chaussee', '#33363b'), ('caniveau', '#55524d'), ('bordure', '#efe9da'),
-       ('trottoir', '#b0a48f'), ('terre-plein', '#a8523f')]
+       ('trottoir', '#b0a48f'), ('terre-plein', '#a8523f'), ('marquage', '#f7f5ec')]
 y = H - 26 * len(leg) - 14
 for lab, col in leg:
     dr.rectangle([18, y, 58, y + 12], fill=col, outline='#555')

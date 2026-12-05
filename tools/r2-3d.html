@@ -57,10 +57,39 @@ scene.add(ground);
 
 window.__ready = false;
 
-CotonouRoads.load('../assets/data/roads.json').then(function (doc) {
+function loadTex(url, srgb) {
+  return new Promise(function (res) {
+    new THREE.TextureLoader().load(url, function (t) {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 4;
+      if (srgb) t.encoding = THREE.sRGBEncoding;
+      res(t);
+    }, undefined, function () { console.warn('texture manquante', url); res(null); });
+  });
+}
+
+Promise.all([
+  loadTex('../assets/textures/asphalt_color.jpg', true),
+  loadTex('../assets/textures/asphalt_normal.jpg', false),
+  loadTex('../assets/textures/concrete_color.jpg', true),
+  loadTex('../assets/textures/concrete_normal.jpg', false),
+  loadTex('../assets/textures/pavers_color.jpg', true),
+  loadTex('../assets/textures/pavers_normal.jpg', false)
+]).then(function (tx) {
+  var mats = {
+    asphalt:    { color: 0xc2c2c2, map: tx[0], normalMap: tx[1], roughness: 0.96, metalness: 0.02 },
+    gutter:     { color: 0x8b8882, map: tx[2], normalMap: tx[3], roughness: 0.96, metalness: 0.0 },
+    kerb:       { color: 0xd6d0c2, map: tx[2], normalMap: tx[3], roughness: 0.9, metalness: 0.0 },
+    sidewalk:   { color: 0xb0a798, map: tx[2], normalMap: tx[3], roughness: 0.93, metalness: 0.0 },
+    median:     { color: 0xa9603f, map: tx[4], normalMap: tx[5], roughness: 0.9, metalness: 0.0 },
+    medianKerb: { color: 0xd9d2c2, map: tx[2], normalMap: tx[3], roughness: 0.9, metalness: 0.0 },
+    marking:    { color: 0xe8e6dd, roughness: 0.8, metalness: 0.0 }
+  };
+  return CotonouRoads.load('../assets/data/roads.json').then(function (doc) { return { doc: doc, mats: mats }; });
+}).then(function (r) {
   var t0 = performance.now();
-  var geo = CotonouRoads.buildGeometry(doc, { window: { cx: 0, cy: 276, hw: 450, hh: 594 } });
-  var group = CotonouRoads.toObject3D(THREE, geo, null);
+  var geo = CotonouRoads.buildGeometry(r.doc, { window: { cx: 0, cy: 276, hw: 450, hh: 594 } });
+  var group = CotonouRoads.toObject3D(THREE, geo, r.mats);
   scene.add(group);
   window.__scene = scene; window.__group = group; window.__geo = geo;
   var ms = (performance.now() - t0).toFixed(0);

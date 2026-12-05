@@ -107,8 +107,10 @@
 
   /* Quad vertical ou horizontal entre 2 polylignes A et B (meme longueur).
    * minSep : si fourni, on saute les quads dont les deux bords sont plus proches
-   * que cette distance (evite un terre-plein qui se referme sur lui-meme). */
-  Builder.prototype.ribbon = function (mat, A, B, y, up, uScale, vScale, minSep) {
+   * que cette distance (evite un terre-plein qui se referme sur lui-meme).
+   * clear : si fourni, on saute les quads dont le milieu est sur une autre
+   * chaussee (bordures et trottoirs ne traversent plus les carrefours). */
+  Builder.prototype.ribbon = function (mat, A, B, y, up, uScale, vScale, minSep, clear) {
     this._init(mat);
     var P = this.pos[mat], Nr = this.nor[mat], U = this.uv[mat], Q = this.quads[mat];
     var s = 0;
@@ -118,6 +120,11 @@
         var sep = (Math.hypot(a0[0] - b0[0], a0[1] - b0[1]) +
                    Math.hypot(a1[0] - b1[0], a1[1] - b1[1])) / 2;
         if (sep < minSep) continue;
+      }
+      if (clear) {
+        var mx = (a0[0] + a1[0] + b0[0] + b1[0]) / 4;
+        var mz = (a0[1] + a1[1] + b0[1] + b1[1]) / 4;
+        if (clear(mx, mz) < 0.10) continue;
       }
       var seg = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]);
       // 2 triangles : a0 b0 b1 / a0 b1 a1
@@ -136,12 +143,13 @@
   };
 
   /* Bande verticale (face de bordure) entre une ligne au sol et la meme surelevee. */
-  Builder.prototype.wall = function (mat, A, y0, y1, uScale, flip) {
+  Builder.prototype.wall = function (mat, A, y0, y1, uScale, flip, clear) {
     this._init(mat);
     var P = this.pos[mat], Nr = this.nor[mat], U = this.uv[mat], Q = this.quads[mat];
     var s = 0;
     for (var i = 0; i < A.length - 1; i++) {
       var a0 = A[i], a1 = A[i + 1];
+      if (clear && clear((a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2) < 0.10) continue;
       var seg = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]);
       var idx = flip ? [[0, y1], [0, y0], [1, y0], [0, y1], [1, y0], [1, y1]]
                      : [[0, y0], [0, y1], [1, y1], [0, y0], [1, y1], [1, y0]];
@@ -158,6 +166,20 @@
       Q.push([a0[0], a0[1], a1[0], a1[1], a1[0], a1[1], a0[0], a0[1]]);
       s += seg;
     }
+  };
+
+  /* Quad simple (marquages au sol), quatre points donnes dans l'ordre. */
+  Builder.prototype.quad = function (mat, a0, b0, b1, a1, y, uScale) {
+    this._init(mat);
+    var P = this.pos[mat], Nr = this.nor[mat], U = this.uv[mat], Q = this.quads[mat];
+    var t = [a0, b0, b1, a0, b1, a1];
+    var uvs = [[0, 0], [uScale, 0], [uScale, uScale], [0, 0], [uScale, uScale], [0, uScale]];
+    for (var k = 0; k < 6; k++) {
+      P.push(t[k][0], y, t[k][1]);
+      Nr.push(0, 1, 0);
+      U.push(uvs[k][0], uvs[k][1]);
+    }
+    Q.push([a0[0], a0[1], b0[0], b0[1], b1[0], b1[1], a1[0], a1[1]]);
   };
 
   // ------------------------------------------------------- detection terre-plein
@@ -213,44 +235,122 @@
       if (any) kept.push(e);
     }
 
-    var i2;
-    for (i2 = 0; i2 < kept.length; i2++) {
+    // --- index spatial des chaussees : coupe bordures et trottoirs aux carrefours
+    var CELL = 25, grid = {};
+    function cellKey(i, j) { return i + '|' + j; }
+    function addSeg(idx, ax, az, bx, bz, halfw) {
+      var i0 = Math.floor(Math.min(ax, bx) / CELL), i1 = Math.floor(Math.max(ax, bx) / CELL);
+      var j0 = Math.floor(Math.min(az, bz) / CELL), j1 = Math.floor(Math.max(az, bz) / CELL);
+      for (var gi = i0; gi <= i1; gi++) {
+        for (var gj = j0; gj <= j1; gj++) {
+          var kk = cellKey(gi, gj);
+          (grid[kk] = grid[kk] || []).push({ idx: idx, ax: ax, az: az, bx: bx, bz: bz, half: halfw });
+        }
+      }
+    }
+    function segDist(px, pz, sg) {
+      var vx = sg.bx - sg.ax, vz = sg.bz - sg.az;
+      var L2 = vx * vx + vz * vz;
+      var t = L2 < 1e-9 ? 0 : ((px - sg.ax) * vx + (pz - sg.az) * vz) / L2;
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      return Math.hypot(px - (sg.ax + vx * t), pz - (sg.az + vz * t));
+    }
+    /* distance signee au bord de la chaussee la plus proche (hors troncon courant) */
+    function clearance(px, pz, self) {
+      var ci = Math.floor(px / CELL), cj = Math.floor(pz / CELL), best = Infinity;
+      for (var di = -1; di <= 1; di++) {
+        for (var dj = -1; dj <= 1; dj++) {
+          var arr = grid[cellKey(ci + di, cj + dj)];
+          if (!arr) continue;
+          for (var ai = 0; ai < arr.length; ai++) {
+            if (arr[ai].idx === self) continue;
+            var dd = segDist(px, pz, arr[ai]) - arr[ai].half;
+            if (dd < best) best = dd;
+          }
+        }
+      }
+      return best;
+    }
+
+    var pairs = findMedianPairs(kept);
+    var paired = {};
+    for (var kp = 0; kp < pairs.length; kp++) {
+      if (profile(pairs[kp].a.h).median) {
+        paired[pairs[kp].a.id] = 1;
+        paired[pairs[kp].b.id] = 1;
+      }
+    }
+
+    for (var ki = 0; ki < kept.length; ki++) {
+      var Pk = toXZ(kept[ki].p);
+      for (var ks = 0; ks < Pk.length - 1; ks++) {
+        addSeg(ki, Pk[ks][0], Pk[ks][1], Pk[ks + 1][0], Pk[ks + 1][1], kept[ki].w / 2);
+      }
+    }
+
+    // hauteur par classe : evite le z-fighting quand deux chaussees se superposent
+
+    var ROAD_Y = { trunk: 0.030, primary: 0.028, secondary: 0.026, tertiary: 0.024,
+                   unclassified: 0.022, residential: 0.022, living_street: 0.022,
+                   service: 0.020, track: 0.018, road: 0.022 };
+
+    for (var i2 = 0; i2 < kept.length; i2++) {
       var ed = kept[i2];
       var pr = profile(ed.h);
       var P = toXZ(ed.p);
       if (P.length < 2) continue;
       var N = vertexNormals(P);
       var half = ed.w / 2;
+      var yRoad = ROAD_Y[ed.h] || 0.020;
+      var edgeIndex = i2;
+      var clipped = function (x, z) { return clearance(x, z, edgeIndex); };
 
       // chaussee
       var L = offset(P, N, -half), R = offset(P, N, half);
-      B.ribbon('asphalt', L, R, 0.02, true, 1 / 6, ed.w / 6);
+      B.ribbon('asphalt', L, R, yRoad, true, 1 / 6, ed.w / 6);
 
-      // caniveaux (bandes au pied des bordures, legerement en contrebas)
-      if (pr.gutter > 0) {
-        var gl0 = offset(P, N, half), gl1 = offset(P, N, half + pr.gutter);
-        B.ribbon('gutter', gl0, gl1, 0.008, true, 1 / 2, pr.gutter);
-        var gr0 = offset(P, N, -half), gr1 = offset(P, N, -half - pr.gutter);
-        B.ribbon('gutter', gr1, gr0, 0.008, true, 1 / 2, pr.gutter);
+      // cote terre-plein : on n'y met ni bordure ni trottoir
+      var skipPlus = false, skipMinus = false;
+      if (paired[ed.id]) {
+        var mi = Math.floor(P.length / 2);
+        var probe = half + pr.gutter + pr.kerb + pr.walk + 2.0;
+        var cPlus = clearance(P[mi][0] + N[mi][0] * probe, P[mi][1] + N[mi][1] * probe, edgeIndex);
+        var cMinus = clearance(P[mi][0] - N[mi][0] * probe, P[mi][1] - N[mi][1] * probe, edgeIndex);
+        if (cPlus <= cMinus) skipPlus = true; else skipMinus = true;
       }
 
-      // bordures + trottoirs
+      // caniveaux
+      if (pr.gutter > 0) {
+        var g0 = offset(P, N, half), g1 = offset(P, N, half + pr.gutter);
+        B.ribbon('gutter', g0, g1, yRoad + 0.002, true, 1 / 2, pr.gutter, 0, clipped);
+        var h0 = offset(P, N, -half), h1 = offset(P, N, -half - pr.gutter);
+        B.ribbon('gutter', h1, h0, yRoad + 0.002, true, 1 / 2, pr.gutter, 0, clipped);
+      }
+
       if (pr.kerb > 0) {
         var kA = offset(P, N, half + pr.gutter);
         var kB = offset(P, N, half + pr.gutter + pr.kerb);
-        B.wall('kerb', kA, 0, pr.kerbH, 1, false);
-        B.ribbon('kerb', kA, kB, pr.kerbH, true, 1 / 1.2, pr.kerb);
         var kC = offset(P, N, -half - pr.gutter);
         var kD = offset(P, N, -half - pr.gutter - pr.kerb);
-        B.wall('kerb', kC, 0, pr.kerbH, 1, true);
-        B.ribbon('kerb', kD, kC, pr.kerbH, true, 1 / 1.2, pr.kerb);
+        if (!skipPlus) {
+          B.wall('kerb', kA, yRoad, yRoad + pr.kerbH, 1, false, clipped);
+          B.ribbon('kerb', kA, kB, yRoad + pr.kerbH, true, 1 / 1.2, pr.kerb, 0, clipped);
+        }
+        if (!skipMinus) {
+          B.wall('kerb', kC, yRoad, yRoad + pr.kerbH, 1, true, clipped);
+          B.ribbon('kerb', kD, kC, yRoad + pr.kerbH, true, 1 / 1.2, pr.kerb, 0, clipped);
+        }
         if (pr.walk > 0) {
-          var wA = offset(P, N, half + pr.gutter + pr.kerb);
-          var wB = offset(P, N, half + pr.gutter + pr.kerb + pr.walk);
-          B.ribbon('sidewalk', wA, wB, pr.kerbH, true, 1 / 3, pr.walk);
-          var wC = offset(P, N, -half - pr.gutter - pr.kerb);
-          var wD = offset(P, N, -half - pr.gutter - pr.kerb - pr.walk);
-          B.ribbon('sidewalk', wD, wC, pr.kerbH, true, 1 / 3, pr.walk);
+          if (!skipPlus) {
+            var wA = offset(P, N, half + pr.gutter + pr.kerb);
+            var wB = offset(P, N, half + pr.gutter + pr.kerb + pr.walk);
+            B.ribbon('sidewalk', wA, wB, yRoad + pr.kerbH, true, 1 / 3, pr.walk, 0, clipped);
+          }
+          if (!skipMinus) {
+            var wC = offset(P, N, -half - pr.gutter - pr.kerb);
+            var wD = offset(P, N, -half - pr.gutter - pr.kerb - pr.walk);
+            B.ribbon('sidewalk', wD, wC, yRoad + pr.kerbH, true, 1 / 3, pr.walk, 0, clipped);
+          }
         }
       }
 
@@ -262,14 +362,12 @@
     }
 
     // terre-plein central : remplissage entre les deux chaussees d'un meme axe
-    var pairs = findMedianPairs(kept);
     stats.medianPairs = pairs.length;
     for (var pi = 0; pi < pairs.length; pi++) {
       var pair = pairs[pi];
       var pA = profile(pair.a.h);
       if (!pA.median) continue;
       var NA = vertexNormals(pair.A), NB = vertexNormals(pair.B);
-      // cote interieur = cote tourne vers l'autre chaussee
       var midA = [(pair.A[0][0] + pair.A[pair.A.length - 1][0]) / 2,
                   (pair.A[0][1] + pair.A[pair.A.length - 1][1]) / 2];
       var midB = [(pair.B[0][0] + pair.B[pair.B.length - 1][0]) / 2,
@@ -288,14 +386,64 @@
       var sB = (midA[0] - pair.B[iB][0]) * NB[iB][0] + (midA[1] - pair.B[iB][1]) * NB[iB][1] >= 0 ? 1 : -1;
       var innerA = offset(pair.A, NA, sA * pair.a.w / 2);
       var innerB = offset(pair.B, NB, sB * pair.b.w / 2);
-      // pour chaque sommet du bord interieur de A, projection sur celui de B
       var line2 = [];
-      for (var q = 0; q < innerA.length; q++) {
-        line2.push(nearestOnPolyline(innerA[q], innerB).p);
-      }
+      for (var q = 0; q < innerA.length; q++) line2.push(nearestOnPolyline(innerA[q], innerB).p);
       B.ribbon('median', innerA, line2, 0.12, true, 1 / 2.5, 1 / 2.5, 0.6);
-      // bordures du terre-plein
       B.wall('medianKerb', innerA, 0.02, 0.12, 1, false);
+    }
+
+    // ------------------------------------------------------------- marquages
+    // tirets d'axe, lignes de rive ; coupes aux carrefours par la meme clearance
+    function markStrip(mat, Pm, Nm, self, off, width, dash, gap, y) {
+      var cum = [0], i, s, e;
+      for (i = 1; i < Pm.length; i++) {
+        cum.push(cum[i - 1] + Math.hypot(Pm[i][0] - Pm[i - 1][0], Pm[i][1] - Pm[i - 1][1]));
+      }
+      var total = cum[cum.length - 1];
+      function at(sc, o) {
+        var k = 0;
+        while (k < cum.length - 2 && cum[k + 1] < sc) k++;
+        var segLen = (cum[k + 1] - cum[k]) || 1;
+        var t = Math.min(1, Math.max(0, (sc - cum[k]) / segLen));
+        var x = Pm[k][0] + (Pm[k + 1][0] - Pm[k][0]) * t;
+        var z = Pm[k][1] + (Pm[k + 1][1] - Pm[k][1]) * t;
+        var nx = Nm[k][0] + (Nm[k + 1][0] - Nm[k][0]) * t;
+        var nz = Nm[k][1] + (Nm[k + 1][1] - Nm[k][1]) * t;
+        var L = Math.hypot(nx, nz) || 1;
+        return [x + nx / L * o, z + nz / L * o];
+      }
+      function emit(s0, s1) {
+        var a0 = at(s0, off - width / 2), b0 = at(s0, off + width / 2);
+        var a1 = at(s1, off - width / 2), b1 = at(s1, off + width / 2);
+        var mx = (a0[0] + a1[0] + b0[0] + b1[0]) / 4;
+        var mz = (a0[1] + a1[1] + b0[1] + b1[1]) / 4;
+        if (clearance(mx, mz, self) < 0.10) return;
+        B.quad(mat, a0, b0, b1, a1, y, 1);
+      }
+      if (!dash) {                       // ligne continue : un quad par segment
+        for (i = 0; i < Pm.length - 1; i++) emit(cum[i], cum[i + 1]);
+        return;
+      }
+      for (s = 0; s < total - 0.4; s += dash + gap) {
+        e = Math.min(s + dash, total);
+        emit(s, e);
+      }
+    }
+
+    var MARKS = { primary: 1, secondary: 1, tertiary: 1 };
+    for (var im = 0; im < kept.length; im++) {
+      var em = kept[im];
+      if (!MARKS[em.h]) continue;
+      var Pmk = toXZ(em.p);
+      if (Pmk.length < 2) continue;
+      var Nmk = vertexNormals(Pmk);
+      var ymk = (ROAD_Y[em.h] || 0.02) + 0.012;
+      var halfm = em.w / 2;
+      if (em.ow === 0) markStrip('marking', Pmk, Nmk, im, 0, 0.14, 3, 5, ymk);
+      if (em.h !== 'tertiary' && halfm > 2.4) {
+        markStrip('marking', Pmk, Nmk, im, halfm - 0.35, 0.12, 0, 0, ymk);
+        markStrip('marking', Pmk, Nmk, im, -(halfm - 0.35), 0.12, 0, 0, ymk);
+      }
     }
 
     // comptage des triangles
@@ -319,7 +467,8 @@
       kerb: { color: 0xd8d3c6, roughness: 0.9, metalness: 0.0 },
       sidewalk: { color: 0xbdb3a4, roughness: 0.92, metalness: 0.0 },
       median: { color: 0xa8523f, roughness: 0.9, metalness: 0.0 },
-      medianKerb: { color: 0xd9d2c2, roughness: 0.9, metalness: 0.0 }
+      medianKerb: { color: 0xd9d2c2, roughness: 0.9, metalness: 0.0 },
+      marking: { color: 0xd8d6cf, roughness: 0.85, metalness: 0.0 }
     };
     for (var m in geo.pos) {
       var g = new THREE.BufferGeometry();

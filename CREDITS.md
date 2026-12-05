@@ -22,6 +22,24 @@ licence d'origine. Aucune ressource n'est utilisée sans être créditée.
   découpage aux carrefours, simplification Douglas-Peucker à 0,4 m). Le fichier
   n'est pas édité à la main : il est régénéré par cet outil.
 
+## Textures PBR
+
+### ambientCG — textures CC0
+
+- **Auteur** : ambientCG (Lennart Demes)
+- **Licence** : Creative Commons Zero (**CC0 1.0**) — usage libre, attribution non
+  obligatoire, mais créditée ici.
+- **Source** : <https://ambientcg.com>
+- **Fichiers intégrés** (redimensionnés pour mobile) :
+  - `assets/textures/asphalt_color.jpg` (1024 px) et `asphalt_normal.jpg` (512 px)
+    ← *Asphalt033*, <https://ambientcg.com/view?id=Asphalt033>
+  - `assets/textures/concrete_color.jpg` et `concrete_normal.jpg`
+    ← *Concrete034*, <https://ambientcg.com/view?id=Concrete034>
+  - `assets/textures/pavers_color.jpg` et `pavers_normal.jpg`
+    ← *PavingStones153*, <https://ambientcg.com/view?id=PavingStones153>
+- Les originaux sont en 2K JPG ; les copies du projet sont réduites (couleur 1024 px,
+  normale 512 px) et recompressées en JPEG pour tenir sur mobile.
+
 ## Outils
 
 - `tools/build-roads.py`, `tools/render-roads.py`, `tools/r2-plan.py` :
