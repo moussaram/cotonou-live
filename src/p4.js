@@ -127,7 +127,14 @@ function buildMoto(o){
   F.add(CG(.019,.019,.11,8),rub,-.33,.14,-.03,0,undefined,0,Math.PI/2);F.add(CG(.019,.019,.11,8),rub,.33,.14,-.03,0,undefined,0,Math.PI/2);
   tubeTo(F,V(.28,.14,-.01),V(.34,.12,.1),.007,chrome);tubeTo(F,V(-.28,.14,-.01),V(-.34,.12,.1),.007,chrome);
   for(const s of [-1,1]){tubeTo(F,V(s*.3,.15,-.02),V(s*.34,.34,-.06),.007,blk);const e=new T.SphereGeometry(1,10,8);e.scale(.05,.035,.012);F.add(e,blk,s*.35,.36,-.06);const e2=new T.SphereGeometry(1,10,8);e2.scale(.042,.028,.004);F.add(e2,S(0xaabdcc,.05,1),s*.35,.36,-.067);}
-  {const e=new T.SphereGeometry(1,14,10);e.scale(.095,.095,.1);F.add(e,chrome,0,.03,.2);F.add(CG(.08,.08,.02,14),MB(0xfff3cc),0,.03,.295,0,undefined,Math.PI/2);}
+  /* phare avant réaliste : cuvelage noir, cerclage chromé et optique bombée */
+  {const housing=new T.SphereGeometry(1,20,14);housing.scale(.102,.102,.078);F.add(housing,blk,0,.03,.19);
+   const rim=new T.TorusGeometry(.079,.009,8,28);F.add(rim,chrome,0,.03,.252);
+   const reflector=new T.SphereGeometry(1,16,10);reflector.scale(.069,.069,.012);F.add(reflector,S(0xb9b5a8,.22,.75),0,.03,.258);
+   const lens=new T.SphereGeometry(1,20,14);lens.scale(.066,.066,.014);
+   const lensMat=new T.MeshStandardMaterial({color:0xfff0c8,emissive:0xffc66b,emissiveIntensity:.16,metalness:.08,roughness:.16});
+   F.add(lens,lensMat,0,.03,.269);
+   const led=new T.SphereGeometry(1,10,8);led.scale(.012,.025,.006);F.add(led,S(0xffffff,.08,.1),0,.03,.282);}
   F.add(CG(.05,.05,.04,12),blk,0,.13,.06,0,undefined,.3);
   F.add(fenderGeo(.375,1.9,.13),paint,axis.x*FL,axis.y*FL,axis.z*FL);
   F.build(front);
