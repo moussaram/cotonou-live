@@ -438,6 +438,7 @@ function upperTex(v){const a=document.createElement('canvas'),b=document.createE
   const m=new T.CanvasTexture(a),em=new T.CanvasTexture(b);[m,em].forEach(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.encoding=SRGB;});return[m,em];}
 const lm=$('loadmsg');
 
+
 /* =================== MONDE =================== */
 const gc={};
 const BG=(w,h,d)=>gc['b'+w+'_'+h+'_'+d]||(gc['b'+w+'_'+h+'_'+d]=new T.BoxGeometry(w,h,d));
@@ -498,8 +499,7 @@ function buildCotonouBeaches(){
  for(let i=0;i<3;i++)beachHut(40+i*22,-288,.92,i+1);
  for(let i=0;i<5;i++)beachLounger(24+i*5,-316,.15);
  beachPirogue(150,-327,.05,0xd9a23d);
- // Cocotiers en bordure, en complément des arbres de la ville.
- for(let i=0;i<22;i++){const x=-420+i*39;addPalm(x,-276+(i%3)*2,.82+(i%4)*.1);}
+ // Cocotiers enregistrés après l'initialisation des tableaux de végétation.
  // Panneaux de secteur sur le front de mer.
  const beachSigns=[[-180,'FIDJROSSÈ'],[45,'FRONT DE MER'],[230,'PLAGE EREVAN']];
  for(const [x,name] of beachSigns){
@@ -636,6 +636,7 @@ function unit(B,x,z,w,d,kind){
   addCol({x0:x-w/2-.15,x1:x+w/2+.15,z0:z-d/2-.15,z1:z+d/2+.15});
 }
 const treeSpots=[],palmSpots=[];
+for(let i=0;i<22;i++){const x=-420+i*39;addPalm(x,-276+(i%3)*2,.82+(i%4)*.1);}
 function addTree(x,z,s){treeSpots.push([x,z,s||1]);addCirc(x,z,.5);}
 function addPalm(x,z,s){palmSpots.push([x,z,s||1]);addCirc(x,z,.4);}
 const wallMat=new T.MeshLambertMaterial({map:concTex,vertexColors:true,color:0xffffff});
@@ -732,9 +733,21 @@ function buildStreetFurniture(b,sp){
 
 /* lieux spéciaux */
 lm.textContent='Lieux emblématiques';
-const SPECIAL={'0,-3':'plaza','2,-2':'stadium','-2,1':'market','1,1':'station','-2,-1':'park','1,-2':'school','-1,-2':'admin'};
+const SPECIAL={'0,-3':'plaza','2,-2':'stadium','-2,1':'market','1,1':'station','-2,-1':'park','1,-2':'school','-1,-2':'admin','-3,2':'souvenir','2,2':'bulgarie','-3,-1':'independence','2,0':'lenine'};
 const stationC={x:135,z:135},statueC={x:45,z:-228};
 const bronze=S(0x9a6a30,.42,.85);
+function buildCivicSquare(b,kind){
+ const x=b.cx,z=b.cz,paving=new T.MeshStandardMaterial({color:kind==='souvenir'?0xb8b5aa:0xd6c9ac,roughness:.94}),darkStone=new T.MeshStandardMaterial({color:0x555b5b,roughness:.78}),bronzeLocal=new T.MeshStandardMaterial({color:0x967044,roughness:.48,metalness:.62}),grass=new T.MeshStandardMaterial({color:0x47864b,roughness:1});
+ mesh(new T.PlaneGeometry(BH*2-2,BH*2-2).rotateX(-Math.PI/2),paving,x,.34,z,scene,true);
+ mesh(new T.CylinderGeometry(22,22,.18,48),darkStone,x,.48,z,scene,true);mesh(new T.CylinderGeometry(19,19,.12,48),paving,x,.59,z,scene,true);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,px=x+Math.cos(a)*27,pz=z+Math.sin(a)*27;mesh(new T.BoxGeometry(13,.12,3).rotateY(-a),darkStone,px,.48,pz,scene,true);}
+ for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){mesh(BG(17,.18,17),grass,x+sx*27,.48,z+sz*27,scene,true);for(let j=0;j<2;j++)addTree(x+sx*(22+j*8),z+sz*(22+j*8),1.05);streetBench(x+sx*22,z-sz*25,Math.atan2(-sx,sz));streetBin(x+sx*30,z-sz*30);}
+ if(kind==='souvenir'){mesh(BG(13,1.2,10),darkStone,x,.95,z,scene,true);for(let n=-1;n<=1;n++){mesh(CG(.85,1.15,8,12),bronzeLocal,x+n*2.5,5.4,z,scene,true);mesh(SG(.8,10,8),bronzeLocal,x+n*2.5,9.7,z,scene,true);}mesh(CG(.12,.12,2.8,8),bronzeLocal,x,11.1,z,scene,true);}
+ else if(kind==='bulgarie'){mesh(BG(12,1.2,10),darkStone,x,.95,z,scene,true);mesh(CG(2.1,2.6,7,12),bronzeLocal,x,5.1,z,scene,true);mesh(BG(8,7,.8),darkStone,x,8.5,z-4,scene,true);}
+ else if(kind==='independence'){mesh(CG(5.5,6.5,1.2,24),darkStone,x,.9,z,scene,true);mesh(CG(1.1,1.5,9,12),bronzeLocal,x,6,z,scene,true);mesh(SG(1.3,12,10),bronzeLocal,x,11.1,z,scene,true);}
+ else{mesh(CG(5.5,6.5,1.2,24),darkStone,x,.9,z,scene,true);mesh(CG(.8,1.2,8,10),bronzeLocal,x,5.8,z,scene,true);mesh(BG(7,1.2,5),darkStone,x,10.2,z,scene,true);}
+ const names={souvenir:'PLACE DU SOUVENIR',bulgarie:'PLACE BULGARIE',independence:'PLACE DE L INDEPENDANCE',lenine:'PLACE LENINE'},sign=label(names[kind]);sign.scale.set(20,5,1);sign.position.set(x,14,z+30);scene.add(sign);
+}
 function buildPlaza(b){
   const tex=ctex(512,512,(g,w,h)=>{g.fillStyle='#d9ccae';g.fillRect(0,0,w,h);g.fillStyle='#c6b189';const c=w/2;g.beginPath();for(let i=0;i<16;i++){const r=i%2?95:235,a=i*Math.PI/8-Math.PI/2;g.lineTo(c+Math.cos(a)*r,c+Math.sin(a)*r);}g.closePath();g.fill();g.strokeStyle='#a68a5e';g.lineWidth=8;g.stroke();
     g.strokeStyle='rgba(120,100,70,.35)';g.lineWidth=2;for(let i=0;i<=24;i++){g.beginPath();g.moveTo(i*w/24,0);g.lineTo(i*w/24,h);g.moveTo(0,i*h/24);g.lineTo(w,i*h/24);g.stroke();}noise(g,w,h,6000,.03,.12,2);},{rep:false});
@@ -844,7 +857,7 @@ function buildAdmin(b){
 }
 
 for(const b of blocks){const sp=SPECIAL[b.key];
-  if(sp==='plaza')buildPlaza(b);else if(sp==='stadium')buildStadium(b);else if(sp==='market')buildMarket(b);else if(sp==='station')buildStation(b);else if(sp==='park')buildPark(b);else if(sp==='school')buildSchool(b);else if(sp==='admin')buildAdmin(b);else genBlock(b);
+  if(sp==='plaza')buildPlaza(b);else if(sp==='souvenir'||sp==='bulgarie'||sp==='independence'||sp==='lenine')buildCivicSquare(b,sp);else if(sp==='stadium')buildStadium(b);else if(sp==='market')buildMarket(b);else if(sp==='station')buildStation(b);else if(sp==='park')buildPark(b);else if(sp==='school')buildSchool(b);else if(sp==='admin')buildAdmin(b);else genBlock(b);
   edgeLamps(b);if(sp!=='stadium')edgeTrees(b,sp==='plaza'?.9:.4);}
 buildMonument(14,14);
 for(let x=-280;x<=280;x+=22)addPalm(x+R(-4,4),-286+R(-3,3),R(1,1.3));
@@ -904,7 +917,7 @@ function updateTL(){const sx=lightState('x'),sz=lightState('z'),key=sx+sz;if(key
   for(let i=0;i<tlLamps.count;i+=2){tlLamps.setColorAt(i,LC[sx]);tlLamps.setColorAt(i+1,LC[sz]);}tlLamps.instanceColor.needsUpdate=true;}
 
 /* panneaux des lieux */
-const LM=[{n:'Place des Amazones',x:40,z:-195},{n:'Marché Dantokpa',x:-135,z:12},{n:"Stade de l'Amitié",x:225,z:-98},{n:'Étoile Rouge',x:14,z:14},{n:'Plage de Fidjrossè',x:-80,z:-292},{n:'Jardin des Flamboyants',x:-135,z:-45},{n:'École primaire',x:97,z:-130},{n:'Zone ministérielle',x:-45,z:-97}];
+const LM=[{n:'Place de l’Amazone',x:40,z:-195},{n:'Marché Dantokpa',x:-135,z:12},{n:"Stade de l'Amitié",x:225,z:-98},{n:'Étoile Rouge',x:14,z:14},{n:'Plage de Fidjrossè',x:-80,z:-292},{n:'Place du Souvenir',x:-225,z:225},{n:'Place Bulgarie',x:225,z:225},{n:'Place de l’Indépendance',x:-225,z:-45},{n:'Place Lénine',x:225,z:45},{n:'Jardin des Flamboyants',x:-135,z:-45},{n:'École primaire',x:97,z:-130},{n:'Zone ministérielle',x:-45,z:-97}];
 function label(text,bg){const t=ctex(512,128,(g,w,h)=>{g.fillStyle=bg||'#0a6b45';rr(g,4,4,w-8,h-8,22);g.fill();g.strokeStyle='#fcd116';g.lineWidth=5;g.stroke();g.fillStyle='#fff';let fs=58;g.font='bold '+fs+'px Arial,sans-serif';while(g.measureText(text).width>w-50&&fs>20){fs-=3;g.font='bold '+fs+'px Arial,sans-serif';}g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+3);},{rep:false});
   const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true}));s.scale.set(17,4.25,1);return s;}
 for(const l of LM){const s=label(l.n);s.position.set(l.x,11.5,l.z);scene.add(s);mesh(CG(.12,.12,10,5),L(0xdddddd),l.x,5.3,l.z);}
