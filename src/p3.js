@@ -14,6 +14,61 @@ const reserved=[{x:14,z:14,r:8}];
 lm.textContent='Construction des routes';
 
 /* sol, plage, mer */
+
+/* grandes plages de Cotonou : Fidjrossè, front de mer et espaces balnéaires */
+const beachSand=new T.MeshStandardMaterial({color:0xe8d2a2,roughness:1});
+const beachWood=new T.MeshStandardMaterial({color:0x94613d,roughness:.9});
+const beachThatched=new T.MeshStandardMaterial({color:0x9b7848,roughness:1,side:T.DoubleSide});
+const beachCanvas=[0xe5d7b6,0xd9a94e,0x2d8a62,0xd75b43].map(color=>new T.MeshStandardMaterial({color,roughness:.95,side:T.DoubleSide}));
+const beachWater=new T.MeshStandardMaterial({color:0x268da5,roughness:.24,metalness:.05,transparent:true,opacity:.82});
+function beachHut(x,z,scale,canvasIndex){
+ const g=new T.Group();g.position.set(x,.04,z);g.scale.setScalar(scale);
+ const roof=new T.Mesh(new T.ConeGeometry(2.25,1.2,8),beachThatched);roof.position.y=2.8;roof.scale.z=.78;roof.castShadow=true;g.add(roof);
+ for(const sx of [-1,1])for(const sz of [-.8,.8]){const p=new T.Mesh(CG(.065,.08,2.65,7),beachWood);p.position.set(sx*1.55,1.32,sz);p.castShadow=true;g.add(p);}
+ const table=new T.Mesh(BG(1.25,.12,.72),beachWood);table.position.set(0,.82,0);g.add(table);
+ const canopy=new T.Mesh(BG(3.25,.08,1.9),beachCanvas[canvasIndex%beachCanvas.length]);canopy.position.y=2.15;g.add(canopy);
+ scene.add(g);
+}
+function beachLounger(x,z,rot){
+ const g=new T.Group();g.position.set(x,.1,z);g.rotation.y=rot||0;
+ const frame=new T.Mesh(BG(.09,.08,1.65),beachWood);frame.position.y=.25;g.add(frame);
+ const bed=new T.Mesh(BG(.68,.1,1.5),beachCanvas[0]);bed.position.set(0,.42,-.02);bed.rotation.x=-.12;g.add(bed);
+ for(const sx of [-.27,.27])for(const sz of [-.55,.55]){const leg=new T.Mesh(CG(.025,.035,.38,6),streetSteel);leg.position.set(sx,.19,sz);g.add(leg);}
+ scene.add(g);
+}
+function beachPirogue(x,z,rot,color){
+ const g=new T.Group();g.position.set(x,.12,z);g.rotation.y=rot||0;
+ const hull=new T.Mesh(new T.CylinderGeometry(.16,.55,4.6,8,1,false,0,Math.PI),new T.MeshStandardMaterial({color,roughness:.78}));hull.rotation.z=Math.PI/2;hull.position.y=.18;g.add(hull);
+ const seat=new T.Mesh(BG(.13,.1,.9),beachWood);seat.position.y=.35;g.add(seat);
+ scene.add(g);
+}
+function buildCotonouBeaches(){
+ // Bande de sable publique continue et rivage ondulé, avec équipements répartis par secteurs.
+ mesh(new T.PlaneGeometry(900,74).rotateX(-Math.PI/2),beachSand,0,.015,-300,scene,true);
+ const foamMat=new T.MeshBasicMaterial({color:0xf4f2e7,transparent:true,opacity:.48});
+ for(let i=0;i<46;i++){
+  const x=-440+i*19.5,z=-337+Math.sin(i*.43)*1.15;
+  const wave=mesh(new T.PlaneGeometry(9,.48).rotateX(-Math.PI/2),foamMat,x,.035,z,scene,true);
+  wave.rotation.z=Math.sin(i*.7)*.04;
+ }
+ // Paillotes, petites terrasses et transats autour de la plage publique de Fidjrossè.
+ for(let i=0;i<8;i++){const x=-255+i*31;beachHut(x,-287+(i%2)*5,.78+(i%3)*.08,i);}
+ for(let i=0;i<10;i++){const x=-238+i*23;beachLounger(x,-318+(i%2)*5,i%2?-.08:.08);}
+ beachPirogue(-285,-326,.12,0xc75a36);beachPirogue(-265,-329,-.08,0x286b62);
+ // Zone de loisirs balnéaires et terrasses plus aménagées.
+ for(let i=0;i<3;i++)beachHut(40+i*22,-288,.92,i+1);
+ for(let i=0;i<5;i++)beachLounger(24+i*5,-316,.15);
+ beachPirogue(150,-327,.05,0xd9a23d);
+ // Cocotiers en bordure, en complément des arbres de la ville.
+ for(let i=0;i<22;i++){const x=-420+i*39;addPalm(x,-276+(i%3)*2,.82+(i%4)*.1);}
+ // Panneaux de secteur sur le front de mer.
+ const beachSigns=[[-180,'FIDJROSSÈ'],[45,'FRONT DE MER'],[230,'PLAGE EREVAN']];
+ for(const [x,name] of beachSigns){
+  const s=label(name,'#08704b');s.scale.set(13,3.25,1);s.position.set(x,5.8,-280);scene.add(s);
+ }
+}
+buildCotonouBeaches();
+
 lateriteTex.repeat.set(420,420);
 {const gnd=mesh(new T.PlaneGeometry(2600,2600).rotateX(-Math.PI/2),L(0xffffff,{map:lateriteTex}),0,-.05,0,scene,true);
  const sand=mesh(new T.PlaneGeometry(900,60).rotateX(-Math.PI/2),L(0xe4cf9e),0,0,-307,scene,true);
