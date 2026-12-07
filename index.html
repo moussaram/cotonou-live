@@ -603,6 +603,78 @@ function edgeTrees(b,chance){for(const side of [[1,0],[-1,0],[0,1],[0,-1]])for(l
 const lampPos=[];
 function edgeLamps(b){for(const side of [[1,0],[-1,0],[0,1],[0,-1]])for(const u of [-20,20]){const o=37.2;lampPos.push([b.cx+(side[0]?side[0]*o:u),b.cz+(side[1]?side[1]*o:u),side[0],side[1]]);}}
 
+/* mobilier urbain de Cotonou : bancs, corbeilles, panneaux et étals */
+const streetSteel=new T.MeshStandardMaterial({color:0x454c4b,roughness:.68,metalness:.58});
+const streetWood=new T.MeshStandardMaterial({color:0x9a6840,roughness:.86});
+const streetConcrete=new T.MeshStandardMaterial({color:0xb9b3a6,roughness:.92});
+const binGreen=new T.MeshStandardMaterial({color:0x267b55,roughness:.78,metalness:.12});
+const adWhite=new T.MeshStandardMaterial({color:0xf0e8d5,roughness:.82});
+const stallFabric=[0xd94a3d,0xf0d24a,0x278454,0xece5d6].map(color=>new T.MeshStandardMaterial({color,roughness:.9,side:T.DoubleSide}));
+function streetBench(x,z,rot){
+ const g=new T.Group();g.position.set(x,.32,z);g.rotation.y=rot||0;
+ for(let i=0;i<4;i++){const sl=new T.Mesh(BG(1.75,.095,.13),streetWood);sl.position.set(0,.48,-.18+i*.12);sl.castShadow=true;g.add(sl);}
+ for(const sx of [-.68,.68]){
+  const leg=new T.Mesh(BG(.09,.47,.48),streetSteel);leg.position.set(sx,.23,-.01);leg.castShadow=true;g.add(leg);
+  const back=new T.Mesh(BG(.09,.72,.09),streetSteel);back.position.set(sx,.78,-.27);g.add(back);
+ }
+ for(let i=0;i<3;i++){const sl=new T.Mesh(BG(1.75,.105,.09),streetWood);sl.position.set(0,.75+i*.17,-.29);sl.castShadow=true;g.add(sl);}
+ scene.add(g);
+}
+function streetBin(x,z){
+ const g=new T.Group();g.position.set(x,.32,z);
+ const body=new T.Mesh(new T.CylinderGeometry(.28,.34,.78,12),binGreen);body.position.y=.39;body.castShadow=true;g.add(body);
+ const rim=new T.Mesh(new T.TorusGeometry(.29,.035,6,16),streetSteel);rim.rotation.x=Math.PI/2;rim.position.y=.79;g.add(rim);
+ const lid=new T.Mesh(new T.CylinderGeometry(.31,.31,.075,12),streetSteel);lid.position.y=.83;g.add(lid);
+ const slot=new T.Mesh(BG(.22,.055,.018),streetSteel);slot.position.set(0,.61,.281);g.add(slot);
+ for(let i=0;i<8;i++){const rib=new T.Mesh(BG(.018,.58,.018),streetSteel);rib.position.set(Math.sin(i*Math.PI/4)*.29,.39,Math.cos(i*Math.PI/4)*.29);g.add(rib);}
+ scene.add(g);
+}
+function streetBillboard(x,z,rot,text){
+ const g=new T.Group();g.position.set(x,.32,z);g.rotation.y=rot||0;
+ const poleMat=streetSteel;
+ for(const sx of [-1.05,1.05]){const p=new T.Mesh(CG(.055,.075,2.6,8),poleMat);p.position.set(sx,1.3,0);p.castShadow=true;g.add(p);}
+ const board=new T.Mesh(BG(2.35,1.05,.12),adWhite);board.position.y=2.45;board.castShadow=true;g.add(board);
+ const tx=ctex(512,256,(ctx,w,h)=>{ctx.fillStyle='#f5eee0';ctx.fillRect(0,0,w,h);ctx.fillStyle='#087b4d';ctx.fillRect(0,0,w,54);ctx.fillStyle='#fff';ctx.font='bold 35px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('COTONOU',w/2,28);ctx.fillStyle='#24352c';ctx.font='bold 42px Arial';ctx.fillText(text,w/2,145);ctx.fillStyle='#e2b43e';ctx.fillRect(18,218,w-36,9);},{rep:false});
+ const face=new T.Mesh(BG(2.22,.92,.025),new T.MeshBasicMaterial({map:tx}));face.position.set(0,2.45,.071);g.add(face);
+ scene.add(g);
+}
+function streetVendor(x,z,rot){
+ const g=new T.Group();g.position.set(x,.32,z);g.rotation.y=rot||0;
+ const wood=new T.MeshStandardMaterial({color:0x805637,roughness:.9});
+ const table=new T.Mesh(BG(1.75,.13,.78),wood);table.position.y=.92;table.castShadow=true;g.add(table);
+ for(const sx of [-.72,.72])for(const sz of [-.28,.28]){const leg=new T.Mesh(BG(.075,.9,.075),streetSteel);leg.position.set(sx,.45,sz);g.add(leg);}
+ const canopy=new T.Mesh(BG(2.05,.09,1.18),stallFabric[Math.floor(Math.abs(x+z))%stallFabric.length]);canopy.position.y=2.08;canopy.castShadow=true;g.add(canopy);
+ for(const sx of [-.88,.88])for(const sz of [-.48,.48]){const post=new T.Mesh(CG(.035,.045,1.18,6),streetSteel);post.position.set(sx,1.48,sz);g.add(post);}
+ for(let i=0;i<5;i++){const goods=new T.Mesh(new T.SphereGeometry(.13,8,6),new T.MeshStandardMaterial({color:[0xc64c35,0xd6a52d,0x5c9b47,0xe4d6b5,0x8d5c39][i],roughness:.9}));goods.position.set(-.62+i*.3,1.09,.02);goods.scale.set(1,.72,1);g.add(goods);}
+ scene.add(g);
+}
+function streetShelter(x,z,rot){
+ const g=new T.Group();g.position.set(x,.32,z);g.rotation.y=rot||0;
+ for(const sx of [-1.55,1.55])for(const sz of [-.68,.68]){const p=new T.Mesh(CG(.045,.06,2.25,8),streetSteel);p.position.set(sx,1.12,sz);g.add(p);}
+ const roof=new T.Mesh(BG(3.35,.13,1.55),new T.MeshStandardMaterial({color:0x397b78,roughness:.7,metalness:.22}));roof.position.y=2.3;g.add(roof);
+ const seat=new T.Mesh(BG(2.35,.12,.42),streetWood);seat.position.set(0,.62,.28);g.add(seat);
+ for(const sx of [-1.1,1.1]){const leg=new T.Mesh(BG(.07,.58,.07),streetSteel);leg.position.set(sx,.3,.28);g.add(leg);}
+ const glass=new T.Mesh(BG(2.95,1.1,.035),new T.MeshStandardMaterial({color:0x9bbfc0,transparent:true,opacity:.28,roughness:.2,metalness:.1}));glass.position.set(0,1.38,-.62);g.add(glass);
+ scene.add(g);
+}
+function buildStreetFurniture(b,sp){
+ const sides=[{x:-1,z:0,rot:Math.PI/2},{x:1,z:0,rot:-Math.PI/2},{x:0,z:-1,rot:0},{x:0,z:1,rot:Math.PI}];
+ const chosen=sides[(Math.abs(b.bi*7+b.bj*11)%4)];
+ const x=b.cx+chosen.x*39.1,z=b.cz+chosen.z*39.1;
+ if(sp!=='stadium'&&sp!=='plaza')streetBench(x,z,chosen.rot);
+ const binSide=sides[(Math.abs(b.bi*3+b.bj*5+1)%4)],bx=b.cx+binSide.x*38.7,bz=b.cz+binSide.z*38.7;
+ streetBin(bx,bz);
+ if(sp!=='stadium'&&sp!=='plaza'&&Math.abs(b.bi+b.bj)%2===0)streetBin(b.cx-binSide.x*38.7,b.cz-binSide.z*38.7);
+ const adSide=sides[(Math.abs(b.bi*5-b.bj*3+2)%4)];
+ streetBillboard(b.cx+adSide.x*39.3,b.cz+adSide.z*39.3,adSide.rot,sp==='market'?'MARCHÉ':'SERVICES');
+ if(sp==='market'||(sp!=='stadium'&&sp!=='plaza'&&Math.abs(b.bi*2+b.bj)%3===0)){
+  const vSide=sides[(Math.abs(b.bi*9+b.bj*2+3)%4)];
+  streetVendor(b.cx+vSide.x*38.9,b.cz+vSide.z*38.9,vSide.rot);
+ }
+ if(sp==='school'||sp==='admin')streetShelter(b.cx+39.2,b.cz+8,Math.PI/2);
+}
+
+
 /* lieux spéciaux */
 lm.textContent='Lieux emblématiques';
 const SPECIAL={'0,-3':'plaza','2,-2':'stadium','-2,1':'market','1,1':'station','-2,-1':'park','1,-2':'school','-1,-2':'admin'};
