@@ -497,6 +497,62 @@ const roofMat=new T.MeshLambertMaterial({map:concTex,vertexColors:true,color:0xf
 const toleMat=new T.MeshLambertMaterial({map:toleTex,vertexColors:true,color:0xffffff});
 const TINTS=[0xe8d7b0,0xd9a066,0xe9e4da,0xcfa57a,0xb7c4cc,0xf3ead6,0xc97b5a,0xa7b8a2,0xe4c46c,0x9ab6c9,0xd8a0a0,0xbfd3a8];
 const TOLE=[0xb5502e,0x9aa0a5,0x3a6a8a,0x3a7a4a,0x8a3a2a];
+
+/* façades détaillées : vitrages, encadrements, seuils et balcons */
+const facadeGlass=S(0x527078,.22,.12,{transparent:true,opacity:.88});
+const facadeFrame=S(0xd8c9aa,.72,0);
+const facadeDark=S(0x55483b,.86,0);
+const facadeMetal=S(0x454b4b,.38,.62);
+function facadeDetails(B,x,z,w,d,baseTop,upperTop,kind){
+  const levels=[.95];
+  for(let y=4.9;y<upperTop-1;y+=3.35)levels.push(y);
+  const front=(side)=>{
+    const faceZ=z+side*(d/2+.035),sign=side;
+    if(kind==='shop'){
+      const doorW=Math.min(1.25,w*.19),doorH=2.65,winW=Math.max(1.15,w*.30);
+      B.add(BG(doorW,doorH,.055),facadeDark,x-w*.29,doorH/2+.3,faceZ,0,[1,1,1]);
+      B.add(BG(.055,doorH+.08,.09),facadeFrame,x-w*.29-doorW/2,.3+doorH/2,faceZ,0,[1,1,1]);
+      B.add(BG(.055,doorH+.08,.09),facadeFrame,x-w*.29+doorW/2,.3+doorH/2,faceZ,0,[1,1,1]);
+      B.add(BG(winW,1.75,.055),facadeGlass,x+w*.22,1.28,faceZ,0,[1,1,1]);
+      B.add(BG(winW+.12,.075,.10),facadeFrame,x+w*.22,.39,faceZ,0,[1,1,1]);
+      B.add(BG(winW+.12,.075,.10),facadeFrame,x+w*.22,2.17,faceZ,0,[1,1,1]);
+      B.add(BG(.065,1.82,.10),facadeFrame,x+w*.22-winW/2,1.28,faceZ,0,[1,1,1]);
+      B.add(BG(.065,1.82,.10),facadeFrame,x+w*.22+winW/2,1.28,faceZ,0,[1,1,1]);
+      B.add(BG(w*.84,.34,.16),S(pick([0xc84d2d,0x167d64,0xe0ad38,0x276b9b]),.7,0),x,.3+3.15,faceZ,0,[1,1,1]);
+      B.add(BG(w*.88,.12,.20),facadeMetal,x,.3+2.98,faceZ,0,[1,1,1]);
+    }else{
+      const count=Math.max(1,Math.floor(w/3.1)),ww=Math.min(1.35,(w/count)*.48),wh=1.45;
+      for(const y of levels){
+        if(y>upperTop-1.1)continue;
+        for(let i=0;i<count;i++){
+          const px=x-w/2+(i+.5)*w/count;
+          B.add(BG(ww,wh,.055),facadeGlass,px,y,faceZ,0,[1,1,1]);
+          for(const dx of [-1,1])B.add(BG(.055,wh+.1,.09),facadeFrame,px+dx*ww/2,y,faceZ,0,[1,1,1]);
+          for(const dy of [-1,1])B.add(BG(ww+.1,.055,.09),facadeFrame,px,y+dy*wh/2,faceZ,0,[1,1,1]);
+          B.add(BG(.045,wh,.035),facadeFrame,px,y,faceZ+sign*.045,0,[1,1,1]);
+          B.add(BG(ww+.2,.09,.28),facadeFrame,px,y-wh/2-.12,faceZ+sign*.06,0,[1,1,1]);
+          if(kind==='mid'||kind==='tower'){
+            B.add(BG(ww+.18,.055,.48),facadeMetal,px,y-wh/2-.02,faceZ+sign*.22,0,[1,1,1]);
+            B.add(BG(.045,.48,.045),facadeMetal,px-ww/2,y-wh/2-.25,faceZ+sign*.42,0,[1,1,1]);
+            B.add(BG(.045,.48,.045),facadeMetal,px+ww/2,y-wh/2-.25,faceZ+sign*.42,0,[1,1,1]);
+          }
+        }
+      }
+    }
+  };
+  front(-1);front(1);
+  if(kind!=='shop'){
+    for(const side of [-1,1]){
+      const faceX=x+side*(w/2+.035),count=Math.max(1,Math.floor(d/3.3));
+      for(const y of levels){if(y>upperTop-1.1)continue;for(let i=0;i<count;i++){
+        const pz=z-d/2+(i+.5)*d/count;
+        B.add(BG(.055,1.25,Math.min(1.15,d/count*.48)),facadeGlass,faceX,y,pz,Math.PI/2,[1,1,1]);
+        B.add(BG(.09,1.4,.055),facadeFrame,faceX+side*.045,y,pz,Math.PI/2,[1,1,1]);
+      }}
+    }
+  }
+}
+
 function gableGeo(w,d,h,ov){const a=w/2+ov,b=d/2+ov,P=[],N=[],U=[];
   const quad=(p0,p1,p2,p3,n,u)=>{[p0,p1,p2,p0,p2,p3].forEach(p=>P.push(p[0],p[1],p[2]));for(let i=0;i<6;i++)N.push(n[0],n[1],n[2]);U.push(u[0],u[1],u[2],u[3],u[4],u[5],u[0],u[1],u[4],u[5],u[6],u[7]);};
   const sl=Math.hypot(b,h),nl=Math.hypot(b,h);
@@ -521,6 +577,7 @@ function unit(B,x,z,w,d,kind){
   if(kind==='house'&&rng()<.55){const gh=Math.min(w,d)*.26+.6,tc=col(pick(TOLE)).toArray(),alongX=w>=d;
     B.add(gableGeo(alongX?w:d,alongX?d:w,gh,.5),toleMat,x,top,z,alongX?0:Math.PI/2,tc);B.add(BG(w+.1,.25,d+.1),roofMat,x,top+.12,z,0,[.6,.58,.55]);}
   else flatRoof(B,x,z,w,d,top,tint,kind);
+  facadeDetails(B,x,z,w,d,3.9,top,kind);
   addCol({x0:x-w/2-.15,x1:x+w/2+.15,z0:z-d/2-.15,z1:z+d/2+.15});
 }
 const treeSpots=[],palmSpots=[];
