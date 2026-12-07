@@ -23,19 +23,20 @@ let jam=1,jamT=0;const AI=[],CARC=[0x151515,0x1a1a1c,0xb8bcc2,0xd9dadd,0x1f3a63,
 function addAI(kind,axis,road,dir,s){try{addAI0(kind,axis,road,dir,s);}catch(e){__err('vehicule '+kind+' : '+e.message+' '+String(e.stack||'').split('\n')[1]);}}
 function addAI0(kind,axis,road,dir,s){
   let m,len=4.4,wid=1.8;
-  if(kind==='bus'||kind==='truck'){const bus=kind==='bus',c=buildCar(bus?'van':'suv',bus?pick([0xf2c200,0x1d5fa8,0xf0f0f0]):pick([0xb8bcc2,0x7a1f24,0xf0f0f0])),sl=bus?2.3:1.9;c.g.scale.set(1.08,bus?1.28:1.2,sl);const w=new T.Group();w.add(c.g);m={g:w};len=c.L*sl;wid=c.W*1.08;}
-  else if(kind==='car'){const c=buildCar(pick(['sedan','sedan','hatch','suv','van']),pick(CARC));m={g:c.g};len=c.L;wid=c.W;}
-  else if(kind==='tri'){m=buildTricycle();len=m.len;wid=m.wid;updateBike(m,{lean:0,steer:0,cF:.03,cR:.03,wr:0});}
+  if(kind==='bus'){const c=buildCar('van',pick([0xf2c200,0x1d5fa8,0xf0f0f0]));c.g.scale.set(1.08,1.28,2.15);m={g:c.g,wheels:c.wheels};len=c.L*2.15;wid=c.W*1.08;}
+  else if(kind==='truck'){m=buildTruck(pick([0xb8bcc2,0x7a1f24,0xf0f0f0,0x1d5fa8,0xe0b52c]));len=m.L;wid=m.W;}
+  else if(kind==='car'){const c=buildCar(pick(['sedan','sedan','hatch','suv','van']),pick(CARC));m={g:c.g,wheels:c.wheels};len=c.L;wid=c.W;}
+  else if(kind==='tri'){m=buildTricycle();len=m.L;wid=m.W;}
   else{m=buildMoto({color:pick([0x151515,0x1d3a6a,0x8a1c1c,0x2a6a3a,0xc8161d]),helmet:pick([0x1f1f22,0xc4161c,0xffffff]),human:{skin:pick(SKINS),top:pick([0xf2c200,0xf2c200,0xf2c200,0x2f9b4a,0xe0732a]),bottom:0x384a68,shoes:0x222222,helmet:pick([0x1f1f22,0xc4161c,0xffffff])}});
     len=2.1;wid=.9;if(rng()<.28)mountPassenger(m,randHuman(pick(manKinds)));updateBike(m,{lean:0,steer:0,cF:.03,cR:.03,wr:0});}
   scene.add(m.g);{const bm=new T.Mesh(BEAMG(len/2+.1,kind==='zem'||kind==='tri'?1.25:(kind==='bus'||kind==='truck'?2.5:2.05)),beamMat);bm.position.y=.1;bm.renderOrder=2;m.g.add(bm);}AI.push({m,kind,axis,road,dir,s,speed:0,vmax:kind==='car'?R(9,13.5):(kind==='bus'||kind==='truck')?R(7,10):kind==='tri'?R(6,8):R(10,15),len,wid,stun:0,ph:rng()*6,x:0,z:0,h:0,wr:0});}
-{const nc=mobile?12:18,nz=mobile?8:11,nt=mobile?2:3;let i=0;
+{const nc=mobile?12:18,nz=mobile?8:11,nt=mobile?3:5;let i=0;
  const mk=(kind,n)=>{for(let k=0;k<n;k++){const axis=rng()<.5?'x':'z',road=pick(ROADS),dir=rng()<.5?1:-1;let s=R(-290,290);if(axis==='x'&&road===0&&dir===-1&&Math.abs(s-120)<45)s+=100;addAI(kind,axis,road,dir,s);i++;}};
- mk('car',nc);mk('zem',nz);mk('tri',nt);mk('bus',mobile?1:2);mk('truck',mobile?1:2);}
+ mk('car',nc);mk('zem',nz);mk('tri',nt);mk('bus',mobile?1:2);mk('truck',mobile?2:3);}
 function aiPose(a,dt,t){const wv=a.kind==='zem'?Math.sin(t*.7+a.ph)*.7:0;let x,z;
   if(a.axis==='x'){x=a.s;z=a.road+a.dir*(3.5+wv);a.h=a.dir*Math.PI/2;}else{z=a.s;x=a.road-a.dir*(3.5+wv);a.h=a.dir>0?0:Math.PI;}
   a.x=x;a.z=z;a.m.g.position.set(x,0,z);a.m.g.rotation.y=a.h;
-  if(a.m.wF){a.wr+=a.speed*dt/.33;a.m.wF.rotation.x=a.wr;a.m.wR.rotation.x=a.wr;}}
+  if(a.m.wheels){a.wr+=a.speed*dt/.36;for(const wheel of a.m.wheels)wheel.rotation.x=a.wr;}}
 function updateAI(dt,t){
   for(const a of AI){const d=a.dir;let tv=a.vmax*jam;
     const c=d>0?Math.ceil((a.s+STOP-.5)/SP)*SP:Math.floor((a.s-STOP+.5)/SP)*SP;
