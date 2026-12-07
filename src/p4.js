@@ -177,9 +177,15 @@ const CARS={
  hatch:{L:3.9,W:1.7,lower:[[-1.95,.42],[-1.97,.86],[-1.75,.98],[.95,.98],[1.6,.88],[1.95,.7],[1.96,.45]],cab:[[-1.75,.98],[-1.55,1.45],[.35,1.47],[1,.99]],wb:1.2},
  suv:{L:4.7,W:1.9,lower:[[-2.35,.5],[-2.37,1.05],[-2.15,1.14],[1.55,1.14],[2.3,.98],[2.37,.5]],cab:[[-2.15,1.12],[-2.1,1.72],[.85,1.74],[1.5,1.14]],wb:1.45},
  van:{L:5.2,W:1.95,lower:[[-2.6,.5],[-2.62,1.12],[2.35,1.12],[2.62,.85],[2.62,.5]],cab:[[-2.58,1.1],[-2.55,2.1],[1.85,2.1],[2.45,1.12]],wb:1.6}};
-function extrudeProfile(pts,W,bev){const s=new T.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.closePath();
-  const g=new T.ExtrudeGeometry(s,{depth:Math.max(.05,W-2*bev),bevelEnabled:true,bevelThickness:bev,bevelSize:bev*.8,bevelSegments:2,curveSegments:2});
-  g.rotateY(-Math.PI/2);g.computeBoundingBox();const bb=g.boundingBox;g.translate(-(bb.min.x+bb.max.x)/2,0,0);return g;}
+function extrudeProfile(pts,W,bev){
+  // Profil lisse : chaque angle est raccordé par une courbe quadratique.
+  const s=new T.Shape(),n=pts.length,mid=(a,b)=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5];
+  const first=mid(pts[n-1],pts[0]);s.moveTo(first[0],first[1]);
+  for(let i=0;i<n;i++){const p=pts[i],q=mid(p,pts[(i+1)%n]);s.quadraticCurveTo(p[0],p[1],q[0],q[1]);}
+  s.closePath();
+  const g=new T.ExtrudeGeometry(s,{depth:Math.max(.05,W-2*bev),bevelEnabled:true,bevelThickness:bev,bevelSize:bev*.9,bevelSegments:5,curveSegments:10});
+  g.rotateY(-Math.PI/2);g.computeVertexNormals();g.computeBoundingBox();const bb=g.boundingBox;g.translate(-(bb.min.x+bb.max.x)/2,0,0);return g;
+}
 const plateMats=PLATES.map(t=>new T.MeshBasicMaterial({map:t}));
 function buildCar(type,color){
  const d=CARS[type],B=new Batch(),g=new T.Group(),wheels=[],paint=S(color,.24,.58),glass=S(0x142331,.08,.82),blk=S(0x111315,.62,.22),chrome=S(0xc7cbd0,.16,.9);
@@ -210,7 +216,7 @@ function buildTruck(color){
  B.add(BG(1.92,.34,6.7),dark,0,.82,-.15);
  const lower=[[-1.35,.55],[-1.4,1.25],[-1.15,1.42],[1.25,1.4],[1.48,1.08],[1.48,.55]],upper=[[-1.12,1.38],[-.82,2.35],[.72,2.35],[1.28,1.42]];
  B.add(extrudeProfile(lower,W,.09),paint,0,0,2.05);B.add(extrudeProfile(upper,W-.12,.05),glass,0,0,2.05);B.add(BG(W-.18,.1,1.75),paint,0,2.38,2.03);
- B.add(BG(W,1.9,4.45),paint,0,1.65,-1.45);B.add(BG(W+.05,.12,4.55),metal,0,2.62,-1.45);
+ B.add(extrudeProfile([[-3.72,.72],[-3.72,2.48],[-3.54,2.66],[.62,2.66],[.82,2.48],[.82,.72]],W,.075),paint,0,0,-1.45);B.add(BG(W+.035,.1,4.35),metal,0,2.61,-1.45);
  for(const side of [-1,1]){
   B.add(BG(.055,1.55,4.35),dark,side*(W/2+.015),1.65,-1.45);
   for(let k=0;k<9;k++)B.add(BG(.025,1.48,.025),metal,side*(W/2+.05),1.65,-3.48+k*.51);
@@ -225,15 +231,54 @@ function buildTruck(color){
  return{g,L,W,wheels};
 }
 function buildTricycle(){
- const g=new T.Group(),B=new Batch(),blue=S(0x1d5fa8,.3,.55),black=S(0x141719,.65,.2),metal=S(0xb9bec3,.28,.8),glass=S(0x173344,.08,.8),seat=S(0x171819,.85,.08);
- B.add(BG(.16,.18,2.6),black,0,.56,-.05);B.add(BG(1.55,.16,1.95),blue,0,.76,-.85);B.add(BG(1.62,.12,1.72),seat,0,.91,-.82);
- B.add(BG(1.35,.62,.72),blue,0,1.03,.82);B.add(BG(1.48,.12,.62),blue,0,1.42,.78);B.add(BG(1.3,.58,.055),glass,0,1.82,.46);
- for(const side of [-1,1]){tubeTo(B,V(side*.67,1.25,.43),V(side*.67,2.02,-.02),.045,blue);tubeTo(B,V(side*.67,2.02,-.02),V(side*.67,2.02,-1.35),.045,blue);B.add(BG(.08,.66,1.25),blue,side*.76,1.43,-.72);B.add(BG(.08,.42,.12),glass,side*.805,1.65,-.22);B.add(BG(.12,.055,.24),metal,side*.83,1.13,.1);}
- B.add(BG(1.62,.12,1.55),blue,0,2.08,-.7);
- B.add(BG(.42,.25,.06),MB(0xfff0c9),-.42,1.08,1.2);B.add(BG(.42,.25,.06),MB(0xfff0c9),.42,1.08,1.2);B.add(BG(.12,.12,.05),MB(0xffa52b),-.67,1.05,1.2);B.add(BG(.12,.12,.05),MB(0xffa52b),.67,1.05,1.2);
- B.add(BG(1.5,.14,.12),metal,0,.52,1.22);B.add(BG(1.5,.14,.12),metal,0,.52,-1.82);B.add(BG(.28,.2,.06),MB(0xc51a20),-.52,1.04,-1.83);B.add(BG(.28,.2,.06),MB(0xc51a20),.52,1.04,-1.83);
- for(const side of [-1,1])B.add(BG(.62,.12,.62),seat,side*.38,1.05,-.92);B.build(g);
- const wF=makeWheel(.34,.2);wF.position.set(0,.35,1.02);g.add(wF);const wL=makeWheel(.39,.24);wL.position.set(-.88,.4,-.88);g.add(wL);const wR=makeWheel(.39,.24);wR.position.set(.88,.4,-.88);g.add(wR);
+ const g=new T.Group(),B=new Batch(),blue=S(0x168fd0,.24,.62),blueDark=S(0x0759a8,.28,.58),black=S(0x141719,.65,.2),metal=S(0xb9bec3,.28,.8),glass=S(0x173344,.08,.8),seat=S(0x171819,.85,.08),rubber=S(0x101214,.88,.05);
+ // Châssis bas et coque avant monobloc, profil arrondi comme un vrai tuk-tuk.
+ B.add(BG(1.5,.18,2.45),black,0,.58,-.12);
+ B.add(extrudeProfile([[-1.45,.56],[-1.5,1.12],[-1.26,1.34],[-.28,1.38],[.38,1.28],[1.12,1.2],[1.42,.9],[1.43,.56]],1.58,.12),blue,0,0,0);
+ // Capot avant bombé, masque de calandre et pare-chocs.
+ const hood=new T.Mesh(new T.SphereGeometry(1,28,20),blue);hood.scale.set(.78,.43,.48);hood.position.set(0,1.04,1.02);g.add(hood);
+ B.add(BG(1.1,.11,.09),metal,0,.62,1.43);B.add(BG(.62,.28,.055),black,0,.91,1.45);
+ for(let k=0;k<5;k++)B.add(BG(.48,.018,.018),metal,0,.82+k*.045,1.485);
+ // Cabine ouverte avec montants tubulaires, toit arrondi et pare-brise incliné.
+ const roof=new T.Mesh(new T.SphereGeometry(1,28,16),blueDark);roof.scale.set(.86,.16,1.02);roof.position.set(0,2.12,-.42);g.add(roof);
+ B.add(extrudeProfile([[-.1,1.38],[.05,2.0],[.25,2.13],[.55,2.12],[1.08,1.5],[.98,1.4]],1.43,.055),glass,0,0,.02);
+ for(const side of [-1,1]){
+  tubeTo(B,V(side*.69,1.18,.38),V(side*.69,2.12,-.3),.035,blueDark);
+  tubeTo(B,V(side*.69,2.12,-.3),V(side*.69,2.12,-1.35),.035,blueDark);
+  tubeTo(B,V(side*.69,2.12,-1.35),V(side*.69,1.18,-1.45),.035,blueDark);
+  B.add(BG(.045,.055,1.22),metal,side*.72,1.52,-.78);
+  B.add(BG(.035,.42,.055),glass,side*.735,1.73,-.25);
+  B.add(BG(.035,.42,.055),glass,side*.735,1.73,-1.12);
+  // Portes latérales avec poignées et joints.
+  B.add(extrudeProfile([[-1.34,.65],[-1.34,1.28],[-1.2,1.34],[-.28,1.34],[-.2,.66]],.035,.025),blue,side*.79,0,0);
+  B.add(BG(.09,.035,.025),metal,side*.82,1.12,-.7);
+  B.add(BG(.16,.08,.06),black,side*.84,1.52,-.18);
+  B.add(BG(.13,.06,.08),glass,side*.85,1.54,-.18);
+ }
+ // Habitacle : banquette, dossier et tableau de bord.
+ B.add(BG(1.28,.16,.62),seat,0,1.02,-.94);B.add(BG(1.25,.58,.16),seat,0,1.34,-1.2);
+ B.add(BG(1.12,.12,.34),black,0,1.12,.22);
+ // Phares ronds enchâssés, clignotants et feux arrière.
+ for(const side of [-1,1]){
+  const h=new T.Mesh(new T.SphereGeometry(1,24,16),MB(0xfff0c9));h.scale.set(.19,.16,.055);h.position.set(side*.48,1.13,1.39);g.add(h);
+  const ring=new T.Mesh(new T.TorusGeometry(.17,.025,8,24),metal);ring.position.set(side*.48,1.13,1.435);g.add(ring);
+  B.add(BG(.12,.09,.055),MB(0xffa52b),side*.68,.91,1.42);
+  B.add(BG(.28,.16,.06),MB(0xc51a20),side*.53,1.02,-1.5);
+ }
+ B.add(BG(1.55,.14,.14),metal,0,.52,1.48);B.add(BG(1.5,.14,.14),metal,0,.52,-1.5);
+ // Rétroviseurs et essuie-glace.
+ for(const side of [-1,1]){tubeTo(B,V(side*.7,2.0,.28),V(side*1.02,2.12,.46),.018,metal);B.add(BG(.16,.24,.07),black,side*1.04,2.15,.48);}
+ B.add(BG(.58,.018,.018),black,0,1.92,.48);
+ B.build(g);
+ const wF=makeWheel(.36,.22);wF.position.set(0,.36,1.05);g.add(wF);
+ const wL=makeWheel(.4,.25);wL.position.set(-.88,.4,-.92);g.add(wL);
+ const wR=makeWheel(.4,.25);wR.position.set(.88,.4,-.92);g.add(wR);
+ // Ailes au-dessus des roues et suspension apparente.
+ for(const side of [-1,1]){
+  const arch=new T.Mesh(fenderGeo(.43,Math.PI,.48),blue);arch.position.set(side*.88,.42,-.92);g.add(arch);
+  tubeTo(B,V(side*.88,.35,-.92),V(side*.88,.68,-.92),.035,metal);
+ }
+ const frontArch=new T.Mesh(fenderGeo(.39,Math.PI,.42),blue);frontArch.position.set(0,.36,1.05);g.add(frontArch);
  const rider=makeHuman({skin:pick(SKINS),top:0x2f9b4a,bottom:0x384a68,shoes:0x222222,hairC:0x101010});rider.g.position.set(0,.48,.05);rider.g.scale.set(.78,.78,.78);g.add(rider.g);
  return{g,L:4.4,W:2.05,wF,wR,wheels:[wF,wL,wR]};
 }
