@@ -659,17 +659,17 @@ function streetShelter(x,z,rot){
 }
 function buildStreetFurniture(b,sp){
  const sides=[{x:-1,z:0,rot:Math.PI/2},{x:1,z:0,rot:-Math.PI/2},{x:0,z:-1,rot:0},{x:0,z:1,rot:Math.PI}];
- const chosen=sides[(Math.abs(b.bi*7+b.bj*11)%4)];
- const x=b.cx+chosen.x*39.1,z=b.cz+chosen.z*39.1;
- if(sp!=='stadium'&&sp!=='plaza')streetBench(x,z,chosen.rot);
- const binSide=sides[(Math.abs(b.bi*3+b.bj*5+1)%4)],bx=b.cx+binSide.x*38.7,bz=b.cz+binSide.z*38.7;
- streetBin(bx,bz);
- if(sp!=='stadium'&&sp!=='plaza'&&Math.abs(b.bi+b.bj)%2===0)streetBin(b.cx-binSide.x*38.7,b.cz-binSide.z*38.7);
- const adSide=sides[(Math.abs(b.bi*5-b.bj*3+2)%4)];
- streetBillboard(b.cx+adSide.x*39.3,b.cz+adSide.z*39.3,adSide.rot,sp==='market'?'MARCHÉ':'SERVICES');
+ const place=(side,offset,radius)=>[b.cx+side.x*radius+(side.x?0:offset),b.cz+side.z*radius+(side.z?0:offset)];
+ const chosen=sides[(Math.abs(b.bi*7+b.bj*11)%4)],benchAt=place(chosen,-17,39.1);
+ if(sp!=='stadium'&&sp!=='plaza')streetBench(benchAt[0],benchAt[1],chosen.rot);
+ const binSide=sides[(Math.abs(b.bi*3+b.bj*5+1)%4)],binAt=place(binSide,0,38.7);
+ streetBin(binAt[0],binAt[1]);
+ if(sp!=='stadium'&&sp!=='plaza'&&Math.abs(b.bi+b.bj)%2===0){const second=place(binSide,17,38.7);streetBin(second[0],second[1]);}
+ const adSide=sides[(Math.abs(b.bi*5-b.bj*3+2)%4)],adAt=place(adSide,19,39.3);
+ streetBillboard(adAt[0],adAt[1],adSide.rot,sp==='market'?'MARCHÉ':'SERVICES');
  if(sp==='market'||(sp!=='stadium'&&sp!=='plaza'&&Math.abs(b.bi*2+b.bj)%3===0)){
-  const vSide=sides[(Math.abs(b.bi*9+b.bj*2+3)%4)];
-  streetVendor(b.cx+vSide.x*38.9,b.cz+vSide.z*38.9,vSide.rot);
+  const vSide=sides[(Math.abs(b.bi*9+b.bj*2+3)%4)],vAt=place(vSide,-3,38.9);
+  streetVendor(vAt[0],vAt[1],vSide.rot);
  }
  if(sp==='school'||sp==='admin')streetShelter(b.cx+39.2,b.cz+8,Math.PI/2);
 }
