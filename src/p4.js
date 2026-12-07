@@ -269,7 +269,6 @@ function buildTricycle(){
  // Rétroviseurs et essuie-glace.
  for(const side of [-1,1]){tubeTo(B,V(side*.7,2.0,.28),V(side*1.02,2.12,.46),.018,metal);B.add(BG(.16,.24,.07),black,side*1.04,2.15,.48);}
  B.add(BG(.58,.018,.018),black,0,1.92,.48);
- B.build(g);
  const wF=makeWheel(.36,.22);wF.position.set(0,.36,1.05);g.add(wF);
  const wL=makeWheel(.4,.25);wL.position.set(-.88,.4,-.92);g.add(wL);
  const wR=makeWheel(.4,.25);wR.position.set(.88,.4,-.92);g.add(wR);
@@ -279,6 +278,7 @@ function buildTricycle(){
   tubeTo(B,V(side*.88,.35,-.92),V(side*.88,.68,-.92),.035,metal);
  }
  const frontArch=new T.Mesh(fenderGeo(.39,Math.PI,.42),blue);frontArch.position.set(0,.36,1.05);g.add(frontArch);
+ B.build(g);
  const rider=makeHuman({skin:pick(SKINS),top:0x2f9b4a,bottom:0x384a68,shoes:0x222222,hairC:0x101010});rider.g.position.set(0,.48,.05);rider.g.scale.set(.78,.78,.78);g.add(rider.g);
  return{g,L:4.4,W:2.05,wF,wR,wheels:[wF,wL,wR]};
 }
