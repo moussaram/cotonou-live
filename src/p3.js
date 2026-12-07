@@ -293,39 +293,186 @@ function buildStreetFurniture(b,sp){
 
 /* lieux spéciaux */
 lm.textContent='Lieux emblématiques';
-const SPECIAL={'0,-3':'plaza','2,-2':'stadium','-2,1':'market','1,1':'station','-2,-1':'park','1,-2':'school','-1,-2':'admin','-3,2':'souvenir','2,2':'bulgarie','-3,-1':'independence','2,0':'lenine'};
+const SPECIAL={'0,-3':'plaza','2,-2':'stadium','-2,1':'market','1,1':'station','-2,-1':'park','1,-2':'school','-1,-2':'admin','-3,2':'souvenir','2,2':'bulgarie','-3,-1':'independence','2,0':'lenine','1,-3':'bioguera'};
 const stationC={x:135,z:135},statueC={x:45,z:-228};
 const bronze=S(0x9a6a30,.42,.85);
-function buildCivicSquare(b,kind){
- const x=b.cx,z=b.cz,paving=new T.MeshStandardMaterial({color:kind==='souvenir'?0xb8b5aa:0xd6c9ac,roughness:.94}),darkStone=new T.MeshStandardMaterial({color:0x555b5b,roughness:.78}),bronzeLocal=new T.MeshStandardMaterial({color:0x967044,roughness:.48,metalness:.62}),grass=new T.MeshStandardMaterial({color:0x47864b,roughness:1});
- mesh(new T.PlaneGeometry(BH*2-2,BH*2-2).rotateX(-Math.PI/2),paving,x,.34,z,scene,true);
- mesh(new T.CylinderGeometry(22,22,.18,48),darkStone,x,.48,z,scene,true);mesh(new T.CylinderGeometry(19,19,.12,48),paving,x,.59,z,scene,true);
- for(let i=0;i<8;i++){const a=i*Math.PI/4,px=x+Math.cos(a)*27,pz=z+Math.sin(a)*27;mesh(new T.BoxGeometry(13,.12,3).rotateY(-a),darkStone,px,.48,pz,scene,true);}
- for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){mesh(BG(17,.18,17),grass,x+sx*27,.48,z+sz*27,scene,true);for(let j=0;j<2;j++)addTree(x+sx*(22+j*8),z+sz*(22+j*8),1.05);streetBench(x+sx*22,z-sz*25,Math.atan2(-sx,sz));streetBin(x+sx*30,z-sz*30);}
- if(kind==='souvenir'){mesh(BG(13,1.2,10),darkStone,x,.95,z,scene,true);for(let n=-1;n<=1;n++){mesh(CG(.85,1.15,8,12),bronzeLocal,x+n*2.5,5.4,z,scene,true);mesh(SG(.8,10,8),bronzeLocal,x+n*2.5,9.7,z,scene,true);}mesh(CG(.12,.12,2.8,8),bronzeLocal,x,11.1,z,scene,true);}
- else if(kind==='bulgarie'){mesh(BG(12,1.2,10),darkStone,x,.95,z,scene,true);mesh(CG(2.1,2.6,7,12),bronzeLocal,x,5.1,z,scene,true);mesh(BG(8,7,.8),darkStone,x,8.5,z-4,scene,true);}
- else if(kind==='independence'){mesh(CG(5.5,6.5,1.2,24),darkStone,x,.9,z,scene,true);mesh(CG(1.1,1.5,9,12),bronzeLocal,x,6,z,scene,true);mesh(SG(1.3,12,10),bronzeLocal,x,11.1,z,scene,true);}
- else{mesh(CG(5.5,6.5,1.2,24),darkStone,x,.9,z,scene,true);mesh(CG(.8,1.2,8,10),bronzeLocal,x,5.8,z,scene,true);mesh(BG(7,1.2,5),darkStone,x,10.2,z,scene,true);}
- const names={souvenir:'PLACE DU SOUVENIR',bulgarie:'PLACE BULGARIE',independence:'PLACE DE L INDEPENDANCE',lenine:'PLACE LENINE'},sign=label(names[kind]);sign.scale.set(20,5,1);sign.position.set(x,14,z+30);scene.add(sign);
+
+/* Places publiques : pavage, mobilier et monuments retravaillés */
+const civicStone=new T.MeshStandardMaterial({color:0xb9b4a8,roughness:.88});
+const civicGranite=new T.MeshStandardMaterial({color:0x555b5d,roughness:.72});
+const civicBronze=new T.MeshStandardMaterial({color:0x79502e,roughness:.38,metalness:.72});
+const civicGold=new T.MeshStandardMaterial({color:0x9b7040,roughness:.42,metalness:.68});
+const civicGrass=new T.MeshStandardMaterial({color:0x397a43,roughness:1});
+const civicGlass=new T.MeshStandardMaterial({color:0x8eb2b4,roughness:.2,metalness:.15});
+function civicSegment(g,a,b,r1,r2,mat,radial){
+ const A=V(a[0],a[1],a[2]),B=V(b[0],b[1],b[2]),d=B.clone().sub(A),len=d.length();
+ const o=new T.Mesh(new T.CylinderGeometry(r2||r1,r1,len,radial||12),mat);
+ o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());o.castShadow=true;o.receiveShadow=true;g.add(o);return o;
 }
+function civicSphere(g,mat,x,y,z,sx,sy,sz,detail){
+ const o=new T.Mesh(new T.SphereGeometry(1,detail||18,12),mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;
+}
+function civicLamp(x,z){
+ const g=new T.Group();g.position.set(x,.35,z);
+ civicSegment(g,[0,0,0],[0,4.1,0],.09,.055,civicGranite,10);
+ civicSegment(g,[0,3.8,0],[.65,4.35,0],.055,.045,civicGranite,8);
+ const cap=new T.Mesh(new T.SphereGeometry(.19,12,8),new T.MeshBasicMaterial({color:0xffe4a0}));cap.position.set(.68,4.34,0);g.add(cap);scene.add(g);
+}
+function civicSquareGround(b,variant){
+ const x=b.cx,z=b.cz;
+ const slab=new T.MeshStandardMaterial({color:variant==='souvenir'?0xaaa99f:0xc9c1ae,roughness:.95});
+ mesh(new T.PlaneGeometry(74,74).rotateX(-Math.PI/2),slab,x,.34,z,scene,true);
+ // Couronne de bordure et anneau de circulation piétonne.
+ mesh(new T.CylinderGeometry(31,31,.22,64),civicGranite,x,.47,z,scene,true);
+ mesh(new T.CylinderGeometry(29.8,29.8,.13,64),slab,x,.62,z,scene,true);
+ mesh(new T.TorusGeometry(25.5,.16,8,64),civicGold,x,.76,z,scene,true);
+ for(let i=0;i<24;i++){
+  const a=i*Math.PI/12,px=x+Math.cos(a)*27.4,pz=z+Math.sin(a)*27.4;
+  mesh(BG(2.5,.13,.42),civicGranite,px,.74,pz,scene,true).rotation.y=-a;
+ }
+ // Dalles radiales, joints et quatre zones plantées.
+ for(let i=0;i<16;i++){
+  const a=i*Math.PI/8,px=x+Math.cos(a)*16.5,pz=z+Math.sin(a)*16.5;
+  const tile=mesh(BG(13,.055,1.15),i%2?civicStone:civicGranite,px,.72,pz,scene,true);tile.rotation.y=-a;
+ }
+ for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+  mesh(BG(13,.22,13),civicGrass,x+sx*25,.62,z+sz*25,scene,true);
+  for(let n=0;n<3;n++)addTree(x+sx*(21+n*2),z+sz*(21+n*2),.78);
+  streetBench(x+sx*19,z-sz*24,Math.atan2(-sx,sz));
+  streetBin(x+sx*28,z-sz*28);
+ }
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;civicLamp(x+Math.cos(a)*30,z+Math.sin(a)*30);}
+}
+function buildBioGuera(b){
+ const x=b.cx,z=b.cz;civicSquareGround(b,'bio');
+ const plinth=new T.Group();plinth.position.set(x,.75,z);scene.add(plinth);
+ const concrete=new T.MeshStandardMaterial({color:0xaaa99f,roughness:.9});
+ const dark=new T.MeshStandardMaterial({color:0x363b3b,roughness:.64,metalness:.25});
+ const copper=new T.MeshStandardMaterial({color:0x98663a,roughness:.36,metalness:.78});
+ const copperLight=new T.MeshStandardMaterial({color:0xb17a43,roughness:.34,metalness:.72});
+ // Socle monumental à plusieurs niveaux, chanfreins et plaques.
+ const base=new T.Mesh(BG(15,.85,10),dark);base.position.y=.45;base.castShadow=true;plinth.add(base);
+ const step=new T.Mesh(BG(13.8,.55,8.8),concrete);step.position.y=1.1;step.castShadow=true;plinth.add(step);
+ const upper=new T.Mesh(BG(11.8,.5,7.1),dark);upper.position.y=1.62;plinth.add(upper);
+ const plaque=new T.Mesh(BG(5.5,1.15,.16),copper);plaque.position.set(0,2.15,3.62);plinth.add(plaque);
+ const plaqueFace=new T.Mesh(BG(5.1,.82,.035),new T.MeshBasicMaterial({color:0xeadfc9}));plaqueFace.position.set(0,2.15,3.72);plinth.add(plaqueFace);
+ // Cheval cabré : volumes anatomiques articulés, encolure, tête, poitrail et jambes.
+ const horse=new T.Group();horse.position.set(-.4,2.0,0);horse.rotation.y=-.12;plinth.add(horse);
+ civicSphere(horse,copper,0,2.35,0,2.05,.92,.78,24);
+ civicSphere(horse,copperLight,-1.55,2.9,0,.8,.9,.72,20);
+ civicSegment(horse,[-1.45,2.9,0],[-2.25,4.25,0],.62,.43,copper,18);
+ civicSphere(horse,copperLight,-2.42,4.28,0,.56,.72,.46,20);
+ civicSphere(horse,copper,-2.78,3.95,.02,.52,.32,.38,18);
+ civicSphere(horse,copper,-2.08,4.82,0,.18,.22,.15,12);
+ civicSphere(horse,copper,-2.62,4.82,.29,.09,.08,.07,10);
+ civicSphere(horse,dark,-2.62,4.82,.36,.045,.045,.035,10);
+ // Jambes arrière tendues et antérieures relevées, articulations distinctes.
+ civicSegment(horse,[1.25,2.15,-.35],[2.25,1.15,-.42],.3,.22,copper,14);
+ civicSegment(horse,[2.25,1.15,-.42],[3.15,.58,-.45],.22,.14,copperLight,12);
+ civicSegment(horse,[1.15,2.1,.38],[2.05,1.25,.48],.28,.2,copper,14);
+ civicSegment(horse,[2.05,1.25,.48],[2.85,.55,.5],.2,.13,copperLight,12);
+ civicSegment(horse,[-1.25,2.8,-.35],[-1.95,3.75,-.4],.23,.17,copper,14);
+ civicSegment(horse,[-1.95,3.75,-.4],[-1.65,4.35,-.42],.17,.12,copperLight,12);
+ civicSegment(horse,[-1.1,2.75,.38],[-1.72,3.55,.46],.22,.16,copper,14);
+ civicSegment(horse,[-1.72,3.55,.46],[-1.35,4.1,.48],.16,.11,copperLight,12);
+ // Sabots, crinière, queue, harnais et selle.
+ for(const q of [[3.15,.52,-.45],[2.85,.49,.5],[-1.65,4.35,-.42],[-1.35,4.1,.48]]){
+  civicSphere(horse,dark,q[0],q[1],q[2],.23,.12,.17,10);
+ }
+ civicSegment(horse,[1.25,2.55,0],[2.6,3.4,0],.18,.09,copper,10);
+ for(let n=0;n<7;n++)civicSegment(horse,[-2.2+n*.1,4.72-n*.12,-.08],[-2.75+n*.09,4.35-n*.12,-.1],.12,.025,dark,7);
+ // Cavalier : bottes, jambes, buste, tête, turban, bras et lance.
+ const rider=new T.Group();rider.position.set(-.65,5.25,0);rider.rotation.z=-.12;horse.add(rider);
+ civicSphere(rider,dark,-.15,.12,-.42,.38,.68,.27,16);
+ civicSphere(rider,copperLight,-.1,.45,.42,.38,.65,.28,16);
+ civicSegment(rider,[-.28,.05,-.35],[-.95,.95,-.38],.18,.14,dark,12);
+ civicSegment(rider,[-.95,.95,-.38],[-1.18,1.2,-.38],.14,.1,dark,12);
+ civicSegment(rider,[.05,.08,.34],[.38,.95,.35],.19,.14,dark,12);
+ civicSphere(rider,copperLight,0,1.42,.02,.38,.48,.34,18);
+ civicSphere(rider,dark,0,1.82,.02,.42,.22,.38,16);
+ civicSegment(rider,[.28,.95,.25],[.85,1.65,.2],.16,.12,copperLight,12);
+ civicSegment(rider,[.85,1.65,.2],[1.1,2.15,.18],.12,.08,copperLight,12);
+ civicSphere(rider,copperLight,1.1,2.15,.18,.13,.13,.13,10);
+ // Lance dressée au-dessus du cavalier.
+ civicSegment(rider,[1.12,1.95,.18],[1.35,5.6,.18],.075,.035,dark,8);
+ civicSegment(rider,[1.35,5.6,.18],[1.35,6.1,.18],.045,.005,copperLight,8);
+ // Arc et carquois visibles dans le dos.
+ civicSegment(rider,[-.62,.85,-.42],[-.42,2.15,-.42],.055,.055,copperLight,8);
+ civicSegment(rider,[-.42,2.15,-.42],[-.62,2.9,-.42],.055,.025,copperLight,8);
+ for(let n=0;n<5;n++)civicSegment(rider,[-.38+n*.1,1.65,-.48],[-.2+n*.1,2.65,-.48],.025,.012,dark,6);
+ // Hauteur totale de composition proche de 10 unités.
+ const sign=label('CARREFOUR BIO GUERA - EREVAN','#7b4c26');sign.scale.set(24,6,1);sign.position.set(x,14,z+31);scene.add(sign);
+ addCirc(x,z,19);
+}
+function buildCivicSquare(b,kind){
+ const x=b.cx,z=b.cz;civicSquareGround(b,kind);
+ const monument=new T.Group();monument.position.set(x,.8,z);scene.add(monument);
+ const plinthMat=kind==='souvenir'?civicGranite:civicStone;
+ const base=new T.Mesh(BG(13,.9,10),plinthMat);base.position.y=.5;base.castShadow=true;monument.add(base);
+ const tier=new T.Mesh(BG(11.5,.38,8.5),civicStone);tier.position.y=1.12;monument.add(tier);
+ if(kind==='souvenir'){
+  // Groupe commémoratif : trois personnages debout et drapeau.
+  for(let n=-1;n<=1;n++){
+   const px=n*2.45;
+   civicSphere(monument,civicBronze,px,2.15,0,.52,.68,.35,18);
+   civicSegment(monument,[px,2.45,0],[px-.12,3.55,0],.32,.24,civicBronze,14);
+   civicSphere(monument,civicBronze,px-.12,3.9,0,.27,.31,.25,14);
+   civicSegment(monument,[px-.2,3.35,.1],[px+.15,4.35,.1],.13,.1,civicBronze,10);
+   civicSegment(monument,[px+.15,4.35,.1],[px+.65,4.85,.1],.1,.07,civicBronze,10);
+   civicSegment(monument,[px+.2,2.1,.05],[px+.4,1.1,.05],.17,.12,civicBronze,10);
+   civicSegment(monument,[px-.2,2.1,-.05],[px-.55,1.1,-.05],.17,.12,civicBronze,10);
+  }
+  civicSegment(monument,[3.2,1.9,0],[3.2,7.4,0],.09,.055,civicGold,10);
+  const flag=new T.Mesh(BG(2.6,1.25,.06),new T.MeshStandardMaterial({color:0x087b4b,side:T.DoubleSide,roughness:.8}));flag.position.set(4.45,6.85,0);flag.rotation.z=-.12;monument.add(flag);
+ }else if(kind==='independence'){
+  // Stèle commémorative en pierre, arêtes et plaque métallique.
+  const shaft=new T.Mesh(BG(3.8,5.8,2.5),civicStone);shaft.position.y=4.1;shaft.castShadow=true;monument.add(shaft);
+  const cap=new T.Mesh(BG(4.4,.35,3.1),civicGranite);cap.position.y=7.15;monument.add(cap);
+  const plaque=new T.Mesh(BG(2.6,1.2,.08),civicGold);plaque.position.set(0,4.2,1.3);monument.add(plaque);
+  civicSegment(monument,[-5,1.5,0],[5,1.5,0],.12,.12,civicGranite,10);
+ }else if(kind==='bulgarie'){
+  // Petite place-jardin : bassin peu profond, bordure, assises et végétation.
+  const water=new T.Mesh(new T.CylinderGeometry(6.5,6.5,.16,48),civicGlass);water.position.y=1.45;monument.add(water);
+  const rim=new T.Mesh(new T.TorusGeometry(6.5,.22,10,48),civicStone);rim.rotation.x=Math.PI/2;rim.position.y=1.55;monument.add(rim);
+  const fountain=new T.Mesh(new T.CylinderGeometry(.32,.55,3.2,16),civicStone);fountain.position.y=3.1;monument.add(fountain);
+  const jet=new T.Mesh(new T.SphereGeometry(.32,12,8),new T.MeshBasicMaterial({color:0xa5dbe9}));jet.position.y=4.85;monument.add(jet);
+ }else{
+  // Place Lénine : composition contemporaine sans statue historique inventée.
+  const column=new T.Mesh(new T.CylinderGeometry(1.05,1.45,5.8,12),civicGranite);column.position.y=4.2;monument.add(column);
+  const cap=new T.Mesh(new T.CylinderGeometry(1.7,1.7,.35,12),civicGold);cap.position.y=7.25;monument.add(cap);
+  const plaque=new T.Mesh(BG(3.4,1,.08),civicStone);plaque.position.set(0,4.2,1.45);monument.add(plaque);
+ }
+ const names={souvenir:'PLACE DU SOUVENIR',bulgarie:'PLACE BULGARIE',independence:'PLACE DE L INDEPENDANCE',lenine:'PLACE LENINE'};
+ const sign=label(names[kind]);sign.scale.set(21,5.25,1);sign.position.set(x,13.5,z+31);scene.add(sign);
+}
+
 function buildPlaza(b){
-  const tex=ctex(512,512,(g,w,h)=>{g.fillStyle='#d9ccae';g.fillRect(0,0,w,h);g.fillStyle='#c6b189';const c=w/2;g.beginPath();for(let i=0;i<16;i++){const r=i%2?95:235,a=i*Math.PI/8-Math.PI/2;g.lineTo(c+Math.cos(a)*r,c+Math.sin(a)*r);}g.closePath();g.fill();g.strokeStyle='#a68a5e';g.lineWidth=8;g.stroke();
-    g.strokeStyle='rgba(120,100,70,.35)';g.lineWidth=2;for(let i=0;i<=24;i++){g.beginPath();g.moveTo(i*w/24,0);g.lineTo(i*w/24,h);g.moveTo(0,i*h/24);g.lineTo(w,i*h/24);g.stroke();}noise(g,w,h,6000,.03,.12,2);},{rep:false});
-  const pl=mesh(new T.PlaneGeometry(BH*2-2,BH*2-2).rotateX(-Math.PI/2),L(0xffffff,{map:tex}),b.cx,.32,b.cz,scene,true);
-  const grass=L(0x3f8a3a);
-  for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){mesh(BG(22,.14,22),grass,b.cx+sx*26,.38,b.cz+sz*26,scene,true);for(let k=0;k<2;k++)addPalm(b.cx+sx*(18+k*10),b.cz+sz*(18+k*9),1.1);
-    for(let k=0;k<6;k++)mesh(SG(.5,6,5),L(pick([0xe8112d,0xfcd116,0xff7a1a,0xffffff])),b.cx+sx*26+R(-9,9),.8,b.cz+sz*26+R(-9,9),scene,true);}
-  const g=new T.Group();g.position.set(statueC.x,.3,statueC.z);scene.add(g);
-  const add=(geo,m,x,y,z)=>{const o=mesh(geo,m,x,y,z,g);return o;};
-  add(CG(6.5,7.5,1.4,28),L(0x9a8f7a),0,.7,0);add(CG(4.6,5.4,1.2,24),L(0x8a806c),0,1.9,0);
-  add(CG(1.9,2.9,9,16),bronze,0,6.8,0);add(CG(1.25,1.6,4.2,14),bronze,0,13.4,0);add(SG(.95,14,10),bronze,0,16.1,0);add(CG(.9,1.1,.8,10),bronze,0,17.0,0);
-  add(SG(1.3,10,8),bronze,-1.5,15,0);add(SG(1.3,10,8),bronze,1.5,15,0);
-  const lb=(a,b2,r)=>{const d=b2.clone().sub(a),len=d.length(),m=new T.Mesh(new T.CylinderGeometry(r,r*.9,len,8),bronze);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());m.castShadow=true;g.add(m);};
-  lb(V(1.5,15,0),V(2.8,12.4,.8),.42);lb(V(2.8,12.4,.8),V(3.1,13.8,2.6),.36);lb(V(-1.5,15,0),V(-3.6,18.5,.6),.42);lb(V(-3.6,18.5,.6),V(-4.1,22.3,.6),.3);lb(V(3.1,13.8,2.6),V(3.1,6.5,3.2),.16);
-  addCirc(statueC.x,statueC.z,7);
-  const wb=new T.Group();wb.position.set(b.cx+24,.3,b.cz+28);scene.add(wb);
-  mesh(CG(9,9,9,32),S(0xf4f2ec,.6,0),0,4.5,0,wb);const dome=mesh(SG(9,32,12),S(0xf4f2ec,.5,0),0,9,0,wb);dome.scale.set(1,.38,1);mesh(CG(9.2,9.2,1.2,32),L(0x3a3a3c),0,2,0,wb);addCirc(wb.position.x,wb.position.z,9.8);
-  for(let k=0;k<6;k++)addPalm(b.cx-30+k*3,b.cz+34,1);
+ const x=b.cx,z=b.cz;civicSquareGround(b,'amazone');
+ // Socle monumental à plusieurs retraits et emmarchements.
+ const base=new T.Group();base.position.set(statueC.x,.65,statueC.z);scene.add(base);
+ const stone=new T.MeshStandardMaterial({color:0xaaa69c,roughness:.78});
+ for(const [w,h,d,y] of [[16,.8,13,.4],[13,.55,10,1.05],[10,.42,8,1.53],[7,.35,6,1.92]]){
+  const q=new T.Mesh(BG(w,h,d),stone);q.position.y=y;q.castShadow=true;q.receiveShadow=true;base.add(q);
+ }
+ const bronzeA=new T.MeshStandardMaterial({color:0x98663b,roughness:.35,metalness:.76});
+ const darkA=new T.MeshStandardMaterial({color:0x4c4032,roughness:.52,metalness:.35});
+ const statue=new T.Group();statue.position.set(0,2.1,0);base.add(statue);
+ // Silhouette féminine verticale, volumes articulés et drapé.
+ civicSphere(statue,bronzeA,0,4.1,0,.9,1.55,.58,24);
+ civicSphere(statue,bronzeA,0,6.0,0,.78,.72,.5,20);
+ civicSphere(statue,bronzeA,0,7.0,0,.46,.58,.42,18);
+ civicSphere(statue,darkA,0,7.58,0,.52,.24,.46,16);
+ civicSegment(statue,[-.58,5.4,0],[-1.15,6.55,.05],.22,.15,bronzeA,14);
+ civicSegment(statue,[-1.15,6.55,.05],[-1.55,7.6,.05],.15,.09,bronzeA,12);
+ civicSegment(statue,[.58,5.35,0],[1.05,6.3,.02],.22,.14,bronzeA,14);
+ civicSegment(statue,[1.05,6.3,.02],[1.55,7.15,.02],.14,.08,bronzeA,12);
+ // Coiffe et éléments stylisés de l'armement.
+ civicSegment(statue,[1.55,7.15,.02],[1.7,10.2,.02],.07,.035,darkA,8);
+ civicSphere(statue,bronzeA,-.18,7.35,-.05,.18,.42,.18,12);
+ for(let n=0;n<7;n++)civicSegment(statue,[-.35+n*.1,4.5,-.18],[-.5+n*.12,2.8,-.2],.07,.025,darkA,7);
+ // Pavillons, marches et éclairage du parvis.
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,px=x+Math.cos(a)*34,pz=z+Math.sin(a)*34;civicLamp(px,pz);}
+ const sign=label('ESPLANADE DE L AMAZONE','#08704b');sign.scale.set(24,6,1);sign.position.set(x,14,z+31);scene.add(sign);
 }
 function buildStadium(b){
   const t=ctex(256,256,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#2f8a35':'#37993d';g.fillRect(0,i*32,w,32);}g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(14,14,w-28,h-28);g.beginPath();g.moveTo(14,h/2);g.lineTo(w-14,h/2);g.stroke();g.beginPath();g.arc(w/2,h/2,30,0,7);g.stroke();noise(g,w,h,3000,.04,.14,2);},{rep:false});
@@ -417,8 +564,8 @@ function buildAdmin(b){
 }
 
 for(const b of blocks){const sp=SPECIAL[b.key];
-  if(sp==='plaza')buildPlaza(b);else if(sp==='souvenir'||sp==='bulgarie'||sp==='independence'||sp==='lenine')buildCivicSquare(b,sp);else if(sp==='stadium')buildStadium(b);else if(sp==='market')buildMarket(b);else if(sp==='station')buildStation(b);else if(sp==='park')buildPark(b);else if(sp==='school')buildSchool(b);else if(sp==='admin')buildAdmin(b);else genBlock(b);
-  edgeLamps(b);if(sp!=='stadium')edgeTrees(b,sp==='plaza'?.9:.4);}
+  if(sp==='plaza')buildPlaza(b);else if(sp==='bioguera')buildBioGuera(b);else if(sp==='souvenir'||sp==='bulgarie'||sp==='independence'||sp==='lenine')buildCivicSquare(b,sp);else if(sp==='stadium')buildStadium(b);else if(sp==='market')buildMarket(b);else if(sp==='station')buildStation(b);else if(sp==='park')buildPark(b);else if(sp==='school')buildSchool(b);else if(sp==='admin')buildAdmin(b);else genBlock(b);
+  edgeLamps(b);if(sp!=='stadium'&&sp!=='bioguera')edgeTrees(b,sp==='plaza'||sp==='souvenir'||sp==='bulgarie'||sp==='independence'||sp==='lenine'?.75:.4);}
 buildMonument(14,14);
 for(let x=-280;x<=280;x+=22)addPalm(x+R(-4,4),-286+R(-3,3),R(1,1.3));
 {const mats=[0xb9a88c,0xa9b4bd,0xc7a98a,0x9aa7a0],B=new Batch();for(let i=0;i<70;i++){const a=rng()*Math.PI*2,r=R(345,470),x=Math.cos(a)*r,z=Math.sin(a)*r;if(z<-300)continue;const h=R(14,60),w=R(14,30);B.add(BG(w,h,w),roofMat,x,h/2,z,0,col(pick(mats)).toArray());}B.build(scene,{cast:false});}
@@ -477,7 +624,7 @@ function updateTL(){const sx=lightState('x'),sz=lightState('z'),key=sx+sz;if(key
   for(let i=0;i<tlLamps.count;i+=2){tlLamps.setColorAt(i,LC[sx]);tlLamps.setColorAt(i+1,LC[sz]);}tlLamps.instanceColor.needsUpdate=true;}
 
 /* panneaux des lieux */
-const LM=[{n:'Place de l’Amazone',x:40,z:-195},{n:'Marché Dantokpa',x:-135,z:12},{n:"Stade de l'Amitié",x:225,z:-98},{n:'Étoile Rouge',x:14,z:14},{n:'Plage de Fidjrossè',x:-80,z:-292},{n:'Place du Souvenir',x:-225,z:225},{n:'Place Bulgarie',x:225,z:225},{n:'Place de l’Indépendance',x:-225,z:-45},{n:'Place Lénine',x:225,z:45},{n:'Jardin des Flamboyants',x:-135,z:-45},{n:'École primaire',x:97,z:-130},{n:'Zone ministérielle',x:-45,z:-97}];
+const LM=[{n:'Place de l’Amazone',x:40,z:-195},{n:'Marché Dantokpa',x:-135,z:12},{n:"Stade de l'Amitié",x:225,z:-98},{n:'Étoile Rouge',x:14,z:14},{n:'Plage de Fidjrossè',x:-80,z:-292},{n:'Carrefour Bio Guéra - Erevan',x:135,z:-225},{n:'Place du Souvenir',x:-225,z:225},{n:'Place Bulgarie',x:225,z:225},{n:'Place de l’Indépendance',x:-225,z:-45},{n:'Place Lénine',x:225,z:45},{n:'Jardin des Flamboyants',x:-135,z:-45},{n:'École primaire',x:97,z:-130},{n:'Zone ministérielle',x:-45,z:-97}];
 function label(text,bg){const t=ctex(512,128,(g,w,h)=>{g.fillStyle=bg||'#0a6b45';rr(g,4,4,w-8,h-8,22);g.fill();g.strokeStyle='#fcd116';g.lineWidth=5;g.stroke();g.fillStyle='#fff';let fs=58;g.font='bold '+fs+'px Arial,sans-serif';while(g.measureText(text).width>w-50&&fs>20){fs-=3;g.font='bold '+fs+'px Arial,sans-serif';}g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+3);},{rep:false});
   const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true}));s.scale.set(17,4.25,1);return s;}
 for(const l of LM){const s=label(l.n);s.position.set(l.x,11.5,l.z);scene.add(s);mesh(CG(.12,.12,10,5),L(0xdddddd),l.x,5.3,l.z);}
