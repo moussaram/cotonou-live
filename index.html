@@ -440,6 +440,7 @@ const lm=$('loadmsg');
 
 
 
+
 /* =================== MONDE =================== */
 const gc={};
 const BG=(w,h,d)=>gc['b'+w+'_'+h+'_'+d]||(gc['b'+w+'_'+h+'_'+d]=new T.BoxGeometry(w,h,d));
@@ -769,12 +770,12 @@ function civicSquareGround(b,variant){
  mesh(new T.TorusGeometry(25.5,.16,8,64),civicGold,x,.76,z,scene,true);
  for(let i=0;i<24;i++){
   const a=i*Math.PI/12,px=x+Math.cos(a)*27.4,pz=z+Math.sin(a)*27.4;
-  mesh(BG(2.5,.13,.42),civicGranite,px,.74,pz,scene,true).rotation.y=-a;
+  mesh(new T.BoxGeometry(2.5,.13,.42),civicGranite,px,.74,pz,scene,true).rotation.y=-a;
  }
  // Dalles radiales, joints et quatre zones plantées.
  for(let i=0;i<16;i++){
   const a=i*Math.PI/8,px=x+Math.cos(a)*16.5,pz=z+Math.sin(a)*16.5;
-  const tile=mesh(BG(13,.055,1.15),i%2?civicStone:civicGranite,px,.72,pz,scene,true);tile.rotation.y=-a;
+  const tile=mesh(new T.BoxGeometry(13,.055,1.15),i%2?civicStone:civicGranite,px,.72,pz,scene,true);tile.rotation.y=-a;
  }
  for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
   mesh(BG(13,.22,13),civicGrass,x+sx*25,.62,z+sz*25,scene,true);
