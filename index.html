@@ -761,6 +761,30 @@ function makeHuman(o){
   else if(hair==='wrap'){const hs=new T.SphereGeometry(1,12,10);hs.scale(.125,.095,.135);BH2.add(hs,S(o.wrapC||0xe8b800,.8,0),0,.83,-.01);const hs2=new T.SphereGeometry(1,12,8,0,Math.PI*2,0,Math.PI*.55);hs2.scale(.1,.1,.11);BH2.add(hs2,hairM,0,.775,-.004);}
   if(o.cap){BH2.add(CG(.1,.105,.07,12),S(o.cap,.8,0),0,.84,0);BH2.add(BG(.14,.015,.09),S(o.cap,.8,0),0,.81,.1);}
   if(o.mask)BH2.add(BG(.15,.075,.05),S(0xf2f2f2,.9,0),0,.725,.098);
+
+  /* détails anatomiques supplémentaires : visage, oreilles et cou */
+  const noseG=new T.SphereGeometry(1,12,10);
+  noseG.scale(.018,.032,.026);BH2.add(noseG,skinM,0,.752,.112);
+  const noseTip=new T.SphereGeometry(1,10,8);
+  noseTip.scale(.021,.014,.018);BH2.add(noseTip,skinM,0,.735,.128);
+  for(const sx of [-1,1]){
+    const ear=new T.SphereGeometry(1,10,8);ear.scale(.018,.031,.014);
+    BH2.add(ear,skinM,sx*.108,.755,.005);
+    const earInner=new T.SphereGeometry(1,8,6);earInner.scale(.006,.016,.004);
+    BH2.add(earInner,lipM,sx*.119,.755,.014);
+    const brow=new T.SphereGeometry(1,10,6);brow.scale(.026,.008,.009);
+    BH2.add(brow,hairM,sx*.039,.815,.092,sx*-.08);
+    const nostril=new T.SphereGeometry(1,8,6);nostril.scale(.004,.003,.003);
+    BH2.add(nostril,darkM,sx*.009,.733,.142);
+    const catchlight=new T.SphereGeometry(1,6,5);catchlight.scale(.003,.003,.002);
+    BH2.add(catchlight,S(0xffffff,.12,0),sx*.036,.785,.112);
+  }
+  const chin=new T.SphereGeometry(1,10,8);chin.scale(.047,.021,.025);
+  BH2.add(chin,skinM,0,.691,.082);
+  const neckG=new T.CylinderGeometry(.037,.043,.105,12);
+  BT.add(neckG,skinM,0,.635,0);
+  BT.add(new T.SphereGeometry(1,10,8).scale(.115,.035,.055),topM,0,.575,.015);
+
   BH2.build(H.headG);
   if(o.skirt!==undefined){const sk=new T.Mesh(new T.CylinderGeometry(.19,.27,.88,14,1,true),WAXM[o.skirt%4]);sk.position.set(0,.55,0);sk.castShadow=true;H.g.add(sk);}
   if(o.robe){const rb=new T.Mesh(new T.CylinderGeometry(.2,.31,1.15,14,1,true),new T.MeshLambertMaterial({color:col(o.robe),side:T.DoubleSide}));rb.position.set(0,.68,0);rb.castShadow=true;H.g.add(rb);}
