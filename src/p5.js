@@ -28,7 +28,7 @@ function addAI0(kind,axis,road,dir,s){
   else if(kind==='tri'){m=buildTricycle();len=m.len;wid=m.wid;updateBike(m,{lean:0,steer:0,cF:.03,cR:.03,wr:0});}
   else{m=buildMoto({color:pick([0x151515,0x1d3a6a,0x8a1c1c,0x2a6a3a,0xc8161d]),helmet:pick([0x1f1f22,0xc4161c,0xffffff]),human:{skin:pick(SKINS),top:pick([0xf2c200,0xf2c200,0xf2c200,0x2f9b4a,0xe0732a]),bottom:0x384a68,shoes:0x222222,helmet:pick([0x1f1f22,0xc4161c,0xffffff])}});
     len=2.1;wid=.9;if(rng()<.28)mountPassenger(m,randHuman(pick(manKinds)));updateBike(m,{lean:0,steer:0,cF:.03,cR:.03,wr:0});}
-  scene.add(m.g);{const bm=new T.Mesh(BEAMG(len/2+.1,kind==='zem'||kind==='tri'?2.6:4),beamMat);bm.position.y=.1;bm.renderOrder=2;m.g.add(bm);}AI.push({m,kind,axis,road,dir,s,speed:0,vmax:kind==='car'?R(9,13.5):(kind==='bus'||kind==='truck')?R(7,10):kind==='tri'?R(6,8):R(10,15),len,wid,stun:0,ph:rng()*6,x:0,z:0,h:0,wr:0});}
+  scene.add(m.g);{const bm=new T.Mesh(BEAMG(len/2+.1,kind==='zem'||kind==='tri'?1.25:(kind==='bus'||kind==='truck'?2.5:2.05)),beamMat);bm.position.y=.1;bm.renderOrder=2;m.g.add(bm);}AI.push({m,kind,axis,road,dir,s,speed:0,vmax:kind==='car'?R(9,13.5):(kind==='bus'||kind==='truck')?R(7,10):kind==='tri'?R(6,8):R(10,15),len,wid,stun:0,ph:rng()*6,x:0,z:0,h:0,wr:0});}
 {const nc=mobile?12:18,nz=mobile?8:11,nt=mobile?2:3;let i=0;
  const mk=(kind,n)=>{for(let k=0;k<n;k++){const axis=rng()<.5?'x':'z',road=pick(ROADS),dir=rng()<.5?1:-1;let s=R(-290,290);if(axis==='x'&&road===0&&dir===-1&&Math.abs(s-120)<45)s+=100;addAI(kind,axis,road,dir,s);i++;}};
  mk('car',nc);mk('zem',nz);mk('tri',nt);mk('bus',mobile?1:2);mk('truck',mobile?1:2);}
@@ -494,7 +494,7 @@ function frame0(now){
   const mv=V(-sd.x,-sd.y,sd.z).normalize();moonSpr.position.copy(camera.position).addScaledVector(mv,520);moonSpr.visible=mv.y>0;
   starMat.opacity=clamp((night-.5)*2,0,1);
   tmpC.setRGB(1,.78,.42).multiplyScalar(night*.9);for(const m of upperMats)m.emissive.copy(tmpC);
-  lampMat.color.setRGB(lerp(.42,1,night),lerp(.4,.85,night),lerp(.36,.55,night));lampGlow.material.opacity=clamp(night*1.3,0,.9);headlamp.intensity=night*5;beamMat.opacity=clamp(night*1.4,0,1)*.55;beamMat.visible=beamMat.opacity>.03;poolMat.opacity=clamp(night*1.3,0,1)*.5;poolMat.visible=poolMat.opacity>.03;
+  lampMat.color.setRGB(lerp(.42,1,night),lerp(.4,.85,night),lerp(.36,.55,night));lampGlow.material.opacity=clamp(night*1.3,0,.9);headlamp.intensity=night*12;beamMat.opacity=clamp(night*1.4,0,1)*.22;beamMat.visible=beamMat.opacity>.03;poolMat.opacity=clamp(night*1.3,0,1)*.5;poolMat.visible=poolMat.opacity>.03;
   seaTex.offset.y-=dt*.012;seaTex.offset.x+=dt*.004;if(window.__star)window.__star.rotation.y+=dt;
   sf(updateTL);sf(()=>updateCops(tAbs));sf(()=>updatePeds(dt,tAbs));sf(()=>updatePupils(dt,tAbs));if(window.__flag)window.__flag.rotation.y=Math.sin(tAbs*1.7)*.35;
   if(running){sf(()=>updatePlayer(dt));sf(()=>updateMission(dt,tAbs));}
