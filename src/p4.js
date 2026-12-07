@@ -182,19 +182,60 @@ function extrudeProfile(pts,W,bev){const s=new T.Shape();pts.forEach((p,i)=>i?s.
   g.rotateY(-Math.PI/2);g.computeBoundingBox();const bb=g.boundingBox;g.translate(-(bb.min.x+bb.max.x)/2,0,0);return g;}
 const plateMats=PLATES.map(t=>new T.MeshBasicMaterial({map:t}));
 function buildCar(type,color){
-  const d=CARS[type],B=new Batch(),g=new T.Group(),paint=S(color,.26,.6),glass=S(0x14202b,.05,.85),blk=S(0x121212,.6,.2),chrome=S(0xd0d3d6,.15,1),rub=S(0x0c0c0c,.95,0);
-  B.add(extrudeProfile(d.lower,d.W,.1),paint,0,0,0);B.add(extrudeProfile(d.cab,d.W-.18,.06),glass,0,0,0);
-  const c=d.cab,topY=Math.max(c[1][1],c[2][1]);B.add(BG(d.W-.22,.07,Math.abs(c[2][0]-c[1][0])+.12),paint,0,topY+.03,(c[1][0]+c[2][0])/2);
-  for(const s of [-1,1]){const x=s*(d.W/2-.12);tubeTo(B,V(x,c[3][1],c[3][0]),V(x,c[2][1],c[2][0]),.035,paint);tubeTo(B,V(x,c[0][1],c[0][0]),V(x,c[1][1],c[1][0]),.04,paint);
-    for(const wz of [-d.wb,d.wb]){B.add(CG(.34,.34,.24,16),rub,s*(d.W/2-.1),.34,wz,0,undefined,0,Math.PI/2);B.add(CG(.21,.21,.25,12),chrome,s*(d.W/2-.1),.34,wz,0,undefined,0,Math.PI/2);B.add(CG(.4,.4,.02,16),blk,s*(d.W/2-.2),.36,wz,0,undefined,0,Math.PI/2);}
-    B.add(BG(.38,.14,.06),MB(0xfff1c8),s*.62,.72,d.L/2-.02);B.add(BG(.36,.12,.06),MB(0xc81414),s*.66,.8,-d.L/2+.02);B.add(BG(.18,.12,.1),paint,s*(d.W/2+.08),c[1][1]-.35,c[2][0]-.3);}
-  B.add(BG(d.W-.1,.2,.14),blk,0,.5,d.L/2);B.add(BG(d.W-.1,.2,.14),blk,0,.5,-d.L/2);B.add(BG(.9,.2,.04),blk,0,.74,d.L/2+.02);
-  B.build(g);
-  const pl=new T.Mesh(new T.PlaneGeometry(.5,.12),pick(plateMats));pl.position.set(0,.55,-d.L/2-.09);pl.rotation.y=Math.PI;g.add(pl);
-  const pf=new T.Mesh(new T.PlaneGeometry(.5,.12),pick(plateMats));pf.position.set(0,.5,d.L/2+.09);g.add(pf);
-  return{g,L:d.L,W:d.W};}
+ const d=CARS[type],B=new Batch(),g=new T.Group(),wheels=[],paint=S(color,.24,.58),glass=S(0x142331,.08,.82),blk=S(0x111315,.62,.22),chrome=S(0xc7cbd0,.16,.9);
+ const lamp=new T.MeshStandardMaterial({color:0xfff1cf,emissive:0xffd28a,emissiveIntensity:.18,roughness:.22}),tail=new T.MeshStandardMaterial({color:0xb20e12,emissive:0x5b0505,emissiveIntensity:.12});
+ B.add(extrudeProfile(d.lower,d.W,.1),paint,0,0,0);B.add(extrudeProfile(d.cab,d.W-.18,.055),glass,0,0,0);
+ const c=d.cab,topY=Math.max(c[1][1],c[2][1]),roofZ=(c[1][0]+c[2][0])/2;
+ B.add(BG(d.W-.2,.09,Math.abs(c[2][0]-c[1][0])+.18),paint,0,topY+.025,roofZ);
+ for(const side of [-1,1]){
+  const x=side*(d.W/2-.075);
+  tubeTo(B,V(x,c[0][1],c[0][0]),V(x,c[1][1],c[1][0]),.035,paint);tubeTo(B,V(x,c[3][1],c[3][0]),V(x,c[2][1],c[2][0]),.035,paint);tubeTo(B,V(x,c[1][1],c[1][0]),V(x,c[2][1],c[2][0]),.028,paint);
+  for(const z of [-.35,.65]){B.add(BG(.018,.52,.018),blk,side*(d.W/2+.008),.91,z);B.add(BG(.025,.035,.13),chrome,side*(d.W/2+.025),1.02,z+.12);}
+  B.add(BG(.12,.035,.055),chrome,side*(d.W/2+.035),1.02,.12);
+  B.add(BG(.12,.08,.16),blk,side*(d.W/2+.07),1.22,d.L*.27);B.add(BG(.105,.055,.025),glass,side*(d.W/2+.07),1.23,d.L*.27+.075);
+  B.add(BG(.018,.018,d.L*.47),blk,side*(d.W/2+.012),1.28,-.12);
+  for(const z of [-d.wb,d.wb]){const wheel=makeWheel(.34,.23);wheel.position.set(side*(d.W/2-.045),.34,z);g.add(wheel);wheels.push(wheel);}
+  B.add(BG(.38,.14,.055),lamp,side*.61,.75,d.L/2-.035);B.add(BG(.13,.1,.045),MB(0xffa52b),side*.78,.72,d.L/2-.04);B.add(BG(.35,.13,.06),tail,side*.62,.79,-d.L/2+.025);
+  B.add(BG(.18,.12,.1),paint,side*(d.W/2+.09),c[1][1]-.35,c[2][0]-.3);
+ }
+ B.add(BG(d.W-.12,.18,.16),blk,0,.49,d.L/2+.035);B.add(BG(d.W-.12,.16,.15),blk,0,.49,-d.L/2-.025);B.add(BG(d.W*.42,.28,.045),blk,0,.76,d.L/2+.045);
+ for(let k=0;k<5;k++)B.add(BG(d.W*.38,.012,.018),chrome,0,.66+k*.045,d.L/2+.07);
+ B.add(BG(.55,.12,.025),chrome,0,.56,d.L/2+.105);B.add(BG(.48,.11,.025),chrome,0,.57,-d.L/2-.105);B.build(g);
+ const pl=new T.Mesh(new T.PlaneGeometry(.5,.12),pick(plateMats));pl.position.set(0,.57,-d.L/2-.11);pl.rotation.y=Math.PI;g.add(pl);
+ const pf=new T.Mesh(new T.PlaneGeometry(.5,.12),pick(plateMats));pf.position.set(0,.56,d.L/2+.11);g.add(pf);
+ return{g,L:d.L,W:d.W,wheels};
+}
+function buildTruck(color){
+ const g=new T.Group(),B=new Batch(),paint=S(color||0xb8bcc2,.28,.55),dark=S(0x202326,.65,.25),glass=S(0x172a38,.08,.82),metal=S(0xb7bdc2,.3,.8),W=2.35,L=7.7;
+ B.add(BG(1.92,.34,6.7),dark,0,.82,-.15);
+ const lower=[[-1.35,.55],[-1.4,1.25],[-1.15,1.42],[1.25,1.4],[1.48,1.08],[1.48,.55]],upper=[[-1.12,1.38],[-.82,2.35],[.72,2.35],[1.28,1.42]];
+ B.add(extrudeProfile(lower,W,.09),paint,0,0,2.05);B.add(extrudeProfile(upper,W-.12,.05),glass,0,0,2.05);B.add(BG(W-.18,.1,1.75),paint,0,2.38,2.03);
+ B.add(BG(W,1.9,4.45),paint,0,1.65,-1.45);B.add(BG(W+.05,.12,4.55),metal,0,2.62,-1.45);
+ for(const side of [-1,1]){
+  B.add(BG(.055,1.55,4.35),dark,side*(W/2+.015),1.65,-1.45);
+  for(let k=0;k<9;k++)B.add(BG(.025,1.48,.025),metal,side*(W/2+.05),1.65,-3.48+k*.51);
+  B.add(BG(.08,1.8,.12),metal,side*(W/2+.06),1.68,.65);B.add(BG(.42,.12,.75),dark,side*.92,.55,1.15);B.add(BG(.16,.38,.25),metal,side*.78,.68,-.15);
+  B.add(BG(.13,.07,.18),dark,side*(W/2+.1),2.18,2.25);B.add(BG(.12,.08,.28),glass,side*(W/2+.11),2.2,2.36);
+ }
+ B.add(BG(1.12,.48,.055),dark,0,1.05,3.54);for(let k=0;k<6;k++)B.add(BG(1.02,.025,.025),metal,0,.87+k*.065,3.58);
+ for(const side of [-1,1]){B.add(BG(.38,.22,.07),MB(0xfff0c9),side*.78,1.25,3.56);B.add(BG(.14,.12,.07),MB(0xffa52b),side*1.05,1.18,3.56);B.add(BG(.35,.18,.06),MB(0xb40e12),side*.78,1.2,-3.68);}
+ B.add(BG(1,.16,.12),dark,0,.58,3.57);B.build(g);
+ const wheels=[];for(const z of [1.55,-1.65,-2.75])for(const side of [-1,1]){const w=makeWheel(z===1.55?.43:.46,.28);w.position.set(side*(W/2+.02),z===1.55?.43:.46,z);g.add(w);wheels.push(w);}
+ const d1=new T.Mesh(BG(1.08,1.82,.06),paint);d1.position.set(-.55,1.65,-3.72);g.add(d1);const d2=new T.Mesh(BG(1.08,1.82,.06),paint);d2.position.set(.55,1.65,-3.72);g.add(d2);
+ return{g,L,W,wheels};
+}
 function buildTricycle(){
-  const m=buildMoto({color:0x1d5fa8,human:{skin:pick(SKINS),top:0x2f9b4a,bottom:0x384a68,shoes:0x222222,helmet:0xd0d0d0}}),B=new Batch(),blue=S(0x2c6fb8,.5,.2),pipe=S(0x4aa3d8,.4,.1);
-  B.add(BG(1.7,.14,2.5),blue,0,.62,-2);for(const sx of [-.82,.82]){B.add(BG(.08,.5,2.5),blue,sx,.9,-2);B.add(CG(.34,.34,.2,14),S(0x101010,.95,0),sx*1.1,.34,-2.4,0,undefined,0,Math.PI/2);B.add(CG(.2,.2,.21,10),chrome0(),sx*1.1,.34,-2.4,0,undefined,0,Math.PI/2);}
-  for(let i=0;i<5;i++)B.add(CG(.2,.2,3.2,10),pipe,-.7+i*.35,1.5+(i%2)*.1,-2,0,undefined,Math.PI/2);B.build(m.body);m.len=5.2;m.wid=1.9;return m;}
+ const g=new T.Group(),B=new Batch(),blue=S(0x1d5fa8,.3,.55),black=S(0x141719,.65,.2),metal=S(0xb9bec3,.28,.8),glass=S(0x173344,.08,.8),seat=S(0x171819,.85,.08);
+ B.add(BG(.16,.18,2.6),black,0,.56,-.05);B.add(BG(1.55,.16,1.95),blue,0,.76,-.85);B.add(BG(1.62,.12,1.72),seat,0,.91,-.82);
+ B.add(BG(1.35,.62,.72),blue,0,1.03,.82);B.add(BG(1.48,.12,.62),blue,0,1.42,.78);B.add(BG(1.3,.58,.055),glass,0,1.82,.46);
+ for(const side of [-1,1]){tubeTo(B,V(side*.67,1.25,.43),V(side*.67,2.02,-.02),.045,blue);tubeTo(B,V(side*.67,2.02,-.02),V(side*.67,2.02,-1.35),.045,blue);B.add(BG(.08,.66,1.25),blue,side*.76,1.43,-.72);B.add(BG(.08,.42,.12),glass,side*.805,1.65,-.22);B.add(BG(.12,.055,.24),metal,side*.83,1.13,.1);}
+ B.add(BG(1.62,.12,1.55),blue,0,2.08,-.7);
+ B.add(BG(.42,.25,.06),MB(0xfff0c9),-.42,1.08,1.2);B.add(BG(.42,.25,.06),MB(0xfff0c9),.42,1.08,1.2);B.add(BG(.12,.12,.05),MB(0xffa52b),-.67,1.05,1.2);B.add(BG(.12,.12,.05),MB(0xffa52b),.67,1.05,1.2);
+ B.add(BG(1.5,.14,.12),metal,0,.52,1.22);B.add(BG(1.5,.14,.12),metal,0,.52,-1.82);B.add(BG(.28,.2,.06),MB(0xc51a20),-.52,1.04,-1.83);B.add(BG(.28,.2,.06),MB(0xc51a20),.52,1.04,-1.83);
+ for(const side of [-1,1])B.add(BG(.62,.12,.62),seat,side*.38,1.05,-.92);B.build(g);
+ const wF=makeWheel(.34,.2);wF.position.set(0,.35,1.02);g.add(wF);const wL=makeWheel(.39,.24);wL.position.set(-.88,.4,-.88);g.add(wL);const wR=makeWheel(.39,.24);wR.position.set(.88,.4,-.88);g.add(wR);
+ const rider=makeHuman({skin:pick(SKINS),top:0x2f9b4a,bottom:0x384a68,shoes:0x222222,hairC:0x101010});rider.g.position.set(0,.48,.05);rider.g.scale.set(.78,.78,.78);g.add(rider.g);
+ return{g,L:4.4,W:2.05,wF,wR,wheels:[wF,wL,wR]};
+}
+function chrome0(){return S(0xd0d3d6,.15,1);}
 function chrome0(){return S(0xd0d3d6,.15,1);}
