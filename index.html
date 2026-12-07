@@ -781,9 +781,8 @@ function makeHuman(o){
   }
   const chin=new T.SphereGeometry(1,10,8);chin.scale(.047,.021,.025);
   BH2.add(chin,skinM,0,.691,.082);
-  const neckG=new T.CylinderGeometry(.037,.043,.105,12);
-  BT.add(neckG,skinM,0,.635,0);
-  BT.add(new T.SphereGeometry(1,10,8).scale(.115,.035,.055),topM,0,.575,.015);
+  const neckMesh=new T.Mesh(new T.CylinderGeometry(.037,.043,.105,12),skinM);neckMesh.position.set(0,.635,0);neckMesh.castShadow=true;H.torsoG.add(neckMesh);
+  const collarMesh=new T.Mesh(new T.SphereGeometry(1,10,8).scale(.115,.035,.055),topM);collarMesh.position.set(0,.575,.015);H.torsoG.add(collarMesh);
 
   BH2.build(H.headG);
   if(o.skirt!==undefined){const sk=new T.Mesh(new T.CylinderGeometry(.19,.27,.88,14,1,true),WAXM[o.skirt%4]);sk.position.set(0,.55,0);sk.castShadow=true;H.g.add(sk);}
