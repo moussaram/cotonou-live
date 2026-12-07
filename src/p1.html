@@ -125,6 +125,43 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #stage.compact #neg button,#stage.compact #phone button{font-size:14px;min-height:36px;padding:4px 6px}
 #stage.compact #phone{top:92px;left:max(16px,env(safe-area-inset-left,0px));right:auto;width:200px;font-size:13px;padding:7px 9px}
 #stage.compact #hist{max-height:80%}
+
+/* ---------- direction artistique claire : Cotonou en plein jour ---------- */
+:root{--bg:#edf2ee;--ink:#26332e;--muted:#65736c;--sun:#f2b84b;--sun-ink:#9a5b12;--vert:#168653;--jaune:#c28a18;--rouge:#c94a43;--panel:rgba(255,255,250,.96);--line:rgba(53,75,62,.18);color-scheme:light}
+html,body,#stage{background:#edf2ee;color:var(--ink)}
+#vig{background:none!important}
+#grain{display:none!important;animation:none!important}
+.card{background:rgba(255,255,250,.96);border:1px solid rgba(53,75,62,.18);border-radius:12px;box-shadow:0 3px 14px rgba(57,70,59,.12);backdrop-filter:blur(5px)}
+.money{color:#a56d13}
+.rank,.mission .t,#ntag,.money small{color:#65736c}
+.mapwrap{filter:drop-shadow(0 2px 5px rgba(57,70,59,.12))}
+#mini{border:2px solid rgba(53,75,62,.24);background:#eee7d8}
+#clock{background:#fffefa;color:#26332e;border:1px solid rgba(53,75,62,.2);box-shadow:0 2px 7px rgba(57,70,59,.1)}
+.mission{background:rgba(255,255,250,.97)}
+.mission .d{color:#26332e}
+#arrow{filter:drop-shadow(0 1px 1px rgba(40,45,35,.18))}
+#gauge{filter:drop-shadow(0 2px 5px rgba(48,62,51,.16))}
+#hint{left:50%;right:auto;bottom:calc(10px + 100px);width:max-content;max-width:min(560px,calc(100% - 32px));padding:8px 16px;color:#26332e;text-shadow:none;background:rgba(255,255,248,.94);border:1px solid rgba(53,75,62,.18);border-radius:10px;box-shadow:0 3px 12px rgba(57,70,59,.12);transform:translateX(-50%)}
+.tb{background:rgba(255,255,248,.94);color:#26332e;border:2px solid rgba(53,75,62,.2);box-shadow:0 3px 10px rgba(57,70,59,.14)}
+.tb.on{background:#f2c66b;color:#3c301a}
+#tg,#stage.touch #tg{background:rgba(30,143,88,.96);color:#fff;border-color:rgba(18,112,67,.35)}
+#tb{background:rgba(205,79,69,.94);color:#fff;border-color:rgba(165,54,47,.35)}
+#th{background:rgba(255,255,248,.96)}
+#title{background:linear-gradient(0deg,rgba(250,251,245,.98) 0%,rgba(250,251,245,.88) 43%,rgba(250,251,245,.08) 82%)}
+#title h1{text-shadow:0 2px 12px rgba(255,255,255,.8)}
+#title p{color:#596a61}
+#go{color:#26321f;background:#f2bd52;border:1px solid rgba(155,103,20,.22);box-shadow:0 4px 12px rgba(147,103,32,.18)}
+#go:active{transform:translateY(1px)}
+#load{background:#f5f6ef;color:#936017}
+#load small{color:#65736c}
+#toast{background:rgba(255,255,250,.98);color:#26332e;border-color:rgba(53,75,62,.2);box-shadow:0 3px 12px rgba(57,70,59,.14)}
+#neg,#phone,#hist{background:rgba(255,255,250,.98);color:#26332e;border-color:rgba(53,75,62,.22);box-shadow:0 6px 22px rgba(57,70,59,.16)}
+#neg button,#phone button{background:#f2bd52;color:#26321f;border-color:rgba(155,103,20,.2)}
+#neg button.alt,#phone button.alt{background:#edf1e9;color:#35443b}
+#q button{background:#fffefa;color:#35443b;border-color:rgba(53,75,62,.2)}
+#q button.on{background:#168653;color:#fff}
+@media(max-width:600px){#hint{bottom:calc(10px + 100px);font-size:15px}}
+
 </style>
 
 <div id="stage">
