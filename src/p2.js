@@ -107,17 +107,17 @@ const starMat=new T.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,
 const stars=new T.Points(starGeo,starMat);scene.add(stars);
 const KEYS=[ // heure, haut, horizon, hémi ciel, hémi sol, int hémi, couleur soleil, int soleil, nuit
  /* Cotonou : ciel pâle et brumeux en journée, lumière très diffuse, ombres douces (cf. photos) */
- [0,0x0a1430,0x1b2a4a,0x40558a,0x1a1622,.9,0x9db4ff,.34,1],
- [4.8,0x0a1430,0x1b2a4a,0x40558a,0x1a1622,.9,0x9db4ff,.34,1],
+ [0,0x24365e,0x3d5077,0x5f74a4,0x2e2b38,1.15,0x9db4ff,.5,1],
+ [4.8,0x24365e,0x3d5077,0x5f74a4,0x2e2b38,1.15,0x9db4ff,.5,1],
  [6.1,0x4e6fa8,0xefb492,0x9fb6cf,0x4a382e,.95,0xffbe92,.7,.25],
  [7.2,0x74a6d6,0xdfeaf2,0xd2e2ef,0x8c7b61,1.05,0xfff3e0,.85,0],
  [10,0x6ba3d6,0xd7e5ee,0xd2e4f2,0x8f8168,1.15,0xfffaf0,1.0,0],
  [14,0x6ba3d6,0xd7e5ee,0xd2e4f2,0x8f8168,1.15,0xfffaf0,1.0,0],
  [16.4,0x7fabd4,0xe9e2d2,0xdae4e6,0x8c7b61,1.1,0xfff0cf,.92,.03],
  [17.6,0x6b83b4,0xffb277,0xd9ae92,0x5a4032,.95,0xff9a4a,.7,.35],
- [18.8,0x25305e,0xe2775a,0x8a7a9c,0x30202a,.8,0xff7a4a,.42,.72],
- [19.8,0x0c1738,0x2a2f58,0x40558a,0x1a1622,.9,0x9db4ff,.34,1],
- [24,0x0a1430,0x1b2a4a,0x40558a,0x1a1622,.9,0x9db4ff,.34,1]];
+ [18.8,0x394a76,0xe2775a,0x94849f,0x3a2a34,.9,0xff7a4a,.48,.72],
+ [19.8,0x2a3c64,0x44587c,0x5f74a4,0x2e2b38,1.15,0x9db4ff,.5,1],
+ [24,0x24365e,0x3d5077,0x5f74a4,0x2e2b38,1.15,0x9db4ff,.5,1]];
 const cA=new T.Color(),cB=new T.Color();
 function mixKey(h){let i=0;while(i<KEYS.length-2&&h>=KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1],t=clamp((h-a[0])/(b[0]-a[0]),0,1);
   const c=k=>cA.set(a[k]).lerp(cB.set(b[k]),t).clone();return{top:c(1),hor:c(2),hs:c(3),hg:c(4),hi:lerp(a[5],b[5],t),sc:c(6),si:lerp(a[7],b[7],t),n:lerp(a[8],b[8],t)};}
