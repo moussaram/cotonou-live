@@ -9,9 +9,11 @@ function randHuman(kind){const sk=pick(SKINS),gr=Math.random()<.14?0xd2d2d2:unde
 const manKinds=['man','man','woman','woman','boubou'];
 
 /* ---- faisceaux de phares et halos de lampadaires (éclairage de la chaussée) ---- */
-const beamTex=ctex(64,128,(g,w,h)=>{const id=g.createImageData(w,h),d=id.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=(x/(w-1)-.5)*2,t=y/(h-1),a=Math.pow(1-t,1.3)*Math.max(0,1-Math.pow(Math.abs(u),1.7))*Math.min(1,(1-t)*9),i=(y*w+x)*4;d[i]=255;d[i+1]=238;d[i+2]=196;d[i+3]=Math.round(a*255);}g.putImageData(id,0,0);},{rep:false});
+/* Faisceau bas : empreinte étroite, bords doux et portée contrôlée.
+   Le SpotLight éclaire réellement les surfaces ; cette texture ne fait que suggérer l'air lumineux. */
+const beamTex=ctex(96,160,(g,w,h)=>{const id=g.createImageData(w,h),d=id.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=(x/(w-1)-.5)*2,t=y/(h-1),edge=Math.max(0,1-Math.pow(Math.abs(u),3.4)),cut=Math.min(1,(1-t)*7),a=Math.pow(1-t,1.65)*edge*cut*.72,i=(y*w+x)*4;d[i]=255;d[i+1]=235;d[i+2]=194;d[i+3]=Math.round(a*255);}g.putImageData(id,0,0);},{rep:false});
 const beamMat=new T.MeshBasicMaterial({map:beamTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-const BEAMG=(front,wid)=>new T.PlaneGeometry(wid,12).rotateX(-Math.PI/2).translate(0,0,front+6);
+const BEAMG=(front,wid,len=9.5)=>new T.PlaneGeometry(wid,len).rotateX(-Math.PI/2).translate(0,0,front+len/2);
 const poolTex=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,214,150,.9)');gr.addColorStop(.5,'rgba(255,190,110,.3)');gr.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);},{rep:false});
 const poolMat=new T.MeshBasicMaterial({map:poolTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 try{const pg=new T.CircleGeometry(8.5,20).rotateX(-Math.PI/2),pools=new T.InstancedMesh(pg,poolMat,lampPos.length),dm=new T.Object3D();
@@ -76,8 +78,8 @@ function updatePeds(dt,t){const h=BH-2.2;
 /* ---- joueur ---- */
 const bike=buildMoto({color:0xc8161d,helmet:0x1f1f22,human:{skin:0x5b3a29,top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:0x1f1f22}});scene.add(bike.g);
 const shadowBlob=new T.Mesh(new T.CircleGeometry(1.2,16).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));shadowBlob.scale.set(.5,1,1.2);scene.add(shadowBlob);
-const headlamp=new T.SpotLight(0xfff2d8,0,75,.62,.5,1);scene.add(headlamp,headlamp.target);
-const beamP=new T.Mesh(BEAMG(.95,3),beamMat);beamP.renderOrder=2;scene.add(beamP);
+const headlamp=new T.SpotLight(0xffedcf,0,38,.34,.58,2);scene.add(headlamp,headlamp.target);
+const beamP=new T.Mesh(BEAMG(.76,1.2,9.5),beamMat);beamP.renderOrder=2;scene.add(beamP);
 const P={x:120,y:0,z:-3.5,th:-Math.PI/2,v:0,steer:0,vis:0,lean:0,pitch:0,fuel:100,money:2000,stars:5,gear:1,rpm:1500,shiftT:0,hitCd:0,wr:0,stuck:0,inI:false,
   cF:.03,vF:0,cR:.03,vR:0,kicks:[],lock:0,crash:null,prevX:120,prevZ:-3.5,acc:0,thr:0,brk:0,slip:0};
 P.hp=100;P.stat={trips:0,earn:0};P.hist=[];P.total=0;P.day=1;P.spent=0;
@@ -501,7 +503,12 @@ function frame0(now){
   bike.g.position.set(P.x,P.y,P.z);bike.g.rotation.y=P.th;
   sf(()=>updateBike(bike,{lean:P.lean,pitch:P.pitch,steer:P.vis,cF:P.cF,cR:P.cR,wr:P.wr,ik:!P.crash}));
   shadowBlob.position.set(P.x,P.y+.04,P.z);shadowBlob.rotation.y=P.th;
-  {const ha=P.th-P.vis;headlamp.position.set(P.x+Math.sin(ha)*.85,P.y+1.05,P.z+Math.cos(ha)*.85);headlamp.target.position.set(P.x+Math.sin(ha)*16,P.y,P.z+Math.cos(ha)*16);beamP.position.set(P.x,P.y+.1,P.z);beamP.rotation.y=ha;beamP.visible=!P.crash;}
+  {const ha=P.th-P.vis;
+   /* La source lumineuse est attachée à l'optique de la fourche, pas au centre de la moto. */
+   const lp=bike.front.localToWorld(V(0,.03,.28));
+   const ld=bike.front.localToWorld(V(0,.03,1)).sub(lp).normalize();
+   headlamp.position.copy(lp);headlamp.target.position.copy(lp).addScaledVector(ld,24);
+   beamP.position.set(P.x,P.y+.08,P.z);beamP.rotation.y=ha;beamP.visible=!P.crash;}
   if(beacon.visible){beacon.rotation.y+=dt;const s=1+Math.sin(tAbs*3)*.06;beacon.scale.set(s,1,s);ring.scale.set(s,1,s);}
   /* caméra */
   const f=V(Math.sin(P.th),0,Math.cos(P.th));let want,look,fov=56+Math.min(Math.abs(P.v),22)*.5;
