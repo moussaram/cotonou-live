@@ -1700,7 +1700,7 @@ function buildFuelStation(x,z,rot){
 }
 [[105,45,0],[-105,-135,Math.PI],[195,135,Math.PI/2],[-195,225,-Math.PI/2],[15,-225,0]].forEach(p=>buildFuelStation(p[0],p[1],p[2]));
 let activeFuelStation=null;
-function nearbyFuelStation(){let best=null,bd=14;for(const s of fuelStations){const d=Math.hypot(P.x-s.x,P.z-s.z);if(d<bd){best=s;bd=d;}}return best;}
+function nearbyFuelStation(){let best=null,bd=24;for(const s of fuelStations){const d=Math.hypot(P.x-s.x,P.z-s.z);if(d<bd){best=s;bd=d;}}return best;}
 function buyFuel(){
  if(!activeFuelStation)return;
  if(Math.abs(P.v)>.8){toast('Arrête complètement la moto avant de ravitailler','bad');return;}
