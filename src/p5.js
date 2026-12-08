@@ -76,6 +76,39 @@ function updatePeds(dt,t){const h=BH-2.2;
     p.x=p.b.cx+lx;p.z=p.b.cz+lz;g.position.set(p.x,.3,p.z);g.rotation.y=Math.atan2(tx*p.dir,tz*p.dir);
     g.visible=dd<110;if(g.visible&&dd<85)walkPose(p.H,t*6*p.sp+p.ph,.5,.8);}}
 
+
+/* ---- stations-service : pompes, auvent et pompistes ---- */
+const fuelStations=[];
+function buildFuelStation(x,z,rot){
+ const root=new T.Group();root.position.set(x,0,z);root.rotation.y=rot||0;
+ const concrete=new T.MeshStandardMaterial({color:0xb8b9b2,roughness:.92}),green=new T.MeshStandardMaterial({color:0x087b4a,roughness:.55}),red=new T.MeshStandardMaterial({color:0xc9272e,roughness:.5}),white=new T.MeshStandardMaterial({color:0xf0eee5,roughness:.48}),dark=new T.MeshStandardMaterial({color:0x202629,roughness:.72}),glass=new T.MeshStandardMaterial({color:0x9bc7d2,roughness:.16,metalness:.12}),screen=new T.MeshStandardMaterial({color:0x10232b,emissive:0x173a42,emissiveIntensity:.5});
+ const box=(w,h,d,mat,px,py,pz)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),mat);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;root.add(o);return o;};
+ box(17,.18,12,concrete,0,.1,0);
+ for(const sx of [-7.3,7.3])for(const sz of [-4.5,4.5])box(.28,4.5,.28,green,sx,2.35,sz);
+ box(17,.42,11,white,0,4.65,0);box(17,.16,11.1,green,0,4.93,0);box(16.2,.08,.16,red,0,4.42,5.55);
+ for(const px of [-4.2,4.2]){
+  box(1.45,2.15,1.05,white,px,1.22,-.2);box(1.2,.72,.08,dark,px,1.67,.36);box(.82,.42,.04,screen,px,1.72,.415);box(.78,.08,.045,green,px,1.17,.42);
+  for(const dz of [-.27,.27]){const hose=new T.Mesh(new T.TorusGeometry(.32,.035,8,18,Math.PI*1.4),dark);hose.position.set(px+.68,1.13,.25+dz);hose.rotation.z=Math.PI*.2;root.add(hose);}
+  const nozzle=box(.12,.43,.13,dark,px+.92,1.16,.25);nozzle.rotation.z=-.25;
+ }
+ box(4.8,2.8,3.1,white,0,1.5,-7.2);box(4.3,1.35,.08,glass,0,1.75,-5.62);box(5.4,.8,.16,green,0,3.05,-5.55);box(7,.85,.18,green,0,5.55,0);
+ const attendant=randHuman('man');attendant.g.scale.set(.9,.9,.9);attendant.g.position.set(6.2,.18,1.4);root.add(attendant.g);
+ const vest=new T.Mesh(new T.BoxGeometry(.55,.52,.3),green);vest.position.set(6.2,1.13,1.4);root.add(vest);
+ scene.add(root);fuelStations.push({x,z,root,attendant});
+}
+[[105,45,0],[-105,-135,Math.PI],[195,135,Math.PI/2],[-195,225,-Math.PI/2],[15,-225,0]].forEach(p=>buildFuelStation(p[0],p[1],p[2]));
+let activeFuelStation=null;
+function nearbyFuelStation(){let best=null,bd=14;for(const s of fuelStations){const d=Math.hypot(P.x-s.x,P.z-s.z);if(d<bd){best=s;bd=d;}}return best;}
+function buyFuel(){
+ if(!activeFuelStation)return;
+ if(Math.abs(P.v)>.8){toast('Arrête complètement la moto avant de ravitailler','bad');return;}
+ const missing=100-P.fuel;if(missing<1){toast('Le réservoir est déjà plein','good');return;}
+ const price=Math.ceil(missing*15/50)*50;
+ if(P.money<price){toast('Solde insuffisant : '+fmt(price)+' FCFA nécessaires','bad');return;}
+ addMoney(-price);P.fuel=100;P.stuck=0;save();toast('Plein effectué : −'+fmt(price)+' FCFA','good');
+}
+$('fuelBuy').addEventListener('click',buyFuel);
+
 /* ---- joueur ---- */
 const bike=buildMoto({color:0xc8161d,helmet:0x1f1f22,human:{skin:0x5b3a29,top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:0x1f1f22}});scene.add(bike.g);
 const shadowBlob=new T.Mesh(new T.CircleGeometry(1.2,16).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));shadowBlob.scale.set(.5,1,1.2);scene.add(shadowBlob);
@@ -229,7 +262,7 @@ function updatePlayer(dt){
   P.vF+=((tF-P.cF)*160-P.vF*16)*dt;P.cF+=P.vF*dt;P.vR+=((tR-P.cR)*160-P.vR*16)*dt;P.cR+=P.vR*dt;P.pitch=(P.cF-P.cR)*3;
   /* carburant */
   P.fuel=Math.max(0,P.fuel-(.02+.0105*sp)*(thr?1:.55)*dt);
-  if(P.fuel<=0&&sp<.3){P.stuck+=dt;if(P.stuck>3.5){P.stuck=0;P.fuel=20;addMoney(-300);toast('Un confrère te dépanne : +20 % d’essence −300 FCFA','');}}else P.stuck=0;
+  if(P.fuel<=0){P.stuck=0;P.thr=0;}
   const onSlab=roadDist(P.x)>HALF+.3&&roadDist(P.z)>HALF+.3&&Math.abs(P.x)<LIM-15&&P.z>-262&&Math.abs(P.z)<LIM-15;
   P.y+=((onSlab?.3:0)-P.y)*Math.min(1,dt*10);P.wr+=P.v*dt/.33;
   if(thr&&P.v<7&&P.fuel>0&&Math.random()<dt*14)emit(P.x-fx*1.1+(-fz)*-.17,P.y+.35,P.z-fz*1.1+fx*-.17*-1,-fx*.4+(Math.random()-.5)*.3,.5,-fz*.4+(Math.random()-.5)*.3,.9,.35,0x999999,.28);
@@ -368,7 +401,7 @@ function toggleHist(){const h=$('hist');if(h.style.display==='block'){h.style.di
 $('hist').addEventListener('click',toggleHist);document.querySelector('.wallet').addEventListener('click',()=>{if(running)toggleHist();});
 const SAVE='cotonouLiveSave1';
 function save(){try{localStorage.setItem(SAVE,JSON.stringify({money:P.money,hp:P.hp,fuel:P.fuel,day:P.day,stat:P.stat,total:P.total,spent:P.spent,hist:P.hist,dIdx:dIdx}));}catch(e){}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(!s||typeof s.money!=='number')return;P.money=s.money;P.hp=s.hp;P.fuel=Math.max(15,s.fuel);P.day=s.day||1;P.stat=s.stat||P.stat;P.total=s.total||0;P.spent=s.spent||0;P.hist=Array.isArray(s.hist)?s.hist.slice(0,30):[];dIdx=s.dIdx||0;}catch(e){}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(!s||typeof s.money!=='number')return;P.money=s.money;P.hp=s.hp;P.fuel=clamp(s.fuel,0,100);P.day=s.day||1;P.stat=s.stat||P.stat;P.total=s.total||0;P.spent=s.spent||0;P.hist=Array.isArray(s.hist)?s.hist.slice(0,30):[];dIdx=s.dIdx||0;}catch(e){}}
 function newDay(){P.day++;P.stat={trips:0,earn:0};dIdx=0;toast('Nouvelle journée ! Jour '+P.day,'info');save();}
 const DAILY=[{t:'Faire 3 courses',k:'trips',n:3,r:2000},{t:'Gagner 6 000 FCFA',k:'earn',n:6000,r:2500},{t:'Faire 6 courses',k:'trips',n:6,r:5000}];let dIdx=0;
 function dailyCheck(){const d=DAILY[dIdx];if(d&&P.stat[d.k]>=d.n){addMoney(d.r);toast('Objectif du jour accompli : +'+fmt(d.r)+' FCFA','good');dIdx++;}}
@@ -426,7 +459,7 @@ function updatePupils(dt,t){for(const p of pupils){const d=Math.hypot(p.x-P.x,p.
   p.H.g.position.set(p.x,.3,p.z);}}
 /* ---- entrées ---- */
 addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
-  if(!running)return;if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyM')toggleMute();if(e.code==='KeyR')resetBike();if(e.code==='KeyJ')toggleHist();if(e.code==='KeyZ'||e.code==='PageUp')zoomT/=1.25;if(e.code==='KeyX'||e.code==='PageDown')zoomT*=1.25;if(e.code==='KeyV')cyclePreset();
+  if(!running)return;if(e.code==='KeyE'&&activeFuelStation&&Math.abs(P.v)<.8)buyFuel();if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyM')toggleMute();if(e.code==='KeyR')resetBike();if(e.code==='KeyJ')toggleHist();if(e.code==='KeyZ'||e.code==='PageUp')zoomT/=1.25;if(e.code==='KeyX'||e.code==='PageDown')zoomT*=1.25;if(e.code==='KeyV')cyclePreset();
   if(dlg){const k=e.code;if(k==='Digit1'||k==='Numpad1')dlgChoice(1);if(k==='Digit2'||k==='Numpad2')dlgChoice(2);if(k==='Digit3'||k==='Numpad3')dlgChoice(3);if(k==='Digit4'||k==='Numpad4')dlgChoice(4);if(k==='Minus'||k==='NumpadSubtract')dlgStep(-50);if(k==='Equal'||k==='NumpadAdd')dlgStep(50);}
   if(phoneReq){if(e.code==='Digit5'||e.code==='Numpad5')phoneChoice(true);if(e.code==='Digit6'||e.code==='Numpad6')phoneChoice(false);}if((e.code==='Space'||e.code==='KeyH')&&!e.repeat)hornOn();});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space'||e.code==='KeyH')hornOff();});
@@ -534,6 +567,10 @@ function frame0(now){
     if(sp3.z<1&&sd.y>-.05&&dot>0){glare.style.setProperty('--gx',((sp3.x*.5+.5)*100)+'%');glare.style.setProperty('--gy',((-sp3.y*.5+.5)*100)+'%');glare.style.opacity=(Math.pow(dot,8)*.55*(1-clamp(night*1.5,0,1))).toFixed(3);}else glare.style.opacity=0;}
   if(running){
     hudMoney.textContent=fmt(P.money);hudRank.textContent=rankName();hudStars.textContent=trip?starStr():'';
+    const fuelPct=Math.round(P.fuel),fuelCard=$('fuelCard');$('fuelValue').textContent=fuelPct+'%';$('fuelFill').style.width=fuelPct+'%';fuelCard.className='card'+(P.fuel<20?' low':'');
+    activeFuelStation=nearbyFuelStation();const fuelPrompt=$('fuelPrompt');
+    if(activeFuelStation&&Math.abs(P.v)<.8){fuelPrompt.classList.add('show');const cost=Math.ceil((100-P.fuel)*15/50)*50;$('fuelPromptText').textContent='Plein : '+fmt(cost)+' FCFA · Solde : '+fmt(P.money)+' FCFA · Touche E';$('fuelBuy').textContent=P.fuel>99?'Réservoir plein':'Faire le plein · '+fmt(cost)+' FCFA';$('fuelBuy').disabled=P.fuel>99||P.money<cost;}
+    else fuelPrompt.classList.remove('show');
     const hh=Math.floor(gameHour),mm=Math.floor((gameHour-hh)*60);hudClock.textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
     $('dist').textContent='Jour '+P.day+' · '+districtName()+(rain>.15?' · pluie':'');const ce=$('cond');ce.innerHTML='Moto : <b>'+Math.round(P.hp)+' %</b>'+(P.hp<40?' · à réparer':'');ce.className=P.hp<40?'sub low':'sub';
     const dd=DAILY[dIdx];$('daily').innerHTML=dd?'Objectif : <b>'+dd.t+'</b> ('+Math.min(P.stat[dd.k],dd.n)+'/'+dd.n+')':'Objectifs du jour terminés';
