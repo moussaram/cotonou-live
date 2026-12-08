@@ -162,6 +162,21 @@ html,body,#stage{background:#edf2ee;color:var(--ink)}
 #q button.on{background:#168653;color:#fff}
 @media(max-width:600px){#hint{bottom:calc(10px + 100px);font-size:15px}}
 
+
+#fuelCard{min-width:118px;padding:8px 10px}
+#fuelCard .fuelHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:13px;letter-spacing:.08em}
+#fuelCard .fuelValue{font:700 21px var(--display);color:#168653;font-variant-numeric:tabular-nums}
+#fuelCard.low .fuelValue{color:#c51c2b}
+#fuelBar{height:7px;border-radius:8px;background:rgba(30,40,35,.13);overflow:hidden;margin-top:5px}
+#fuelFill{height:100%;width:100%;background:#168653;border-radius:8px;transition:width .25s,background .25s}
+#fuelCard.low #fuelFill{background:#c51c2b}
+#fuelPrompt{position:absolute;left:50%;bottom:calc(112px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;display:none;pointer-events:auto;width:min(330px,88vw);padding:10px 12px;text-align:center}
+#fuelPrompt.show{display:block}
+#fuelPrompt strong{display:block;font:700 14px var(--display);margin-bottom:4px}
+#fuelPrompt span{display:block;font-size:14px;color:var(--muted);margin-bottom:7px}
+#fuelBuy{width:100%;min-height:42px;border:0;border-radius:8px;background:#087b4a;color:#fff;font:700 15px var(--body);cursor:pointer}
+#fuelBuy:disabled{opacity:.48}
+@media(max-width:600px){#fuelCard{min-width:96px;padding:6px 8px}#fuelCard .fuelValue{font-size:17px}#fuelCard .fuelHead{font-size:11px}}
 </style>
 
 <div id="stage">
@@ -175,6 +190,7 @@ html,body,#stage{background:#edf2ee;color:var(--ink)}
         <div class="stars" id="stars"></div>
         <div class="sub" id="dist"></div><button id="hbtn" type="button">Carnet (J)</button><div class="sub" id="cond"></div><div class="sub" id="daily"></div>
       </div>
+      <div class="card" id="fuelCard"><div class="fuelHead"><span>⛽ ESSENCE</span><span class="fuelValue" id="fuelValue">100%</span></div><div id="fuelBar"><div id="fuelFill"></div></div></div>
       <div class="toastwrap"><div id="toast" role="status"></div></div>
       <div class="mapwrap"><canvas id="mini" width="200" height="200"></canvas><div id="clock">17:40</div></div>
     </div>
@@ -189,6 +205,7 @@ html,body,#stage{background:#edf2ee;color:var(--ink)}
       </div>
       <canvas id="gauge" width="320" height="320"></canvas>
     </div>
+    <div id="fuelPrompt" class="card"><strong>STATION-SERVICE</strong><span id="fuelPromptText">Arrête-toi pour faire le plein</span><button id="fuelBuy" type="button">Faire le plein</button></div>
     <div id="hint"></div>
     <div id="joy"><div id="knob"></div></div>
     <div class="tb zb" id="zo">&minus;</div><div class="tb zb" id="zi">+</div>
