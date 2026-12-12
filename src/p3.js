@@ -79,7 +79,7 @@ seaTex.repeat.set(70,45);
 const sea=mesh(new T.PlaneGeometry(2600,1200).rotateX(-Math.PI/2),S(0x2a7f9c,.18,.1,{map:seaTex}),0,.01,-935,scene,true);
 
 /* routes */
-const roadMat=new T.MeshStandardMaterial({map:asphaltTex,roughness:.94,metalness:.015,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+const roadMat=new T.MeshStandardMaterial({map:asphaltTex,bumpMap:asphaltTex,bumpScale:.035,roughness:.97,metalness:.005,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 function roadGeo(len,alongX){const g=new T.PlaneGeometry(RW,len).rotateX(-Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*len/24);if(alongX)g.rotateY(Math.PI/2);return g;}
 {const rgx=roadGeo(640,true),rgz=roadGeo(640,false);
  for(const r of ROADS){const a=mesh(rgx,roadMat,0,.02,r,scene,true),b=mesh(rgz,roadMat,r,.06,0,scene,true);}}
@@ -145,11 +145,11 @@ lm.textContent='Construction des bâtiments';
 const shopMats=SHOP.map(c=>new T.MeshLambertMaterial({map:shopTex(c),vertexColors:true,color:0xffffff}));
 const shopSignMats=['ALIMENTATION','PHARMACIE','COIFFURE','COUTURE','ATELIER','TÉLÉPHONIE','MAQUIS','QUINCAILLERIE','BOUTIQUE'].map((name,i)=>{
   const tex=ctex(512,128,(g,w,h)=>{const colors=['#176b45','#b52e2e','#244f7e','#8a552c','#5a3b78'];g.fillStyle=colors[i%colors.length];g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.13)';g.fillRect(0,0,w,15);g.fillStyle='#f6e7bd';g.fillRect(0,h-9,w,9);g.strokeStyle='#f6e7bd';g.lineWidth=7;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#fffaf0';let fs=55;g.font='bold '+fs+'px Arial,sans-serif';while(g.measureText(name).width>w-42&&fs>25){fs-=3;g.font='bold '+fs+'px Arial,sans-serif';}g.textAlign='center';g.textBaseline='middle';g.fillText(name,w/2,h/2+3);},{rep:false});
-  return new T.MeshLambertMaterial({map:tex,vertexColors:true,color:0xffffff});
+  return new T.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.012,roughness:.86,metalness:0,vertexColors:true,color:0xffffff});
 });
-const upperMats=[0,1,2].map(v=>{const t=upperTex(v);return new T.MeshLambertMaterial({map:t[0],emissiveMap:t[1],emissive:0x000000,vertexColors:true,color:0xffffff});});
-const roofMat=new T.MeshStandardMaterial({map:concTex,vertexColors:true,color:0xffffff,roughness:.88,metalness:.015});
-const toleMat=new T.MeshLambertMaterial({map:toleTex,vertexColors:true,color:0xffffff});
+const upperMats=[0,1,2].map(v=>{const t=upperTex(v);return new T.MeshStandardMaterial({map:t[0],bumpMap:t[0],bumpScale:.008,emissiveMap:t[1],emissive:0x000000,roughness:.82,metalness:0,vertexColors:true,color:0xffffff});});
+const roofMat=new T.MeshStandardMaterial({map:concTex,bumpMap:concTex,bumpScale:.025,vertexColors:true,color:0xffffff,roughness:.91,metalness:.005});
+const toleMat=new T.MeshStandardMaterial({map:toleTex,bumpMap:toleTex,bumpScale:.018,roughness:.78,metalness:.08,vertexColors:true,color:0xffffff});
 const TINTS=[0xe8d7b0,0xd9a066,0xe9e4da,0xcfa57a,0xb7c4cc,0xf3ead6,0xc97b5a,0xa7b8a2,0xe4c46c,0x9ab6c9,0xd8a0a0,0xbfd3a8];
 const TOLE=[0xb5502e,0x9aa0a5,0x3a6a8a,0x3a7a4a,0x8a3a2a];
 
@@ -239,7 +239,7 @@ const treeSpots=[],palmSpots=[];
 for(let i=0;i<22;i++){const x=-420+i*39;addPalm(x,-276+(i%3)*2,.82+(i%4)*.1);}
 function addTree(x,z,s){treeSpots.push([x,z,s||1]);addCirc(x,z,.5);}
 function addPalm(x,z,s){palmSpots.push([x,z,s||1]);addCirc(x,z,.4);}
-const wallMat=new T.MeshStandardMaterial({map:concTex,vertexColors:true,color:0xffffff,roughness:.91,metalness:0});
+const wallMat=new T.MeshStandardMaterial({map:concTex,bumpMap:concTex,bumpScale:.045,vertexColors:true,color:0xffffff,roughness:.94,metalness:0});
 function districtNameForBlock(b){
   if(b.bj<=-2)return 'FIDJROSSÈ';
   if(b.bi>=1&&b.bj>=0)return 'AKPAKPA';
