@@ -47,6 +47,7 @@ licence d'origine. Aucune ressource n'est utilisée sans être créditée.
 - `tools/r2-dump.js` : Node.js (licence MIT).
 - Three.js **r128** (chargé depuis cdnjs) — licence MIT,
   © three.js authors, <https://threejs.org>.
+- Extensions Three.js r128 **GLTFLoader** et **SkeletonUtils** (chargées depuis jsDelivr), distribuées avec Three.js sous licence MIT.
 - Tuiles de contrôle OpenStreetMap utilisées uniquement pour les captures de
   vérification (non redistribuées dans le jeu) — © OpenStreetMap contributors.
 
