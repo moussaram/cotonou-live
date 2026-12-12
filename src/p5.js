@@ -340,6 +340,31 @@ function roadside(px,pz){const rx=clamp(Math.round(pz/SP)*SP,-270,270),rz=clamp(
   if(Math.abs(pz-rx)<=Math.abs(px-rz)){let s=clamp(px+R(-20,20),-250,250);if(roadDist(s)<HALF+4)s+=HALF+6;x=s;z=rx+side*(HALF+1.3);fx=0;fz=-side;}
   else{let s=clamp(pz+R(-20,20),-250,250);if(roadDist(s)<HALF+4)s+=HALF+6;z=s;x=rz+side*(HALF+1.3);fx=-side;fz=0;}
   return{x,z,fx,fz};}
+ /* passants qui attendent réellement au bord de la chaussée */
+ const curbWaiters=[];
+ for(let i=0;i<(mobile?4:8);i++)try{
+   let pos=null;
+   for(let k=0;k<24&&!pos;k++){
+     const axis=rng()<.5?'x':'z',road=pick(ROADS),s=R(-245,245),side=rng()<.5?-1:1;
+     const q=axis==='x'?{x:s,z:road+side*(HALF+1.15),fx:0,fz:-side}:{x:road+side*(HALF+1.15),z:s,fx:-side,fz:0};
+     if(Math.hypot(q.x-P.x,q.z-P.z)>28&&curbWaiters.every(w=>Math.hypot(w.x-q.x,w.z-q.z)>18))pos=q;
+   }
+   if(!pos)continue;
+   const H=randHuman(pick(manKinds));H.g.position.set(pos.x,.3,pos.z);H.g.rotation.y=Math.atan2(pos.fx,pos.fz);scene.add(H.g);
+   curbWaiters.push({H,x:pos.x,z:pos.z,fx:pos.fx,fz:pos.fz,phase:rng()*Math.PI*2,call:rng()*5});
+ }catch(e){__err('passant au bord de route : '+e.message);}
+ function updateCurbWaiters(dt,t){
+   for(const w of curbWaiters){
+     const d=Math.hypot(P.x-w.x,P.z-w.z),near=d<42;
+     w.H.g.visible=d<145;if(!w.H.g.visible)continue;
+     const target=near?Math.atan2(P.x-w.x,P.z-w.z):Math.atan2(w.fx,w.fz);
+     let delta=((target-w.H.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+     w.H.g.rotation.y+=delta*Math.min(1,dt*2.8);
+     walkPose(w.H,t*1.2+w.phase,0,0);
+     w.call-=dt;
+     if(near&&d<30&&w.call<=0){armTo(w.H,0,-.28,1.9+Math.sin(t*5+w.phase)*.08,.18);armTo(w.H,1,.32,1.45+Math.sin(t*4+w.phase)*.12,.35);w.call=R(3,6);}
+   }
+ }
 function spawnClient(){const h=gameHour;
   const w={commercante:h>6&&h<18?3:.6,travailleur:(h<9.5||(h>16.5&&h<20.5))?3:1,eleve:((h>6.5&&h<8.5)||(h>12&&h<14)||(h>16&&h<18))?3:0,passant:2};
   let tot=0;for(const k in w)tot+=w[k];let r=Math.random()*tot,type='passant';for(const k in w){r-=w[k];if(r<=0){type=k;break;}}
