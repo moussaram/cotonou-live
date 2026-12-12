@@ -82,6 +82,10 @@ Trois modèles GLB fournis puis téléversés dans le dépôt ont été prépar�
 - `sedan.glb` : berline, quatre pivots (`wheel_front_left`, `wheel_front_right`, `wheel_rear_left`, `wheel_rear_right`).
 - `suv.glb` : SUV, quatre pivots avec les mêmes conventions.
 
-Le manifeste active ces trois modèles avec l'axe avant `+Z`. Le chargeur réutilise désormais les pivots déjà présents dans ces GLB au lieu d'en créer de nouveaux vides. Les modèles procéduraux restent le fallback si le chargement ou la validation échoue.
+Le manifeste active ces trois modèles avec l'axe avant `+Z`. Le chargeur réutilise les pivots déjà présents dans ces GLB au lieu d'en créer de nouveaux vides. Les modèles procéduraux restent le fallback si le chargement ou la validation échoue.
 
-**État réel :** fichiers présents dans GitHub, manifeste renseigné et compatibilité des noms de pivots vérifiée à partir de la hiérarchie GLB. Le rendu en scène, l'animation effective des roues, les collisions, la conduite et les performances n'ont pas encore été testés dans un navigateur ni sur Android. Le chantier reste donc en cours.
+Une correction complémentaire a été poussée dans `src/p5.js` : les motos de circulation utilisent désormais `updateBike()` avec leur vitesse pour faire tourner les deux pivots GLB. Avant cette correction, `aiPose()` ne mettait à jour que la propriété `m.wheels`, absente sur l'objet moto.
+
+**Vérifications réalisées :** présence des trois binaires dans GitHub ; manifeste et chemins contrôlés ; conventions de pivots cohérentes avec le chargeur ; synchronisation `index.html`/sources confirmée ; déploiement Render du commit `baa10f101907b1d21be5495dc24657c32074c48f` confirmé `live`. Le commit suivant met à jour uniquement les notes du manifeste.
+
+**Vérifications non réalisées :** observation du rendu 3D dans un navigateur, rotation réelle des roues à l'écran, collisions/conduite et essai sur un téléphone Android. Ces points nécessitent une exécution interactive et un appareil réel ; le chantier reste donc en cours.
