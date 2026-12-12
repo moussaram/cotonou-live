@@ -1615,7 +1615,9 @@ function addAI0(kind,axis,road,dir,s){
 function aiPose(a,dt,t){const wv=a.kind==='zem'?Math.sin(t*.7+a.ph)*.7:0;let x,z;
   if(a.axis==='x'){x=a.s;z=a.road+a.dir*(3.5+wv);a.h=a.dir*Math.PI/2;}else{z=a.s;x=a.road-a.dir*(3.5+wv);a.h=a.dir>0?0:Math.PI;}
   a.x=x;a.z=z;a.m.g.position.set(x,0,z);a.m.g.rotation.y=a.h;
-  if(a.m.wheels){a.wr+=a.speed*dt/.36;for(const wheel of a.m.wheels)wheel.rotation.x=a.wr;}}
+  a.wr+=a.speed*dt/.36;
+  if(a.m.wheels){for(const wheel of a.m.wheels)wheel.rotation.x=a.wr;}
+  else if(a.kind==='zem'&&a.m.wF&&a.m.wR){updateBike(a.m,{lean:0,steer:0,cF:.03,cR:.03,wr:a.wr});}}
 function updateAI(dt,t){
   for(const a of AI){const d=a.dir;let tv=a.vmax*jam;
     const c=d>0?Math.ceil((a.s+STOP-.5)/SP)*SP:Math.floor((a.s-STOP+.5)/SP)*SP;
