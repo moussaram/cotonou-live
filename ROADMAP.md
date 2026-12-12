@@ -100,7 +100,7 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 - [ ] Améliorer progressivement les voitures, tricycles, bus et camions.
 - [ ] Définir des collisions fiables et éviter les blocages injustifiés.
 
-**Spécification ajoutée :** `assets/vehicles/VEHICLE_SPEC.md` décrit les modèles, les points techniques, les animations, les contraintes d'intégration et les vérifications requises. Les modèles procéduraux restent actifs ; aucun GLB de véhicule réel n'est encore intégré.
+**Préparation technique réalisée :** `assets/vehicles/VEHICLE_SPEC.md`, `manifest.json`, `README.md` et `SOURCES.md` documentent les assets et les conventions. Le chargeur GLB de `src/p4.js` accepte les chemins et noms de roues déclarés dans le manifeste, conserve le conducteur de la moto, et anime les roues indépendantes en conduite. `index.html` est resynchronisé. Les modèles procéduraux restent actifs : les fichiers GLB repérés n'ont pas pu être récupérés dans l'environnement, donc aucun modèle réel n'est encore intégré ni validé en circulation.
 
 **Validation :** la moto est convaincante en conduite et le joueur garde un contrôle prévisible sur téléphone.
 
