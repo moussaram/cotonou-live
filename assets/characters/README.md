@@ -32,3 +32,8 @@ Avant d'intégrer un modèle, noter son auteur, son URL source, sa licence exact
 ## Fonctionnement de secours
 
 Les modèles externes sont chargés de façon asynchrone. Tant qu'un modèle n'est pas configuré ou si son chargement échoue, le personnage procédural actuel reste affiché. L'intégration d'un GLB ne doit pas empêcher le jeu de démarrer.
+
+
+## Direction artistique de COTONOU LiVe
+
+Consulter [CHARACTER_SPEC.md](./CHARACTER_SPEC.md) pour les silhouettes, visages, vêtements, animations attendues, contraintes Android et critères d'acceptation propres au jeu. Les modèles doivent représenter une population urbaine béninoise contemporaine avec diversité et naturel. Ne pas remplir le manifeste avec des mannequins génériques en prétendant qu'ils sont des modèles locaux.
