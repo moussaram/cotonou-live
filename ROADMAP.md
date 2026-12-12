@@ -110,6 +110,8 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 - [ ] Vérifier la cohérence des routes, intersections, sens de circulation et connexions.
 - [ ] Construire des bâtiments plus détaillés et variés, avec une architecture inspirée des quartiers de Cotonou.
 - [ ] Ajouter des éléments urbains reconnaissables : boutiques, enseignes, murs, clôtures, poteaux, panneaux, marchés et arrêts.
+- [ ] Représenter les monuments identifiables, dont la cathédrale Notre-Dame-de-Miséricorde et sa façade rouge et blanche.
+- [ ] Aligner les points de destination du gameplay avec les lieux réellement représentés dans la scène.
 - [ ] Améliorer les trottoirs, bordures, sols, caniveaux et accotements.
 - [ ] Améliorer les arbres, plantes, palmiers et végétation.
 - [ ] Développer les zones de plage et le bord de mer.
@@ -338,6 +340,7 @@ Ajouter une entrée à chaque étape importante :
 | 2026-12-12 | Animation véhicules | Correction de `aiPose()` : les motos de circulation appellent `updateBike()` avec la vitesse pour animer les pivots GLB ; manifeste et état de validation actualisés | Sources et `index.html` synchronisés ; déploiement Render du commit `baa10f101907b1d21be5495dc24657c32074c48f` confirmé `live` ; test visuel et Android restant à faire |
 | 2026-12-12 | Circulation et roues GLB | Éloignement des véhicules au démarrage, espacement sur une même voie, conservation des rotations de base et mise à jour des références de roues après chargement asynchrone des GLB | Modifications poussées dans `src/p5.js` ; `index.html` resynchronisé ; validation visuelle et Android à refaire |
 | 2026-12-12 | Ville de Cotonou — commerces | Ajout d'enseignes de boutiques en français : alimentation, pharmacie, coiffure, couture, atelier, téléphonie, maquis, quincaillerie et boutique | `src/p3.js` modifié et `index.html` resynchronisé ; rendu sur appareil à vérifier |
+| 2026-12-12 | Ville de Cotonou — cathédrale | Ajout d'un premier modèle 3D dédié à la cathédrale Notre-Dame : nef, façade à bandes rouges et blanches, deux tours, rosace, parvis et clôtures ; déplacement du point de destination Dantokpa vers le bloc du marché déjà construit | `src/p3.js` modifié ; `index.html` resynchronisé ; géométrie et rendu à vérifier dans le navigateur et sur Android |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
