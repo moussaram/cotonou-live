@@ -4,6 +4,10 @@
 
 Le projet est réalisé en HTML, CSS et JavaScript avec **Three.js r128**. L'expérience est conçue pour les ordinateurs et les téléphones, avec des commandes tactiles et une interface adaptée au mode paysage.
 
+## Feuille de route du projet
+
+La stratégie de développement, les chantiers à réaliser, leur ordre de priorité et leurs critères de validation sont suivis dans [`ROADMAP.md`](./ROADMAP.md). Ce document est la référence de continuité pour les prochaines sessions de développement.
+
 ## Aperçu
 
 - Univers 3D avec routes, carrefours, bâtiments, végétation, plage et mer.
