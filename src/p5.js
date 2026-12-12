@@ -92,7 +92,7 @@ function updateCops(t){
 
 /* ---- piétons ---- */
 const peds=[];
-for(let i=0;i<(mobile?18:30);i++)try{const b=pick(blocks),H=randHuman(pick(manKinds));scene.add(H.g);peds.push({H,b,t:R(0,8*(BH-2.4)),dir:rng()<.5?1:-1,sp:R(.9,1.5),down:0,ph:rng()*6,pause:0,x:0,z:0,lie:0});}catch(e){__err('pieton : '+e.message+' '+String(e.stack||'').split('\n')[1]);}
+for(let i=0;i<(mobile?18:30);i++)try{const b=pick(blocks),H=randHuman(pick(manKinds));scene.add(H.g);peds.push({H,b,t:R(0,8*(BH-2.4)),dir:rng()<.5?1:-1,sp:R(.9,1.5),down:0,ph:rng()*6,pause:0,nextPause:R(8,20),x:0,z:0,lie:0});}catch(e){__err('pieton : '+e.message+' '+String(e.stack||'').split('\n')[1]);}
 let hornActive=false;
 function updatePeds(dt,t){const h=BH-2.2;
   for(const p of peds){
@@ -100,6 +100,7 @@ function updatePeds(dt,t){const h=BH-2.2;
     const g=p.H.g,dd=Math.hypot(p.x-P.x,p.z-P.z);
     if(hornActive&&dd<14&&p.pause<=0)p.pause=1.6;
     if(p.pause>0){p.pause-=dt;walkPose(p.H,t,.0,0);g.visible=dd<100;continue;}
+    p.nextPause-=dt;if(p.nextPause<=0){p.pause=R(.65,1.55);p.nextPause=R(12,25);}
     p.t=(p.t+p.dir*p.sp*dt+8*h)%(8*h);const seg=Math.floor(p.t/(2*h)),u=p.t%(2*h);let lx,lz,tx,tz;
     if(seg===0){lx=-h+u;lz=-h;tx=1;tz=0;}else if(seg===1){lx=h;lz=-h+u;tx=0;tz=1;}else if(seg===2){lx=h-u;lz=h;tx=-1;tz=0;}else{lx=-h;lz=h-u;tx=0;tz=-1;}
     p.x=p.b.cx+lx;p.z=p.b.cz+lz;g.position.set(p.x,.3,p.z);g.rotation.y=Math.atan2(tx*p.dir,tz*p.dir);
