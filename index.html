@@ -1747,7 +1747,13 @@ function aiPose(a,dt,t){const wv=a.kind==='zem'?Math.sin(t*.7+a.ph)*.7:0;let x,z
   if(a.wheelBases.length){for(const base of a.wheelBases)base.wheel.rotation.set(base.x+a.wr,base.y,base.z);}
   else if(a.kind==='zem'&&a.m.wF&&a.m.wR){updateBike(a.m,{lean:0,steer:0,cF:.03,cR:.03,wr:a.wr});}}
 function updateAI(dt,t){
-  for(const a of AI){const d=a.dir;let tv=a.vmax*jam;
+  for(const a of AI){const d=a.dir;
+    // La densité et le quartier modulent localement la vitesse, sans immobiliser toute la ville.
+    let nearby=0;for(const o of AI){if(o===a)continue;const dx=o.x-a.x,dz=o.z-a.z;if(dx*dx+dz*dz<38*38)nearby++;}
+    const market=Math.hypot(a.x+135,a.z-135)<82,centre=Math.hypot(a.x,a.z)<105,coastal=Math.abs(a.x)>220;
+    const zoneFactor=market?.66:centre?.78:coastal?1.08:.94;
+    const densityFactor=clamp(1-nearby*.075,.48,1);
+    let tv=a.vmax*jam*zoneFactor*densityFactor;
     const c=d>0?Math.ceil((a.s+STOP-.5)/SP)*SP:Math.floor((a.s-STOP+.5)/SP)*SP;
     if(Math.abs(c)<=270){const dist=d>0?(c-STOP-a.s):(a.s-(c+STOP)),ls=lightState(a.axis);if(ls!=='G'&&!(ls==='Y'&&dist<5)){if(dist<.8)tv=0;else tv=Math.min(tv,Math.sqrt(2*3.4*(dist-.5)));}}
     for(const o of AI){if(o===a||o.axis!==a.axis||o.road!==a.road||o.dir!==d)continue;const gap=(o.s-a.s)*d-(a.len+o.len)/2;if(gap>0&&gap<26)tv=Math.min(tv,Math.max(0,gap-2.2)*1.3);}
@@ -1772,7 +1778,7 @@ function updateCops(t){
 
 /* ---- piétons ---- */
 const peds=[];
-for(let i=0;i<(mobile?18:30);i++)try{const b=pick(blocks),H=randHuman(pick(manKinds));scene.add(H.g);peds.push({H,b,t:R(0,8*(BH-2.4)),dir:rng()<.5?1:-1,sp:R(.9,1.5),down:0,ph:rng()*6,pause:0,x:0,z:0,lie:0});}catch(e){__err('pieton : '+e.message+' '+String(e.stack||'').split('\n')[1]);}
+for(let i=0;i<(mobile?18:30);i++)try{const b=pick(blocks),H=randHuman(pick(manKinds));scene.add(H.g);peds.push({H,b,t:R(0,8*(BH-2.4)),dir:rng()<.5?1:-1,sp:R(.9,1.5),down:0,ph:rng()*6,pause:0,nextPause:R(8,20),x:0,z:0,lie:0});}catch(e){__err('pieton : '+e.message+' '+String(e.stack||'').split('\n')[1]);}
 let hornActive=false;
 function updatePeds(dt,t){const h=BH-2.2;
   for(const p of peds){
@@ -1780,6 +1786,7 @@ function updatePeds(dt,t){const h=BH-2.2;
     const g=p.H.g,dd=Math.hypot(p.x-P.x,p.z-P.z);
     if(hornActive&&dd<14&&p.pause<=0)p.pause=1.6;
     if(p.pause>0){p.pause-=dt;walkPose(p.H,t,.0,0);g.visible=dd<100;continue;}
+    p.nextPause-=dt;if(p.nextPause<=0){p.pause=R(.65,1.55);p.nextPause=R(12,25);}
     p.t=(p.t+p.dir*p.sp*dt+8*h)%(8*h);const seg=Math.floor(p.t/(2*h)),u=p.t%(2*h);let lx,lz,tx,tz;
     if(seg===0){lx=-h+u;lz=-h;tx=1;tz=0;}else if(seg===1){lx=h;lz=-h+u;tx=0;tz=1;}else if(seg===2){lx=h-u;lz=h;tx=-1;tz=0;}else{lx=-h;lz=h-u;tx=0;tz=-1;}
     p.x=p.b.cx+lx;p.z=p.b.cz+lz;g.position.set(p.x,.3,p.z);g.rotation.y=Math.atan2(tx*p.dir,tz*p.dir);
@@ -2020,6 +2027,31 @@ function roadside(px,pz){const rx=clamp(Math.round(pz/SP)*SP,-270,270),rz=clamp(
   if(Math.abs(pz-rx)<=Math.abs(px-rz)){let s=clamp(px+R(-20,20),-250,250);if(roadDist(s)<HALF+4)s+=HALF+6;x=s;z=rx+side*(HALF+1.3);fx=0;fz=-side;}
   else{let s=clamp(pz+R(-20,20),-250,250);if(roadDist(s)<HALF+4)s+=HALF+6;z=s;x=rz+side*(HALF+1.3);fx=-side;fz=0;}
   return{x,z,fx,fz};}
+ /* passants qui attendent réellement au bord de la chaussée */
+ const curbWaiters=[];
+ for(let i=0;i<(mobile?4:8);i++)try{
+   let pos=null;
+   for(let k=0;k<24&&!pos;k++){
+     const axis=rng()<.5?'x':'z',road=pick(ROADS),s=R(-245,245),side=rng()<.5?-1:1;
+     const q=axis==='x'?{x:s,z:road+side*(HALF+1.15),fx:0,fz:-side}:{x:road+side*(HALF+1.15),z:s,fx:-side,fz:0};
+     if(Math.hypot(q.x-P.x,q.z-P.z)>28&&curbWaiters.every(w=>Math.hypot(w.x-q.x,w.z-q.z)>18))pos=q;
+   }
+   if(!pos)continue;
+   const H=randHuman(pick(manKinds));H.g.position.set(pos.x,.3,pos.z);H.g.rotation.y=Math.atan2(pos.fx,pos.fz);scene.add(H.g);
+   curbWaiters.push({H,x:pos.x,z:pos.z,fx:pos.fx,fz:pos.fz,phase:rng()*Math.PI*2,call:rng()*5});
+ }catch(e){__err('passant au bord de route : '+e.message);}
+ function updateCurbWaiters(dt,t){
+   for(const w of curbWaiters){
+     const d=Math.hypot(P.x-w.x,P.z-w.z),near=d<42;
+     w.H.g.visible=d<145;if(!w.H.g.visible)continue;
+     const target=near?Math.atan2(P.x-w.x,P.z-w.z):Math.atan2(w.fx,w.fz);
+     let delta=((target-w.H.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+     w.H.g.rotation.y+=delta*Math.min(1,dt*2.8);
+     walkPose(w.H,t*1.2+w.phase,0,0);
+     w.call-=dt;
+     if(near&&d<30&&w.call<=0){armTo(w.H,0,-.28,1.9+Math.sin(t*5+w.phase)*.08,.18);armTo(w.H,1,.32,1.45+Math.sin(t*4+w.phase)*.12,.35);w.call=R(3,6);}
+   }
+ }
 function spawnClient(){const h=gameHour;
   const w={commercante:h>6&&h<18?3:.6,travailleur:(h<9.5||(h>16.5&&h<20.5))?3:1,eleve:((h>6.5&&h<8.5)||(h>12&&h<14)||(h>16&&h<18))?3:0,passant:2};
   let tot=0;for(const k in w)tot+=w[k];let r=Math.random()*tot,type='passant';for(const k in w){r-=w[k];if(r<=0){type=k;break;}}
@@ -2106,7 +2138,7 @@ function updateClients(dt,t,sp){let hint='';
     else if(pickup.t>200&&d>40){scene.remove(pickup.H.g);pickup=null;beacon.visible=ring.visible=false;toast('Le client a pris un autre zem','bad');}}
   /* demandes par téléphone */
   if(phoneReq){phoneReq.exp-=dt;if(phoneReq.exp<=0){phoneReq=null;$('phone').style.display='none';phoneT=R(50,90);}}
-  else if(!trip&&!dlg&&!pickup&&!P.crash&&P.fuel>8&&P.hp>15&&gameHour>6&&gameHour<22){phoneT-=dt*(gameHour>16.5&&gameHour<19.5?1.5:1);if(phoneT<=0)phoneSpawn();}
+  // Les courses proviennent exclusivement des clients visibles et proches sur le bord de la route.
   return hint;}
 /* journal et sauvegarde */
 const fmtH=h=>{const a=Math.floor(h),m=Math.floor((h-a)*60);return(a<10?'0':'')+a+':'+(m<10?'0':'')+m;};
@@ -2247,7 +2279,7 @@ function frame0(now){
   streetLightTick-=dt;if(streetLightTick<=0){streetLightTick=.35;const nearest=[];for(const lp of lampPos){const dx=lp[0]-P.x,dz=lp[1]-P.z,d2=dx*dx+dz*dz;if(d2>34*34)continue;let at=nearest.length;while(at>0&&nearest[at-1].d2>d2)at--;if(at<streetLights.length){nearest.splice(at,0,{lp,d2});if(nearest.length>streetLights.length)nearest.pop();}}for(let i=0;i<streetLights.length;i++){const l=streetLights[i],n=nearest[i];l.visible=!!n;if(n)l.position.set(n.lp[0]+n.lp[2]*1.1,8.7,n.lp[1]+n.lp[3]*1.1);}}
   for(const l of streetLights)l.intensity=night*1.65;
   seaTex.offset.y-=dt*.012;seaTex.offset.x+=dt*.004;if(window.__star)window.__star.rotation.y+=dt;
-  sf(updateTL);sf(()=>updateCops(tAbs));sf(()=>updatePeds(dt,tAbs));sf(()=>updatePupils(dt,tAbs));if(window.__flag)window.__flag.rotation.y=Math.sin(tAbs*1.7)*.35;
+  sf(updateTL);sf(()=>updateCops(tAbs));sf(()=>updatePeds(dt,tAbs));sf(()=>updateCurbWaiters(dt,tAbs));sf(()=>updatePupils(dt,tAbs));if(window.__flag)window.__flag.rotation.y=Math.sin(tAbs*1.7)*.35;
   if(running){sf(()=>updatePlayer(dt));sf(()=>updateMission(dt,tAbs));}
   sf(()=>updateAI(dt,tAbs));sf(()=>updateParts(dt));
   /* moto du joueur */
