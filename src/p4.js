@@ -151,47 +151,59 @@ function ridePose(H,feet,hands,lean){ // cibles dans le repère de H.g
 const _ax=V(1,0,0);
 
 /* --------- véhicules 3D externes (GLB/GLTF) ---------
-   Les GLB sont facultatifs : les modèles procéduraux restent visibles
-   tant qu'un modèle valide avec roues nommées n'a pas été chargé.
+   Le GLB ne remplace le modèle provisoire qu'après validation des roues.
+   Les occupants (conducteur/passager) restent indépendants du châssis.
 */
-let VEHICLE_ASSET_MANIFEST=null,VEHICLE_GLTF_LOADER=null;
+let VEHICLE_ASSET_MANIFEST=null,VEHICLE_GLTF_LOADER=null,VEHICLE_MANIFEST_READY=false;
 const VEHICLE_GLTF_CACHE=new Map(),VEHICLE_GLTF_PENDING=new Map();
 function initVehicleAssetSystem(){
   if(!T.GLTFLoader)return;
   VEHICLE_GLTF_LOADER=new T.GLTFLoader();
   fetch('assets/vehicles/manifest.json').then(r=>{if(!r.ok)throw new Error('manifest HTTP '+r.status);return r.json();})
-    .then(data=>{VEHICLE_ASSET_MANIFEST=data;})
-    .catch(()=>{VEHICLE_ASSET_MANIFEST=null;});
+    .then(data=>{VEHICLE_ASSET_MANIFEST=data;VEHICLE_MANIFEST_READY=true;})
+    .catch(()=>{VEHICLE_MANIFEST_READY=true;});
 }
 initVehicleAssetSystem();
-function vehicleAssetPath(kind){
+function vehicleAssetConfig(kind){
   const models=VEHICLE_ASSET_MANIFEST&&VEHICLE_ASSET_MANIFEST.models;
-  return models&&typeof models[kind]==='string'&&models[kind]?models[kind]:null;
+  const entry=models&&models[kind];
+  if(typeof entry==='string')return{src:entry};
+  return entry&&typeof entry.src==='string'?entry:null;
 }
 function loadVehicleGLTF(path){
   if(VEHICLE_GLTF_CACHE.has(path))return Promise.resolve(VEHICLE_GLTF_CACHE.get(path));
   if(VEHICLE_GLTF_PENDING.has(path))return VEHICLE_GLTF_PENDING.get(path);
-  const task=new Promise((resolve,reject)=>{
-    VEHICLE_GLTF_LOADER.load(path,resolve,undefined,reject);
-  }).then(gltf=>{VEHICLE_GLTF_CACHE.set(path,gltf);return gltf;})
+  const task=new Promise((resolve,reject)=>VEHICLE_GLTF_LOADER.load(path,resolve,undefined,reject))
+    .then(gltf=>{VEHICLE_GLTF_CACHE.set(path,gltf);return gltf;})
     .finally(()=>VEHICLE_GLTF_PENDING.delete(path));
   VEHICLE_GLTF_PENDING.set(path,task);return task;
 }
-function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady){
+function vehicleFindNode(root,names,pattern){
+  let found=null;
+  root.traverse(node=>{
+    if(found)return;
+    if(names&&names.includes(node.name))found=node;
+    else if(pattern&&pattern.test(node.name||''))found=node;
+  });
+  return found;
+}
+function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady,options){
+  options=options||{};
   const tryAttach=()=>{
-    const path=vehicleAssetPath(kind);if(!path||!T.SkeletonUtils||!T.SkeletonUtils.clone)return;
-    loadVehicleGLTF(path).then(gltf=>{
+    const cfg=vehicleAssetConfig(kind);
+    if(!cfg||!T.SkeletonUtils||!T.SkeletonUtils.clone)return;
+    loadVehicleGLTF(cfg.src).then(gltf=>{
       const model=T.SkeletonUtils.clone(gltf.scene);
       const box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
-      if(!Number.isFinite(size.z)||size.z<.2)return;
+      const axis=cfg.forwardAxis||'z',length=axis==='x'?size.x:size.z;
+      if(!Number.isFinite(length)||length<.2||!Number.isFinite(size.y)||size.y<.2)return;
+      const wheelCfg=cfg.wheels||{};
+      const front=vehicleFindNode(model,wheelCfg.front,/wheel.*(front|_fl|_fr)|(front|_fl|_fr).*wheel/i);
+      const rear=vehicleFindNode(model,wheelCfg.rear,/wheel.*(rear|_rl|_rr)|(rear|_rl|_rr).*wheel/i);
       const wheelNodes=[];
-      model.traverse(node=>{
-        if(node.name&&/wheel|tire|tyre/i.test(node.name))wheelNodes.push(node);
-      });
-      const front=wheelNodes.find(node=>/front|_fl|_fr/i.test(node.name));
-      const rear=wheelNodes.find(node=>/rear|_rl|_rr/i.test(node.name));
-      if(wheelNodes.length<2||!front||!rear)return;
-      const scale=dimensions.length/size.z;
+      model.traverse(node=>{if(node.name&&/wheel|tire|tyre/i.test(node.name))wheelNodes.push(node);});
+      if(!front||!rear||wheelNodes.length<2||front===rear)return;
+      const scale=dimensions.length/length;
       if(!Number.isFinite(scale)||scale<=0)return;
       model.scale.setScalar(scale);
       model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
@@ -201,16 +213,21 @@ function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady){
         const mats=Array.isArray(node.material)?node.material:(node.material?[node.material]:[]);
         mats.forEach(mat=>{if(mat.map)mat.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());});
       });
-      fallbackRoot.children.forEach(child=>{child.visible=false;});
+      const keep=new Set(options.keepVisible||[]);
+      fallbackRoot.children.forEach(child=>{if(!keep.has(child))child.visible=false;});
       parent.add(model);
       onReady({model,wheels:wheelNodes,front,rear});
-    }).catch(()=>{/* En cas d'erreur, le modèle procédural reste visible. */});
+    }).catch(()=>{/* Le modèle procédural reste visible si le GLB échoue. */});
   };
-  if(VEHICLE_ASSET_MANIFEST)tryAttach();
+  const wait=()=>{
+    if(!VEHICLE_MANIFEST_READY)return;
+    tryAttach();
+  };
+  if(VEHICLE_MANIFEST_READY)wait();
   else fetch('assets/vehicles/manifest.json').then(r=>r.ok?r.json():null).then(data=>{
     if(data)VEHICLE_ASSET_MANIFEST=data;
-    tryAttach();
-  }).catch(()=>{});
+    VEHICLE_MANIFEST_READY=true;wait();
+  }).catch(()=>{VEHICLE_MANIFEST_READY=true;});
 }
 
 /* --------- moto --------- */
@@ -288,7 +305,7 @@ function buildMoto(o){
     bike.riderHome={p:H.g.position.clone(),q:H.g.quaternion.clone()};}
   attachVehicleAsset(body,'motorcycle',body,{length:bike.len,width:bike.wid},asset=>{
     bike.wF=asset.front;bike.wR=asset.rear;bike._assetFrontWheel=asset.front;
-  });
+  },{keepVisible:bike.rider?[bike.rider.g]:[]});
   return bike;}
 const _gl=V(0,0,0),_rel=V(0,0,0),_lf=[V(0,0,0),V(0,0,0)],_lh=[V(0,0,0),V(0,0,0)],_sb=V(0,0,0),_st=V(0,0,0);
 function updateBike(b,s){ // s: lean,pitch,steer,cF,cR,wr
