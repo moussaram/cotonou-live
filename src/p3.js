@@ -96,7 +96,7 @@ const lagoonBankMat=new T.MeshStandardMaterial({color:0xb9ad94,roughness:.96});
 const bridgeConcrete=new T.MeshStandardMaterial({color:0xaaa99f,roughness:.86});
 const bridgeRail=new T.MeshStandardMaterial({color:0x777d7d,roughness:.58,metalness:.35});
 function buildLagoonAndBridges(){
-  mesh(new T.PlaneGeometry(390,40).rotateX(-Math.PI/2),lagoonWaterMat,340,-.22,300,scene,true);
+  mesh(new T.PlaneGeometry(390,40).rotateX(-Math.PI/2),lagoonWaterMat,340,-.015,300,scene,true);
   for(const z of [278,322]){
     mesh(BG(390,.42,4.2),lagoonBankMat,340,.02,z,scene,true);
     for(let x=160;x<=520;x+=24){
@@ -266,11 +266,13 @@ function genBlock(b){
     const tint=col(pick(TINTS)).toArray(),tc=col(pick(TOLE)).toArray();
     B.add(boxUV(w,h,d,8,3.2,rng()),wallMat,x,.3+h/2,z,0,tint);B.add(gableGeo(w,d,1.5,.45),toleMat,x,.3+h,z,0,tc);
     const wy=1.12,wh=1.64,ww=12.4,wl=10.8,wc=col(0xd8c7a6).toArray();
-    B.add(BG(ww,wh,.28),wallMat,x,.3+wy,z-wl/2,0,wc);B.add(BG(ww,wh,.28),wallMat,x,.3+wy,z+wl/2,0,wc);
+    B.add(BG(ww,wh,.28),wallMat,x,.3+wy,z-wl/2,0,wc);
+    for(const side of [-1,1])B.add(BG((ww-3.2)/2,wh,.28),wallMat,x+side*(ww+3.2)/4,.3+wy,z+wl/2,0,wc);
     B.add(BG(.28,wh,wl),wallMat,x-ww/2,.3+wy,z,0,wc);B.add(BG(.28,wh,wl),wallMat,x+ww/2,.3+wy,z,0,wc);
-    B.add(BG(3.2,2.1,.35),wallMat,x,.3+1.35,z+wl/2,0,col(0x4c514d).toArray());
+    for(const side of [-1,1])B.add(BG(.32,2.15,.38),wallMat,x+side*1.78,.3+1.38,z+wl/2,0,col(0x4c514d).toArray());
     addCol({x0:x-w/2-.1,x1:x+w/2+.1,z0:z-d/2-.1,z1:z+d/2+.1});
-    addCol({x0:x-ww/2,x1:x+ww/2,z0:z-wl/2-.15,z1:z-wl/2+.15});addCol({x0:x-ww/2,x1:x+ww/2,z0:z+wl/2-.15,z1:z+wl/2+.15});
+    addCol({x0:x-ww/2,x1:x+ww/2,z0:z-wl/2-.15,z1:z-wl/2+.15});
+    for(const side of [-1,1])addCol({x0:x+side*(ww+3.2)/4-(ww-3.2)/4,x1:x+side*(ww+3.2)/4+(ww-3.2)/4,z0:z+wl/2-.15,z1:z+wl/2+.15});
     addCol({x0:x-ww/2-.15,x1:x-ww/2+.15,z0:z-wl/2,z1:z+wl/2});addCol({x0:x+ww/2-.15,x1:x+ww/2+.15,z0:z-wl/2,z1:z+wl/2});
   }
   B.build(scene);
@@ -672,6 +674,7 @@ function buildAdmin(b){
 
 for(const b of blocks){const sp=SPECIAL[b.key];
   if(sp==='plaza')buildPlaza(b);else if(sp==='bioguera')buildBioGuera(b);else if(sp==='cathedral')buildCathedral(b);else if(sp==='souvenir'||sp==='bulgarie'||sp==='independence'||sp==='lenine')buildCivicSquare(b,sp);else if(sp==='stadium')buildStadium(b);else if(sp==='market')buildMarket(b);else if(sp==='station')buildStation(b);else if(sp==='park')buildPark(b);else if(sp==='school')buildSchool(b);else if(sp==='admin')buildAdmin(b);else genBlock(b);
+  buildStreetFurniture(b,sp);
   edgeLamps(b);if(sp!=='stadium'&&sp!=='bioguera')edgeTrees(b,sp==='plaza'||sp==='souvenir'||sp==='bulgarie'||sp==='independence'||sp==='lenine'?.75:.4);}
 buildMonument(14,14);
 for(let x=-280;x<=280;x+=22)addPalm(x+R(-4,4),-286+R(-3,3),R(1,1.3));
