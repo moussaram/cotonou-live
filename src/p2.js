@@ -76,9 +76,9 @@ scene.fog=new T.Fog(0xffa060,70,420);
 const camera=new T.PerspectiveCamera(62,1,0.25,900);
 function resize(){const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight;renderer.setPixelRatio(baseDPR*resScale);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
-const hemi=new T.HemisphereLight(0xffffff,0x443322,.9);scene.add(hemi);
+const hemi=new T.HemisphereLight(0xffffff,0x443322,.72);scene.add(hemi);
 const sunL=new T.DirectionalLight(0xffffff,1.5);sunL.castShadow=true;
-{const SM=mobile?1024:2048;sunL.shadow.mapSize.set(SM,SM);const sc=sunL.shadow.camera;sc.left=-58;sc.right=58;sc.top=58;sc.bottom=-58;sc.near=5;sc.far=330;sunL.shadow.bias=-.0004;sunL.shadow.normalBias=.06;}
+{const SM=mobile?1024:2048;sunL.shadow.mapSize.set(SM,SM);const sc=sunL.shadow.camera;sc.left=-46;sc.right=46;sc.top=46;sc.bottom=-46;sc.near=2;sc.far=220;sunL.shadow.bias=-.00025;sunL.shadow.normalBias=.035;sunL.shadow.radius=2;}
 scene.add(sunL,sunL.target);
 
 /* ---------- ciel, nuages, environnement ---------- */
@@ -107,8 +107,8 @@ const starMat=new T.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,
 const stars=new T.Points(starGeo,starMat);scene.add(stars);
 const KEYS=[ // heure, haut, horizon, hémi ciel, hémi sol, int hémi, couleur soleil, int soleil, nuit
  /* Cotonou : ciel pâle et brumeux en journée, lumière très diffuse, ombres douces (cf. photos) */
- [0,0x24365e,0x3d5077,0x5f74a4,0x2e2b38,1.15,0x9db4ff,.5,1],
- [4.8,0x24365e,0x3d5077,0x5f74a4,0x2e2b38,1.15,0x9db4ff,.5,1],
+ [0,0x17243e,0x27364e,0x46536d,0x191d28,.48,0x8097c5,.12,1],
+ [4.8,0x17243e,0x27364e,0x46536d,0x191d28,.48,0x8097c5,.12,1],
  [6.1,0x4e6fa8,0xefb492,0x9fb6cf,0x4a382e,.95,0xffbe92,.7,.25],
  [7.2,0x74a6d6,0xdfeaf2,0xd2e2ef,0x8c7b61,1.05,0xfff3e0,.85,0],
  [10,0x6ba3d6,0xd7e5ee,0xd2e4f2,0x8f8168,1.15,0xfffaf0,1.0,0],
@@ -116,7 +116,7 @@ const KEYS=[ // heure, haut, horizon, hémi ciel, hémi sol, int hémi, couleur 
  [16.4,0x7fabd4,0xe9e2d2,0xdae4e6,0x8c7b61,1.1,0xfff0cf,.92,.03],
  [17.6,0x6b83b4,0xffb277,0xd9ae92,0x5a4032,.95,0xff9a4a,.7,.35],
  [18.8,0x394a76,0xe2775a,0x94849f,0x3a2a34,.9,0xff7a4a,.48,.72],
- [19.8,0x2a3c64,0x44587c,0x5f74a4,0x2e2b38,1.15,0x9db4ff,.5,1],
+ [19.8,0x17243e,0x27364e,0x46536d,0x191d28,.48,0x8097c5,.12,1],
  [24,0x24365e,0x3d5077,0x5f74a4,0x2e2b38,1.15,0x9db4ff,.5,1]];
 const cA=new T.Color(),cB=new T.Color();
 function mixKey(h){let i=0;while(i<KEYS.length-2&&h>=KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1],t=clamp((h-a[0])/(b[0]-a[0]),0,1);
