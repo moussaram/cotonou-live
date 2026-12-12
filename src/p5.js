@@ -154,7 +154,7 @@ const beamP=new T.Mesh(BEAMG(.76,1.55,14),beamMat);beamP.renderOrder=2;scene.add
 
 P.hp=100;P.stat={trips:0,earn:0};P.hist=[];P.total=0;P.day=1;P.spent=0;
 const GMAX=[0,7,12,17,22],GACC=[0,5.8,4.6,3.5,2.6];
-let rain=0,rainT=0,wet=0,wxT=70,evT=75,prevHr=9.5,saveT=8,quality=mobile?1:2;
+let rain=0,rainT=0,wet=0,wxT=70,evT=75,prevHr=9.5,saveT=8,quality=mobile?1:2,qualityMaxScale=mobile ? .9 : 1,qualityMinScale=.62,perfLowT=0,perfHighT=0;
 let zoom=1,zoomT=1,zoomDir=0,presetI=1;const ZP=[.62,1,2.1,4];
 function cyclePreset(){presetI=(presetI+1)%4;zoomT=ZP[presetI];toast(['Vue rapprochée','Vue normale','Vue éloignée','Vue panoramique'][presetI],'info');}
 const keys={},touch={l:0,r:0,g:0,b:0,h:0,ax:0};let camMode=0,running=false,muted=false;
@@ -536,7 +536,7 @@ for(let i=0;i<RN;i++){rdx[i]=(Math.random()-.5)*34;rdy[i]=Math.random()*22-2;rdz
 const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(RN*6),3));
 const rainMat=new T.LineBasicMaterial({color:0xcfd8e0,transparent:true,opacity:.3,depthWrite:false,fog:false});
 const rainLines=new T.LineSegments(rainGeo,rainMat);rainLines.frustumCulled=false;rainLines.visible=false;scene.add(rainLines);
-function applyQuality(){resScale=[.6,.8,1][quality];sunL.castShadow=quality>0;const sm=quality===2?2048:quality===1?1024:512;sunL.shadow.mapSize.set(sm,sm);sunL.shadow.camera.updateProjectionMatrix();sunL.shadow.needsUpdate=true;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
+function applyQuality(){const mobileNow=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<600;qualityMaxScale=quality===0 ? .68 : (mobileNow ? .9 : 1);qualityMinScale=quality===0 ? .48 : (quality===1 ? .58 : .66);resScale=quality===0 ? .62 : (quality===1 ? .82 : 1);perfLowT=perfHighT=0;sunL.castShadow=quality>0;const sm=quality===0?512:(quality===1?1024:(mobileNow?1536:2048));sunL.shadow.mapSize.set(sm,sm);sunL.shadow.camera.updateProjectionMatrix();sunL.shadow.needsUpdate=true;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
 document.querySelectorAll('#q button').forEach(b=>b.addEventListener('click',()=>{quality=+b.dataset.q;applyQuality();}));applyQuality();
 /* ---- mode paysage : pivote l'écran si le téléphone est tenu en portrait ---- */
 let rotMode=false;const isTouch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window);
@@ -569,8 +569,10 @@ function sf(f){try{f();}catch(e){__err('boucle : '+e.message+' '+String(e.stack|
 function frame(now){requestAnimationFrame(frame);try{frame0(now);}catch(e){__err('frame : '+e.message+' '+String(e.stack||'').split('\n')[1]);}}
 function frame0(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;tAbs+=dt;
-  fpsAvg=lerp(fpsAvg,dt*1000,.03);
-  if(fpsAvg>30){lowT+=dt;if(lowT>3&&resScale>.6){resScale=Math.max(.6,resScale-.1);resize();lowT=0;}}else lowT=Math.max(0,lowT-dt);
+  fpsAvg=lerp(fpsAvg,dt*1000,.035);
+  if(fpsAvg>34){perfLowT+=dt;perfHighT=0;if(perfLowT>=2.5&&resScale>qualityMinScale){resScale=Math.max(qualityMinScale,resScale-.06);resize();perfLowT=0;}}
+  else if(fpsAvg<19){perfHighT+=dt;perfLowT=0;if(perfHighT>=5&&resScale<qualityMaxScale){resScale=Math.min(qualityMaxScale,resScale+.035);resize();perfHighT=0;}}
+  else{perfLowT=Math.max(0,perfLowT-dt*.5);perfHighT=Math.max(0,perfHighT-dt*.5);}
   if(running){gameHour=(gameHour+dt/1200)%24;lightPhase+=dt;}else gameHour=(gameHour+dt/600)%24;
   if(running){wxT-=dt;if(wxT<=0){rainT=rainT>0?0:(Math.random()<.5?R(.6,1):0);wxT=R(70,150);if(rainT>0)toast('La pluie arrive sur Cotonou','info');}
     evT-=dt;if(evT<=0&&!P.crash&&!dlg){evT=R(70,130);randomEvent();}if(jamT>0){jamT-=dt;if(jamT<=0)jam=1;}}
