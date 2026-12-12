@@ -1809,12 +1809,18 @@ function buildFuelStation(x,z,rot){
 let activeFuelStation=null;
 function nearbyFuelStation(){let best=null,bd=24;for(const s of fuelStations){const d=Math.hypot(P.x-s.x,P.z-s.z);if(d<bd){best=s;bd=d;}}return best;}
 function buyFuel(){
- if(!activeFuelStation)return;
  if(Math.abs(P.v)>.8){toast('Arrête complètement la moto avant de ravitailler','bad');return;}
  const missing=100-P.fuel;if(missing<1){toast('Le réservoir est déjà plein','good');return;}
- const price=Math.ceil(missing*15/50)*50;
- if(P.money<price){toast('Solde insuffisant : '+fmt(price)+' FCFA nécessaires','bad');return;}
- addMoney(-price);P.fuel=100;P.stuck=0;save();toast('Plein effectué : −'+fmt(price)+' FCFA','good');
+ if(activeFuelStation){
+  const price=Math.ceil(missing*15/50)*50;
+  if(P.money<price){toast('Solde insuffisant : '+fmt(price)+' FCFA nécessaires','bad');return;}
+  addMoney(-price);P.fuel=100;P.stuck=0;save();toast('Plein effectué à la station : −'+fmt(price)+' FCFA','good');return;
+ }
+ if(P.fuel>0){toast('Le ravitaillement d’urgence est disponible uniquement en panne sèche','bad');return;}
+ const amount=Math.min(25,missing),price=500;
+ if(P.money<price){toast('Dépannage : '+fmt(price)+' FCFA nécessaires. Solde insuffisant.','bad');return;}
+ addMoney(-price);P.fuel=Math.min(100,P.fuel+amount);P.stuck=0;P.thr=0;save();
+ toast('Dépannage carburant : +'+Math.round(amount)+' % · −'+fmt(price)+' FCFA','good');
 }
 $('fuelBuy').addEventListener('click',buyFuel);
 
@@ -2168,7 +2174,7 @@ function updatePupils(dt,t){for(const p of pupils){const d=Math.hypot(p.x-P.x,p.
   p.H.g.position.set(p.x,.3,p.z);}}
 /* ---- entrées ---- */
 addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
-  if(!running)return;if(e.code==='KeyE'&&activeFuelStation&&Math.abs(P.v)<.8)buyFuel();if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyM')toggleMute();if(e.code==='KeyR')resetBike();if(e.code==='KeyJ')toggleHist();if(e.code==='KeyZ'||e.code==='PageUp')zoomT/=1.25;if(e.code==='KeyX'||e.code==='PageDown')zoomT*=1.25;if(e.code==='KeyV')cyclePreset();
+  if(!running)return;if(e.code==='KeyE'&&(activeFuelStation||P.fuel<=0)&&Math.abs(P.v)<.8)buyFuel();if(e.code==='KeyC')camMode=(camMode+1)%3;if(e.code==='KeyM')toggleMute();if(e.code==='KeyR')resetBike();if(e.code==='KeyJ')toggleHist();if(e.code==='KeyZ'||e.code==='PageUp')zoomT/=1.25;if(e.code==='KeyX'||e.code==='PageDown')zoomT*=1.25;if(e.code==='KeyV')cyclePreset();
   if(dlg){const k=e.code;if(k==='Digit1'||k==='Numpad1')dlgChoice(1);if(k==='Digit2'||k==='Numpad2')dlgChoice(2);if(k==='Digit3'||k==='Numpad3')dlgChoice(3);if(k==='Digit4'||k==='Numpad4')dlgChoice(4);if(k==='Minus'||k==='NumpadSubtract')dlgStep(-50);if(k==='Equal'||k==='NumpadAdd')dlgStep(50);}
   if(phoneReq){if(e.code==='Digit5'||e.code==='Numpad5')phoneChoice(true);if(e.code==='Digit6'||e.code==='Numpad6')phoneChoice(false);}if((e.code==='Space'||e.code==='KeyH')&&!e.repeat)hornOn();});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space'||e.code==='KeyH')hornOff();});
@@ -2279,9 +2285,11 @@ function frame0(now){
   if(running){
     hudMoney.textContent=fmt(P.money);hudRank.textContent=rankName();hudStars.textContent=trip?starStr():'';
     const fuelPct=Math.round(P.fuel),fuelCard=$('fuelCard');$('fuelValue').textContent=fuelPct+'%';$('fuelFill').style.width=fuelPct+'%';fuelCard.className='card'+(P.fuel<20?' low':'');
-    activeFuelStation=nearbyFuelStation();const fuelPrompt=$('fuelPrompt');
-    if(activeFuelStation&&Math.abs(P.v)<.8){fuelPrompt.classList.add('show');const cost=Math.ceil((100-P.fuel)*15/50)*50;$('fuelPromptText').textContent='Plein : '+fmt(cost)+' FCFA · Solde : '+fmt(P.money)+' FCFA · Touche E';$('fuelBuy').textContent=P.fuel>99?'Réservoir plein':'Faire le plein · '+fmt(cost)+' FCFA';$('fuelBuy').disabled=P.fuel>99||P.money<cost;}
-    else fuelPrompt.classList.remove('show');
+    activeFuelStation=nearbyFuelStation();const fuelPrompt=$('fuelPrompt'),stopped=Math.abs(P.v)<.8,emergency=P.fuel<=0&&!activeFuelStation;
+    if(stopped&&(activeFuelStation||emergency)){fuelPrompt.classList.add('show');
+      if(emergency){const cost=500;$('fuelPromptText').textContent='Panne sèche · Dépannage disponible partout · +25 % · Solde : '+fmt(P.money)+' FCFA';$('fuelBuy').textContent='Acheter 25 % · '+fmt(cost)+' FCFA';$('fuelBuy').disabled=P.money<cost;}
+      else{const cost=Math.ceil((100-P.fuel)*15/50)*50;$('fuelPromptText').textContent='Plein : '+fmt(cost)+' FCFA · Solde : '+fmt(P.money)+' FCFA · Touche E';$('fuelBuy').textContent=P.fuel>99?'Réservoir plein':'Faire le plein · '+fmt(cost)+' FCFA';$('fuelBuy').disabled=P.fuel>99||P.money<cost;}
+    }else fuelPrompt.classList.remove('show');
     const hh=Math.floor(gameHour),mm=Math.floor((gameHour-hh)*60);hudClock.textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
     $('dist').textContent='Jour '+P.day+' · '+districtName()+(rain>.15?' · pluie':'');const ce=$('cond');ce.innerHTML='Moto : <b>'+Math.round(P.hp)+' %</b>'+(P.hp<40?' · à réparer':'');ce.className=P.hp<40?'sub low':'sub';
     const dd=DAILY[dIdx];$('daily').innerHTML=dd?'Objectif : <b>'+dd.t+'</b> ('+Math.min(P.stat[dd.k],dd.n)+'/'+dd.n+')':'Objectifs du jour terminés';
