@@ -27,6 +27,9 @@ function beachHut(x,z,scale,canvasIndex){
  for(const sx of [-1,1])for(const sz of [-.8,.8]){const p=new T.Mesh(CG(.065,.08,2.65,7),beachWood);p.position.set(sx*1.55,1.32,sz);p.castShadow=true;g.add(p);}
  const table=new T.Mesh(BG(1.25,.12,.72),beachWood);table.position.set(0,.82,0);g.add(table);
  const canopy=new T.Mesh(BG(3.25,.08,1.9),beachCanvas[canvasIndex%beachCanvas.length]);canopy.position.y=2.15;g.add(canopy);
+ // Hamac de toile claire suspendu entre les poteaux de la paillote.
+ const hammockCurve=new T.CatmullRomCurve3([new T.Vector3(-1.25,1.52,.82),new T.Vector3(-.62,1.05,.82),new T.Vector3(0,.96,.82),new T.Vector3(.62,1.05,.82),new T.Vector3(1.25,1.52,.82)]);
+ g.add(new T.Mesh(new T.TubeGeometry(hammockCurve,18,.075,7,false),new T.MeshStandardMaterial({color:0xf2ead7,roughness:.95})));
  scene.add(g);
 }
 function beachLounger(x,z,rot){
@@ -87,6 +90,39 @@ const inters=[];for(const cx of ROADS)for(const cz of ROADS)inters.push([cx,cz])
  inters.forEach(([cx,cz],i)=>{d.rotation.set(0,0,0);d.position.set(cx,.10,cz);d.updateMatrix();im.setMatrixAt(i,d.matrix);
    [[8.8,0,0],[-8.8,0,0],[0,8.8,1],[0,-8.8,1]].forEach(([ox,oz,rot])=>{d.position.set(cx+ox,.14,cz+oz);d.rotation.set(0,rot?Math.PI/2:0,0);d.updateMatrix();zm.setMatrixAt(k++,d.matrix);});});
  im.receiveShadow=true;zm.receiveShadow=true;scene.add(im,zm);}
+/* Chenal lagunaire et deux ponts routiers : extension jouable du secteur oriental. */
+const lagoonWaterMat=new T.MeshStandardMaterial({color:0x397f91,roughness:.22,metalness:.08,transparent:true,opacity:.94});
+const lagoonBankMat=new T.MeshStandardMaterial({color:0xb9ad94,roughness:.96});
+const bridgeConcrete=new T.MeshStandardMaterial({color:0xaaa99f,roughness:.86});
+const bridgeRail=new T.MeshStandardMaterial({color:0x777d7d,roughness:.58,metalness:.35});
+function buildLagoonAndBridges(){
+  mesh(new T.PlaneGeometry(390,40).rotateX(-Math.PI/2),lagoonWaterMat,340,-.22,300,scene,true);
+  for(const z of [278,322]){
+    mesh(BG(390,.42,4.2),lagoonBankMat,340,.02,z,scene,true);
+    for(let x=160;x<=520;x+=24){
+      if([270,315].some(cx=>Math.abs(x-cx)<13))continue;
+      const rock=new T.Mesh(BG(2.2,.42,1.2),bridgeConcrete);rock.position.set(x,.28,z+(z<300?1.4:-1.4));rock.rotation.y=(x%3)*.035;scene.add(rock);
+    }
+  }
+  for(const cx of [270,315]){
+    mesh(BG(18,.72,58),bridgeConcrete,cx,.18,300,scene,true);
+    mesh(new T.PlaneGeometry(12.8,56).rotateX(-Math.PI/2),roadMat,cx,.56,300,scene,true);
+    for(const sx of [-1,1]){
+      mesh(BG(.48,1.35,58),bridgeRail,cx+sx*8.55,1.12,300,scene,true);
+      for(let z=274;z<=326;z+=4.5)mesh(BG(.18,1.05,.2),bridgeRail,cx+sx*8.55,.72,z,scene,true);
+      mesh(BG(3.1,.18,58),lagoonBankMat,cx+sx*6.45,.62,300,scene,true);
+    }
+    for(let z=282;z<=318;z+=12){
+      mesh(BG(2.2,2.2,2.2),bridgeConcrete,cx,-.72,z,scene,true);
+      mesh(BG(2.8,.28,2.8),bridgeConcrete,cx,-1.78,z,scene,true);
+    }
+    for(let z=278;z<=322;z+=8)mesh(BG(.16,.025,3.5),new T.MeshBasicMaterial({color:0xf0ead8}),cx,.585,z,scene,true);
+    const plate=label(cx===270?'PONT PRINCIPAL':'PONT PARALLÈLE','#315d69');plate.scale.set(12,3,1);plate.position.set(cx,4.1,268);scene.add(plate);
+  }
+  mesh(new T.PlaneGeometry(13.5,112).rotateX(-Math.PI/2),roadMat,315,.07,300,scene,true);
+  const name=label('CHENAL LAGUNAIRE','#17677b');name.scale.set(22,5.5,1);name.position.set(390,6,300);scene.add(name);
+}
+buildLagoonAndBridges();
 /* ralentisseurs (dos d'âne) */
 const BUMPS=[];
 {const bg=new T.BoxGeometry(RW,.26,.9),bm=new T.MeshLambertMaterial({map:bumpTex});
@@ -204,16 +240,39 @@ for(let i=0;i<22;i++){const x=-420+i*39;addPalm(x,-276+(i%3)*2,.82+(i%4)*.1);}
 function addTree(x,z,s){treeSpots.push([x,z,s||1]);addCirc(x,z,.5);}
 function addPalm(x,z,s){palmSpots.push([x,z,s||1]);addCirc(x,z,.4);}
 const wallMat=new T.MeshLambertMaterial({map:concTex,vertexColors:true,color:0xffffff});
+function districtNameForBlock(b){
+  if(b.bj<=-2)return 'FIDJROSSÈ';
+  if(b.bi>=1&&b.bj>=0)return 'AKPAKPA';
+  if(b.bi<=-1&&b.bj<=0)return 'CADJÈHOUN';
+  if(Math.abs(b.bi)<=1&&Math.abs(b.bj)<=1)return 'GANHI';
+  return 'COTONOU';
+}
 function genBlock(b){
-  const B=new Batch(),central=Math.hypot(b.cx,b.cz)<170;
-  const pk=()=>{const r=rng();return central?(r<.28?'shop':r<.5?'house':r<.8?'mid':'tower'):(r<.42?'shop':r<.82?'house':r<.95?'mid':'tower');};
+  const B=new Batch(),district=districtNameForBlock(b),central=Math.hypot(b.cx,b.cz)<170;
+  const pk=()=>{const r=rng();
+    if(district==='GANHI')return r<.36?'shop':r<.48?'house':r<.78?'mid':'tower';
+    if(district==='AKPAKPA')return r<.2?'shop':r<.78?'house':r<.97?'mid':'tower';
+    if(district==='CADJÈHOUN')return r<.24?'shop':r<.72?'house':r<.96?'mid':'tower';
+    if(district==='FIDJROSSÈ')return r<.2?'shop':r<.86?'house':r<.99?'mid':'tower';
+    return central?(r<.28?'shop':r<.5?'house':r<.8?'mid':'tower'):(r<.42?'shop':r<.82?'house':r<.95?'mid':'tower');
+  };
   const rows=[{ax:'x',fix:-35,sg:1,from:-35,to:35,dm:16},{ax:'x',fix:35,sg:-1,from:-35,to:35,dm:16},{ax:'z',fix:-35,sg:1,from:-19,to:19,dm:14},{ax:'z',fix:35,sg:-1,from:-19,to:19,dm:14}];
   for(const rd of rows){let t=rd.from;while(t<rd.to-6){let w=Math.min(R(8,17),rd.to-t);if(rd.to-t-w<6)w=rd.to-t;const d=R(11,rd.dm),al=t+w/2,pp=rd.fix+rd.sg*d/2;
       if(rd.ax==='x')unit(B,b.cx+al,b.cz+pp,w,d,pk());else unit(B,b.cx+pp,b.cz+al,d,w,pk());t+=w+(rng()<.2?R(2,4):0);}}
-  for(let i=0;i<4;i++){const w=R(5,8),d=R(5,7),x=b.cx+R(-14,14),z=b.cz+R(-11,11),h=3.2;let ok=true;
-    for(const r of reserved)if(Math.abs(x-r.x)<w/2+r.r&&Math.abs(z-r.z)<d/2+r.r)ok=false;if(!ok)continue;
-    const tint=col(pick(TINTS)).toArray(),tc=col(pick(TOLE)).toArray();B.add(boxUV(w,h,d,8,3.2,rng()),wallMat,x,.3+h/2,z,0,tint);
-    B.add(gableGeo(w,d,1.5,.45),toleMat,x,.3+h,z,0,tc);addCol({x0:x-w/2-.1,x1:x+w/2+.1,z0:z-d/2-.1,z1:z+d/2+.1});}
+  // Maisons basses au cœur de cours clôturées, avec portails et murs crépis.
+  for(const [ox,oz] of [[-14,-12],[14,-12],[-14,12],[14,12]]){
+    const x=b.cx+ox,z=b.cz+oz,w=5.8,d=6.8,h=3.2;let ok=true;
+    for(const r of reserved)if(Math.abs(x-r.x)<w/2+r.r+5&&Math.abs(z-r.z)<d/2+r.r+5)ok=false;if(!ok)continue;
+    const tint=col(pick(TINTS)).toArray(),tc=col(pick(TOLE)).toArray();
+    B.add(boxUV(w,h,d,8,3.2,rng()),wallMat,x,.3+h/2,z,0,tint);B.add(gableGeo(w,d,1.5,.45),toleMat,x,.3+h,z,0,tc);
+    const wy=1.12,wh=1.64,ww=12.4,wl=10.8,wc=col(0xd8c7a6).toArray();
+    B.add(BG(ww,wh,.28),wallMat,x,.3+wy,z-wl/2,0,wc);B.add(BG(ww,wh,.28),wallMat,x,.3+wy,z+wl/2,0,wc);
+    B.add(BG(.28,wh,wl),wallMat,x-ww/2,.3+wy,z,0,wc);B.add(BG(.28,wh,wl),wallMat,x+ww/2,.3+wy,z,0,wc);
+    B.add(BG(3.2,2.1,.35),wallMat,x,.3+1.35,z+wl/2,0,col(0x4c514d).toArray());
+    addCol({x0:x-w/2-.1,x1:x+w/2+.1,z0:z-d/2-.1,z1:z+d/2+.1});
+    addCol({x0:x-ww/2,x1:x+ww/2,z0:z-wl/2-.15,z1:z-wl/2+.15});addCol({x0:x-ww/2,x1:x+ww/2,z0:z+wl/2-.15,z1:z+wl/2+.15});
+    addCol({x0:x-ww/2-.15,x1:x-ww/2+.15,z0:z-wl/2,z1:z+wl/2});addCol({x0:x+ww/2-.15,x1:x+ww/2+.15,z0:z-wl/2,z1:z+wl/2});
+  }
   B.build(scene);
   for(let i=0;i<9;i++){const x=b.cx+R(-30,30),z=b.cz+R(-28,28);if(reserved.some(r=>Math.hypot(x-r.x,z-r.z)<r.r+3))continue;if(rng()<.35)addPalm(x,z,R(.9,1.2));else addTree(x,z,R(.9,1.3));}
 }
@@ -286,7 +345,7 @@ function buildStreetFurniture(b,sp){
  streetBin(binAt[0],binAt[1]);
  if(sp!=='stadium'&&sp!=='plaza'&&Math.abs(b.bi+b.bj)%2===0){const second=place(binSide,17,38.7);streetBin(second[0],second[1]);}
  const adSide=sides[(Math.abs(b.bi*5-b.bj*3+2)%4)],adAt=place(adSide,19,39.3);
- streetBillboard(adAt[0],adAt[1],adSide.rot,sp==='market'?'MARCHÉ':'SERVICES');
+ streetBillboard(adAt[0],adAt[1],adSide.rot,sp==='market'?'MARCHÉ DANTOKPA':districtNameForBlock(b));
  if(sp==='market'||(sp!=='stadium'&&sp!=='plaza'&&Math.abs(b.bi*2+b.bj)%3===0)){
   const vSide=sides[(Math.abs(b.bi*9+b.bj*2+3)%4)],vAt=place(vSide,-3,38.9);
   streetVendor(vAt[0],vAt[1],vSide.rot);
@@ -528,12 +587,15 @@ function buildStadium(b){
 }
 function buildMarket(b){
   const B=new Batch(),cols=[0x1d5fa8,0xe8112d,0xfcd116,0x0b8a4a,0xff7a1a,0xf2f2f2,0x8a3fa8],ml=L(0xffffff,{vertexColors:true});
-  for(let r=0;r<6;r++)for(let c=0;c<7;c++){if(rng()<.14)continue;const x=b.cx-31+c*10.4+R(-.4,.4),z=b.cz-26+r*11;
-    B.add(BG(4.2,1.2,2.4),ml,x,.9,z,0,col(pick([0x8a6a48,0xa07a50])).toArray());B.add(BG(5,.12,3.4),ml,x,3,z,R(-.05,.05),col(pick(cols)).toArray());
-    for(const [px,pz] of [[-2.2,-1.5],[2.2,-1.5],[-2.2,1.5],[2.2,1.5]])B.add(BG(.1,2.7,.1),ml,x+px,1.65,z+pz,0,[.18,.13,.09]);
-    for(let k=0;k<4;k++)B.add(SG(.3,6,5),ml,x-1.5+k*1,1.7,z,0,col(pick([0xe8112d,0xff9a1a,0x3f8a3a,0xfcd116,0xf2f2f2])).toArray());
-    addCol({x0:x-2.3,x1:x+2.3,z0:z-1.4,z1:z+1.4});}
-  B.build(scene);
+  // Rangées serrées d'étals couverts, inspirées de la densité de Dantokpa.
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){if(rng()<.08)continue;const x=b.cx-31+c*8.8+R(-.35,.35),z=b.cz-30+r*8.5,canopyColor=col(pick(cols)).toArray();
+    B.add(BG(3.7,1.05,2.25),ml,x,.88,z,0,col(pick([0x8a6a48,0xa07a50,0x6c4a32])).toArray());
+    if((r+c)%3===0){B.add(new T.ConeGeometry(2.65,.72,8),ml,x,3.05,z,0,canopyColor);B.add(CG(.045,.055,2.5,6),ml,x,1.8,z,0,[.2,.16,.12]);}
+    else{B.add(BG(4.65,.13,3.05),ml,x,3,z,0,canopyColor);for(const [px,pz] of [[-2.05,-1.35],[2.05,-1.35],[-2.05,1.35],[2.05,1.35]])B.add(BG(.09,2.65,.09),ml,x+px,1.65,z+pz,0,[.18,.13,.09]);}
+    for(let k=0;k<5;k++)B.add(SG(.28,6,5),ml,x-1.55+k*.78,1.48,z,0,col(pick([0xe8112d,0xff9a1a,0x3f8a3a,0xfcd116,0xf2f2f2,0x8d5c39])).toArray());
+    addCol({x0:x-2.05,x1:x+2.05,z0:z-1.35,z1:z+1.35});
+  }
+  B.build(scene);for(const z of [b.cz-34,b.cz+34])mesh(BG(68,.08,2.6),lagoonBankMat,b.cx,.34,z,scene,true);
 }
 function buildStation(b){
   const x=b.cx,z=b.cz;mesh(BG(24,.7,13),L(0xe9e6df),x,6.4,z);mesh(BG(24.4,.5,13.4),L(0xc8302b),x,5.9,z);
@@ -613,6 +675,8 @@ for(const b of blocks){const sp=SPECIAL[b.key];
   edgeLamps(b);if(sp!=='stadium'&&sp!=='bioguera')edgeTrees(b,sp==='plaza'||sp==='souvenir'||sp==='bulgarie'||sp==='independence'||sp==='lenine'?.75:.4);}
 buildMonument(14,14);
 for(let x=-280;x<=280;x+=22)addPalm(x+R(-4,4),-286+R(-3,3),R(1,1.3));
+// Rideau de cocotiers et bosquets supplémentaires sur la plage de Fidjrossè.
+for(let x=-410;x<=410;x+=38){addPalm(x+R(-7,7),-260+R(-7,7),R(.9,1.35));if(rng()<.55)addPalm(x+R(-8,8),-315+R(-5,5),R(.82,1.18));}
 {const mats=[0xb9a88c,0xa9b4bd,0xc7a98a,0x9aa7a0],B=new Batch();for(let i=0;i<70;i++){const a=rng()*Math.PI*2,r=R(345,470),x=Math.cos(a)*r,z=Math.sin(a)*r;if(z<-300)continue;const h=R(14,60),w=R(14,30);B.add(BG(w,h,w),roofMat,x,h/2,z,0,col(pick(mats)).toArray());}B.build(scene,{cast:false});}
 
 /* végétation */
