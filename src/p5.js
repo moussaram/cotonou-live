@@ -61,7 +61,13 @@ function aiPose(a,dt,t){const wv=a.kind==='zem'?Math.sin(t*.7+a.ph)*.7:0;let x,z
   if(a.wheelBases.length){for(const base of a.wheelBases)base.wheel.rotation.set(base.x+a.wr,base.y,base.z);}
   else if(a.kind==='zem'&&a.m.wF&&a.m.wR){updateBike(a.m,{lean:0,steer:0,cF:.03,cR:.03,wr:a.wr});}}
 function updateAI(dt,t){
-  for(const a of AI){const d=a.dir;let tv=a.vmax*jam;
+  for(const a of AI){const d=a.dir;
+    // La densité et le quartier modulent localement la vitesse, sans immobiliser toute la ville.
+    let nearby=0;for(const o of AI){if(o===a)continue;const dx=o.x-a.x,dz=o.z-a.z;if(dx*dx+dz*dz<38*38)nearby++;}
+    const market=Math.hypot(a.x+135,a.z-135)<82,centre=Math.hypot(a.x,a.z)<105,coastal=Math.abs(a.x)>220;
+    const zoneFactor=market?.66:centre?.78:coastal?1.08:.94;
+    const densityFactor=clamp(1-nearby*.075,.48,1);
+    let tv=a.vmax*jam*zoneFactor*densityFactor;
     const c=d>0?Math.ceil((a.s+STOP-.5)/SP)*SP:Math.floor((a.s-STOP+.5)/SP)*SP;
     if(Math.abs(c)<=270){const dist=d>0?(c-STOP-a.s):(a.s-(c+STOP)),ls=lightState(a.axis);if(ls!=='G'&&!(ls==='Y'&&dist<5)){if(dist<.8)tv=0;else tv=Math.min(tv,Math.sqrt(2*3.4*(dist-.5)));}}
     for(const o of AI){if(o===a||o.axis!==a.axis||o.road!==a.road||o.dir!==d)continue;const gap=(o.s-a.s)*d-(a.len+o.len)/2;if(gap>0&&gap<26)tv=Math.min(tv,Math.max(0,gap-2.2)*1.3);}
