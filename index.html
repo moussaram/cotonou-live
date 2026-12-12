@@ -1276,6 +1276,42 @@ function vehicleFindNode(root,names,pattern){
   });
   return found;
 }
+/* Regroupe chaque ensemble pneu/jante/rayons/moyeu/frein autour du centre réel du pneu.
+   Object3D.attach conserve les transformations monde d'origine : aucune pièce ne saute
+   lors du changement de parent et chaque groupe devient un pivot de roue indépendant. */
+function vehicleBuildWheelPivots(model,kind){
+  model.updateMatrixWorld(true);
+  const nodes=[];model.traverse(node=>{if(node!==model&&node.name)nodes.push(node);});
+  const parts=nodes.filter(node=>/(tire|tyre|rim|spoke|hub|brake)/i.test(node.name));
+  const tires=parts.filter(node=>/(tire|tyre)/i.test(node.name));
+  const axleOf=node=>/^front|front[_ .-]/i.test(node.name)?'front':(/^rear|rear[_ .-]/i.test(node.name)?'rear':null);
+  const wheelSets=[];
+  tires.forEach(tire=>{
+    const axle=axleOf(tire);if(!axle)return;
+    const bounds=new T.Box3().setFromObject(tire);
+    if(bounds.isEmpty())return;
+    const worldCenter=bounds.getCenter(new T.Vector3());
+    const localCenter=model.worldToLocal(worldCenter.clone());
+    const side=worldCenter.x<0?'left':'right';
+    const key=kind==='motorcycle'?'wheel_'+axle:'wheel_'+axle+'_'+side;
+    let set=wheelSets.find(item=>item.name===key);
+    if(!set){const pivot=new T.Group();pivot.name=key;pivot.position.copy(localCenter);model.add(pivot);set={name:key,pivot,axle,side,center:worldCenter};wheelSets.push(set);}
+    set.tires=set.tires||[];set.tires.push(tire);
+  });
+  wheelSets.forEach(set=>{
+    const candidates=parts.filter(node=>axleOf(node)===set.axle);
+    candidates.forEach(node=>{
+      if(node.parent!==model)return;
+      const partBounds=new T.Box3().setFromObject(node);
+      const partCenter=partBounds.isEmpty()?node.getWorldPosition(new T.Vector3()):partBounds.getCenter(new T.Vector3());
+      if(kind!=='motorcycle'&&(partCenter.x<0?'left':'right')!==set.side)return;
+      // Les meshes de pneus ont parfois leurs sommets déjà décalés dans la géométrie :
+      // leur centre de bounding box, et non l'origine du nœud, identifie le bon côté.
+      set.pivot.attach(node);
+    });
+  });
+  return wheelSets.map(set=>set.pivot);
+}
 function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady,options){
   options=options||{};
   const tryAttach=()=>{
@@ -1284,18 +1320,18 @@ function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady,options)
     loadVehicleGLTF(cfg.src).then(gltf=>{
       const model=T.SkeletonUtils.clone(gltf.scene);
       const box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
-      const axis=cfg.forwardAxis||'z',length=axis==='x'?size.x:size.z;
-      if(!Number.isFinite(length)||length<.2||!Number.isFinite(size.y)||size.y<.2)return;
-      const wheelCfg=cfg.wheels||{};
-      const front=vehicleFindNode(model,wheelCfg.front,/wheel.*(front|_fl|_fr)|(front|_fl|_fr).*wheel/i);
-      const rear=vehicleFindNode(model,wheelCfg.rear,/wheel.*(rear|_rl|_rr)|(rear|_rl|_rr).*wheel/i);
-      const wheelNodes=[];
-      model.traverse(node=>{if(node.name&&/wheel|tire|tyre/i.test(node.name))wheelNodes.push(node);});
-      if(!front||!rear||wheelNodes.length<2||front===rear)return;
+      const axis=cfg.forwardAxis||'z',length=axis==='x'?size.x:size.z,width=axis==='x'?size.z:size.x;
+      if(!Number.isFinite(length)||length<.2||!Number.isFinite(size.y)||size.y<.2||!Number.isFinite(width)||width<.1)return;
+      const wheelGroups=vehicleBuildWheelPivots(model,kind);
+      const front=wheelGroups.find(node=>/^wheel_front(?:_|$)/i.test(node.name));
+      const rear=wheelGroups.find(node=>/^wheel_rear(?:_|$)/i.test(node.name));
+      if(!front||!rear||wheelGroups.length<(kind==='motorcycle'?2:4))return;
       const scale=dimensions.length/length;
-      if(!Number.isFinite(scale)||scale<=0)return;
-      model.scale.setScalar(scale);
-      model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+      const scaleWidth=dimensions.width?dimensions.width/width:scale;
+      if(!Number.isFinite(scale)||scale<=0||!Number.isFinite(scaleWidth)||scaleWidth<=0)return;
+      if(axis==='x')model.scale.set(scale,scale,scaleWidth);
+      else model.scale.set(scaleWidth,scale,scale);
+      model.position.set(-center.x*model.scale.x,-box.min.y*scale,-center.z*model.scale.z);
       model.traverse(node=>{
         if(!node.isMesh)return;
         node.castShadow=true;node.receiveShadow=true;
@@ -1305,7 +1341,7 @@ function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady,options)
       const keep=new Set(options.keepVisible||[]);
       fallbackRoot.children.forEach(child=>{if(!keep.has(child))child.visible=false;});
       parent.add(model);
-      onReady({model,wheels:wheelNodes,front,rear});
+      onReady({model,wheels:wheelGroups,front,rear});
     }).catch(()=>{/* Le modèle procédural reste visible si le GLB échoue. */});
   };
   const wait=()=>{
