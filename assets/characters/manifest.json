@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "targetHeight": 1.72,
+  "models": {
+    "civilian": null,
+    "man": null,
+    "woman": null,
+    "boubou": null,
+    "police": null
+  }
+}
