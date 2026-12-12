@@ -451,7 +451,7 @@ function updateClients(dt,t,sp){let hint='';
     else if(pickup.t>200&&d>40){scene.remove(pickup.H.g);pickup=null;beacon.visible=ring.visible=false;toast('Le client a pris un autre zem','bad');}}
   /* demandes par téléphone */
   if(phoneReq){phoneReq.exp-=dt;if(phoneReq.exp<=0){phoneReq=null;$('phone').style.display='none';phoneT=R(50,90);}}
-  else if(!trip&&!dlg&&!pickup&&!P.crash&&P.fuel>8&&P.hp>15&&gameHour>6&&gameHour<22){phoneT-=dt*(gameHour>16.5&&gameHour<19.5?1.5:1);if(phoneT<=0)phoneSpawn();}
+  // Les courses proviennent exclusivement des clients visibles et proches sur le bord de la route.
   return hint;}
 /* journal et sauvegarde */
 const fmtH=h=>{const a=Math.floor(h),m=Math.floor((h-a)*60);return(a<10?'0':'')+a+':'+(m<10?'0':'')+m;};
