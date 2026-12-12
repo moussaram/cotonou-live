@@ -74,6 +74,14 @@ Détails attendus : carrosserie avec panneaux cohérents, vitres transparentes, 
 6. Vérifier la scène, les collisions, la conduite et les performances sur ordinateur puis Android.
 7. Ne déclarer les modèles réels intégrés qu'après présence des fichiers GLB dans le dépôt et validation en scène.
 
-## État initial du chantier
+## État d'intégration — 2026-12-12
 
-Le code possède déjà des modèles procéduraux de moto, voiture, camion et tricycle. Les roues et plusieurs éléments sont animés par le code de circulation. Aucun modèle GLB de véhicule n'est encore intégré à ce stade. Les modèles procéduraux restent donc actifs jusqu'à l'intégration et aux tests des vrais assets.
+Trois modèles GLB fournis puis téléversés dans le dépôt ont été préparés et enregistrés dans `assets/vehicles/` :
+
+- `motorcycle.glb` : moto, deux pivots de roues (`wheel_front`, `wheel_rear`).
+- `sedan.glb` : berline, quatre pivots (`wheel_front_left`, `wheel_front_right`, `wheel_rear_left`, `wheel_rear_right`).
+- `suv.glb` : SUV, quatre pivots avec les mêmes conventions.
+
+Le manifeste active ces trois modèles avec l'axe avant `+Z`. Le chargeur réutilise désormais les pivots déjà présents dans ces GLB au lieu d'en créer de nouveaux vides. Les modèles procéduraux restent le fallback si le chargement ou la validation échoue.
+
+**État réel :** fichiers présents dans GitHub, manifeste renseigné et compatibilité des noms de pivots vérifiée à partir de la hiérarchie GLB. Le rendu en scène, l'animation effective des roues, les collisions, la conduite et les performances n'ont pas encore été testés dans un navigateur ni sur Android. Le chantier reste donc en cours.
