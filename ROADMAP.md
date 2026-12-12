@@ -350,6 +350,21 @@ Les cases ci-dessous indiquent l'état réel du projet. Elles ne doivent être c
 
 **Validation restante :** inspection visuelle des surfaces et des reflets, vérification des ombres et éclairages au fil du cycle jour/nuit, puis mesure des performances sur navigateur et Android. Aucune validation visuelle ou mesure Android n'est déclarée à ce stade.
 
+### Chantier 4 — Soleil, lampadaires, phares et ombres
+
+**Statut : Intégration technique effectuée, validation visuelle nocturne en attente.**
+
+- [x] Profil jour/nuit : ambiance nocturne assombrie et profil de minuit continu sur 24 h.
+- [x] Soleil/lune : réglage de la lumière directionnelle et du cadrage des ombres.
+- [x] Lampadaires : têtes de lampes émissives et éclairage local limité aux réverbères proches du joueur (2 sources sur mobile, 4 sur ordinateur, sans ombres locales).
+- [x] Phare de la moto : portée et angle du projecteur augmentés, faisceau visuel élargi.
+- [x] Ombres : frustum resserré, biais ajustés et résolution adaptative selon le niveau de qualité.
+- [ ] Tests visuels à l'aube, en journée, au crépuscule et en pleine nuit.
+- [ ] Vérifier la portée réelle des lampadaires et du phare, les artefacts d'ombres et la fluidité sur Android.
+- [ ] Ajuster les intensités après observation sur appareil réel.
+
+**Précision technique :** les lampadaires proches utilisent quelques lumières ponctuelles sans ombres afin de limiter le coût GPU. Les ombres projetées restent assurées par la lumière directionnelle principale. Les tests navigateur et Android ne sont pas encore déclarés réussis.
+
 ### Journal des décisions et avancées
 
 Ajouter une entrée à chaque étape importante :
@@ -365,6 +380,7 @@ Ajouter une entrée à chaque étape importante :
 | 2026-12-12 | Ville de Cotonou — cathédrale | Ajout d'un premier modèle 3D dédié à la cathédrale Notre-Dame : nef, façade à bandes rouges et blanches, deux tours, rosace, parvis et clôtures ; déplacement du point de destination Dantokpa vers le bloc du marché déjà construit | `src/p3.js` modifié ; `index.html` resynchronisé ; géométrie et rendu à vérifier dans le navigateur et sur Android |
 | 2026-12-12 | Ville de Cotonou — environnement urbain | Ajout d'un prototype de chenal lagunaire et de deux ponts parallèles dans l'extension orientale ; profils bâtis distincts Ganhi/Akpakpa/Cadjèhoun/Fidjrossè ; marché densifié avec 8 rangées d'étals et parasols ; cours résidentielles avec murs et portails ouverts ; hamacs sous paillotes et deuxième rideau de cocotiers à la plage | `src/p3.js` modifié et syntaxe JavaScript vérifiée ; `index.html` resynchronisé ; géographie réelle, rendu 3D, collisions, passage des véhicules et performances Android non encore testés |
 | 2026-12-12 | Chantier 4 — matériaux PBR | Conversion de l'asphalte, du béton, des toitures et des façades en matériaux PBR avec relief subtil ; tissus wax passés en matériaux PBR rugueux ; eau du chenal branchée sur la texture de mer déjà animée | Modifications src/p3.js et src/p4.js poussées ; index.html resynchronisé ; rendu, éclairage nocturne, ombres et performances Android restent à vérifier |
+| 2026-12-12 | Chantier 4 — éclairage et ombres | Profils nocturnes et minuit assombris ; lampadaires émissifs avec 2 à 4 éclairages locaux proches ; phare moto renforcé ; ombres directionnelles réglées et qualité adaptative | src/p2.js, src/p3.js, src/p5.js et index.html poussés ; tests visuels nocturnes et Android encore en attente |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
