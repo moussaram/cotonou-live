@@ -161,16 +161,22 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 
 ### Chantier H — Caméra, immersion et ambiance
 
-- [ ] Améliorer la caméra principale de conduite.
-- [ ] Garder des angles alternatifs et un zoom utilisable.
-- [ ] Assurer une caméra stable qui ne traverse pas les bâtiments ou le sol.
-- [ ] Améliorer le cycle jour/nuit.
-- [ ] Rendre les phares et éclairages visibles la nuit.
-- [ ] Améliorer la pluie, les surfaces mouillées et les ambiances météo.
-- [ ] Ajouter ou améliorer les sons de moto, circulation, klaxon, environnement et interactions.
-- [ ] Prévoir des transitions naturelles entre les ambiances.
+**Statut : En cours.**
 
-**Validation :** le joueur ressent la vitesse, l'espace, l'heure et l'atmosphère de la ville sans gêne visuelle ou sonore.
+- [x] Fluidifier le suivi de la moto et les transitions entre les vues grâce à un amortissement progressif de la position et du point regardé.
+- [x] Dynamiser la caméra de conduite selon la vitesse : anticipation du regard, recul subtil et vibration contrôlée sur chaussée irrégulière.
+- [x] Ajouter une inclinaison discrète de la caméra liée à l'inclinaison de la moto, sans mouvement brusque.
+- [x] Lisser les changements de champ de vision pour éviter les zooms/FOV instantanés.
+- [x] Conserver les trois modes caméra et le zoom réglable au clavier, aux boutons tactiles et au pincement.
+- [x] Conserver la correction de trajectoire de caméra qui évite les bâtiments et les arbres.
+- [x] Conserver le reflet solaire à l'écran et les ambiances lumineuses jour/nuit existantes.
+- [ ] Ajouter une profondeur de champ légère et adaptative uniquement si elle reste fluide sur les téléphones ciblés.
+- [ ] Vérifier la lisibilité des effets de soleil, pluie et nuit sur écran mobile.
+- [ ] Tester les transitions de caméra, les collisions de caméra et le zoom sur Android.
+- [ ] Mesurer les performances et réduire les effets si nécessaire.
+- [ ] Améliorer les sons de moto, circulation, klaxon et environnement.
+
+**Validation :** le joueur ressent la vitesse et les mouvements de la moto sans secousses excessives, perte de visibilité ni baisse de performances. Les essais visuels et Android restent nécessaires.
 
 ### Chantier I — Interface et expérience Android
 
@@ -387,6 +393,7 @@ Ajouter une entrée à chaque étape importante :
 | 2026-12-12 | Chantier 4 — matériaux PBR | Conversion de l'asphalte, du béton, des toitures et des façades en matériaux PBR avec relief subtil ; tissus wax passés en matériaux PBR rugueux ; eau du chenal branchée sur la texture de mer déjà animée | Modifications src/p3.js et src/p4.js poussées ; index.html resynchronisé ; rendu, éclairage nocturne, ombres et performances Android restent à vérifier |
 | 2026-12-12 | Chantier 4 — éclairage et ombres | Profils nocturnes et minuit assombris ; lampadaires émissifs avec 2 à 4 éclairages locaux proches ; phare moto renforcé ; ombres directionnelles réglées et qualité adaptative | src/p2.js, src/p3.js, src/p5.js et index.html poussés ; tests visuels nocturnes et Android encore en attente |
 | 2026-12-12 | Chantier 5 — vie urbaine | Passants d'attente ajoutés au bord des routes avec regard et gestes d'appel ; pauses naturelles des piétons ; circulation modulée par quartier et densité ; offres de course à distance désactivées pour conserver les rencontres physiques ; feux tricolores et embarquement/débarquement existants conservés | Syntaxe JavaScript vérifiée et index.html synchronisé ; rendu réel, traversées piétonnes, interactions complètes et performances Android à tester |
+| 2026-12-12 | Chantier 6 — caméra cinématographique | Suivi caméra amorti, anticipation du regard selon la vitesse, inclinaison légère liée à la moto, vibrations contrôlées et transition progressive du champ de vision ; zoom et vues existants préservés | Syntaxe combinée vérifiée et index.html synchronisé ; tests visuels, collisions caméra et performances Android à effectuer ; profondeur de champ reportée jusqu'à validation mobile |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
