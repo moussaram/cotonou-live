@@ -1,11 +1,16 @@
 
 /* =================== JEU =================== */
 lm.textContent='Circulation et habitants';
-function randHuman(kind){const sk=pick(SKINS),gr=Math.random()<.14?0xd2d2d2:undefined;
-  if(kind==='woman')return makeHuman({skin:sk,top:pick([0xf2f2f2,0xc8302b,0x1d5fa8,0xe8b800,0x2f9b4a]),bottom:0x333333,skirt:Math.floor(rng()*4),hairC:gr,hair:pick(['wrap','wrap','afro','short']),wrapC:pick([0xe8b800,0xc8302b,0x7a3f98,0x1d5fa8,0xf2f2f2]),shoes:0x2a2a2a});
-  if(kind==='boubou')return makeHuman({skin:sk,top:0xffffff,bottom:0xeeeeee,robe:pick([0x1d5fa8,0xf2f2f2,0x0b8a4a,0xe8b800,0x7a3f98]),hairC:gr,hair:'short',shoes:0x6a4a2a});
-  if(kind==='police')return makeHuman({skin:sk,topMat:new T.MeshLambertMaterial({map:camoTex}),bottom:0x2a3f58,shoes:0x111111,cap:0x2a3f58,mask:true});
-  return makeHuman({skin:sk,top:pick([0xf2f2f2,0x1d5fa8,0xe8b800,0xc8302b,0x0b8a4a,0xe0732a,0x7a3f98,0x333333]),bottom:pick([0x384a68,0x2a2a2a,0x6a5a3a,0x4a4a52]),hairC:gr,hair:pick(['short','short','afro']),shoes:pick([0x1c1c1c,0xd8d8d8,0x6a4a2a])});}
+function randHuman(kind){
+  const sk=pick(SKINS),gr=Math.random()<.14?0xd2d2d2:undefined;
+  let H;
+  if(kind==='woman')H=makeHuman({skin:sk,top:pick([0xf2f2f2,0xc8302b,0x1d5fa8,0xe8b800,0x2f9b4a]),bottom:0x333333,skirt:Math.floor(rng()*4),hairC:gr,hair:pick(['wrap','wrap','afro','short']),wrapC:pick([0xe8b800,0xc8302b,0x7a3f98,0x1d5fa8,0xf2f2f2]),shoes:0x2a2a2a});
+  else if(kind==='boubou')H=makeHuman({skin:sk,top:0xffffff,bottom:0xeeeeee,robe:pick([0x1d5fa8,0xf2f2f2,0x0b8a4a,0xe8b800,0x7a3f98]),hairC:gr,hair:'short',shoes:0x6a4a2a});
+  else if(kind==='police')H=makeHuman({skin:sk,topMat:new T.MeshLambertMaterial({map:camoTex}),bottom:0x2a3f58,shoes:0x111111,cap:0x2a3f58,mask:true});
+  else H=makeHuman({skin:sk,top:pick([0xf2f2f2,0x1d5fa8,0xe8b800,0xc8302b,0x0b8a4a,0xe0732a,0x7a3f98,0x333333]),bottom:pick([0x384a68,0x2a2a2a,0x6a5a3a,0x4a4a52]),hairC:gr,hair:pick(['short','short','afro']),shoes:pick([0x1c1c1c,0xd8d8d8,0x6a4a2a])});
+  attachHumanAsset(H,kind||'man');
+  return H;
+}
 const manKinds=['man','man','woman','woman','boubou'];
 
 /* ---- faisceaux de phares et halos de lampadaires (éclairage de la chaussée) ---- */
