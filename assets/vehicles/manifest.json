@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "unit": "meter",
+  "forwardAxis": "+Z",
+  "upAxis": "+Y",
+  "models": {
+    "motorcycle": null,
+    "car_sedan": null,
+    "car_hatch": null,
+    "car_suv": null,
+    "car_van": null,
+    "truck": null,
+    "tricycle": null
+  },
+  "targetDimensions": {
+    "motorcycle": { "length": 2.1, "width": 0.9, "height": 1.25 },
+    "car_sedan": { "length": 4.5, "width": 1.78, "height": 1.5 },
+    "car_hatch": { "length": 3.9, "width": 1.7, "height": 1.5 },
+    "car_suv": { "length": 4.7, "width": 1.9, "height": 1.75 },
+    "car_van": { "length": 5.2, "width": 1.95, "height": 2.1 },
+    "truck": { "length": 7.7, "width": 2.35, "height": 2.7 },
+    "tricycle": { "length": 4.4, "width": 2.05, "height": 2.2 }
+  },
+  "wheelNodePatterns": {
+    "front": ["wheel_front", "front_wheel", "wheel_fl", "wheel_fr"],
+    "rear": ["wheel_rear", "rear_wheel", "wheel_rl", "wheel_rr"],
+    "all": ["wheel", "tire", "tyre"]
+  },
+  "notes": "Null entries intentionally keep the procedural fallback active until a verified, licensed GLB is added."
+}
