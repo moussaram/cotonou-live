@@ -65,15 +65,22 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 
 ### Chantier B — Rendu graphique et éclairage
 
-- [ ] Examiner le renderer, les ombres, les matériaux, les textures et les réglages de qualité.
+**Statut : En cours — première étape d'équilibrage des performances intégrée.**
+
+- [x] Examiner le renderer, les ombres, les matériaux, les textures et les réglages de qualité existants.
+- [x] Conserver les trois profils graphiques (bas, moyen, haut) et ajuster leur résolution de rendu selon la plateforme.
+- [x] Ajouter une adaptation dynamique de la résolution : baisse progressive après une période de ralentissement, puis remontée graduelle lorsque la fluidité revient.
+- [x] Limiter le coût des ombres du profil haut sur mobile, sans retirer les ombres des profils moyen et haut.
 - [ ] Améliorer progressivement les matériaux PBR : asphalte, terre, béton, pavés, façades et végétation.
 - [ ] Améliorer l'éclairage naturel et l'exposition de la scène.
-- [ ] Ajouter des ombres cohérentes, sans surcharger les téléphones.
 - [ ] Améliorer le brouillard, la profondeur, les reflets et l'atmosphère.
-- [ ] Préparer des profils de qualité : élevé, équilibré et économique.
-- [ ] Vérifier le rendu en plein jour, au coucher du soleil et la nuit.
+- [ ] Remplacer progressivement les éléments urbains les plus simples par des assets 3D détaillés et optimisés.
+- [ ] Vérifier le rendu en plein jour, au coucher du soleil et la nuit sur Android.
+- [ ] Mesurer les FPS, la chauffe et la stabilité sur plusieurs téléphones avant de fixer les réglages par défaut.
 
-**Validation :** une scène représentative paraît nettement plus crédible, reste lisible et fonctionne sur les appareils cibles.
+**Référence visuelle :** viser la densité, les détails de matériaux, la qualité d'éclairage et la lisibilité des captures de jeux mobiles de conduite fournies par l'utilisateur, tout en gardant l'identité architecturale et urbaine de Cotonou.
+
+**Validation :** la scène paraît nettement plus crédible et détaillée, reste lisible et conserve une fluidité stable sur les appareils Android ciblés. Aucun niveau de performance mobile n'est déclaré validé avant des mesures réelles.
 
 ### Chantier C — Personnage joueur et personnages humains
 
@@ -393,6 +400,7 @@ Ajouter une entrée à chaque étape importante :
 | 2026-12-12 | Chantier 4 — matériaux PBR | Conversion de l'asphalte, du béton, des toitures et des façades en matériaux PBR avec relief subtil ; tissus wax passés en matériaux PBR rugueux ; eau du chenal branchée sur la texture de mer déjà animée | Modifications src/p3.js et src/p4.js poussées ; index.html resynchronisé ; rendu, éclairage nocturne, ombres et performances Android restent à vérifier |
 | 2026-12-12 | Chantier 4 — éclairage et ombres | Profils nocturnes et minuit assombris ; lampadaires émissifs avec 2 à 4 éclairages locaux proches ; phare moto renforcé ; ombres directionnelles réglées et qualité adaptative | src/p2.js, src/p3.js, src/p5.js et index.html poussés ; tests visuels nocturnes et Android encore en attente |
 | 2026-12-12 | Chantier 5 — vie urbaine | Passants d'attente ajoutés au bord des routes avec regard et gestes d'appel ; pauses naturelles des piétons ; circulation modulée par quartier et densité ; offres de course à distance désactivées pour conserver les rencontres physiques ; feux tricolores et embarquement/débarquement existants conservés | Syntaxe JavaScript vérifiée et index.html synchronisé ; rendu réel, traversées piétonnes, interactions complètes et performances Android à tester |
+| 2026-12-12 | Chantier B — équilibrage graphique Android | Profils bas/moyen/haut ajustés selon la plateforme ; résolution dynamique qui baisse en cas de ralentissement prolongé et remonte graduellement quand la fluidité revient ; ombres hautes plafonnées sur mobile | Syntaxe JavaScript combinée vérifiée et index.html synchronisé ; mesures FPS, chauffe, autonomie et rendu réel à réaliser sur Android |
 | 2026-12-12 | Chantier 6 — caméra cinématographique | Suivi caméra amorti, anticipation du regard selon la vitesse, inclinaison légère liée à la moto, vibrations contrôlées et transition progressive du champ de vision ; zoom et vues existants préservés | Syntaxe combinée vérifiée et index.html synchronisé ; tests visuels, collisions caméra et performances Android à effectuer ; profondeur de champ reportée jusqu'à validation mobile |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
