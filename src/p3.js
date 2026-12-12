@@ -91,7 +91,7 @@ const inters=[];for(const cx of ROADS)for(const cz of ROADS)inters.push([cx,cz])
    [[8.8,0,0],[-8.8,0,0],[0,8.8,1],[0,-8.8,1]].forEach(([ox,oz,rot])=>{d.position.set(cx+ox,.14,cz+oz);d.rotation.set(0,rot?Math.PI/2:0,0);d.updateMatrix();zm.setMatrixAt(k++,d.matrix);});});
  im.receiveShadow=true;zm.receiveShadow=true;scene.add(im,zm);}
 /* Chenal lagunaire et deux ponts routiers : extension jouable du secteur oriental. */
-const lagoonWaterMat=new T.MeshStandardMaterial({color:0x397f91,roughness:.22,metalness:.08,transparent:true,opacity:.94});
+const lagoonWaterMat=new T.MeshStandardMaterial({color:0xffffff,map:seaTex,bumpMap:seaTex,bumpScale:.028,roughness:.28,metalness:.055,transparent:true,opacity:.96});
 const lagoonBankMat=new T.MeshStandardMaterial({color:0xb9ad94,roughness:.96});
 const bridgeConcrete=new T.MeshStandardMaterial({color:0xaaa99f,roughness:.86});
 const bridgeRail=new T.MeshStandardMaterial({color:0x777d7d,roughness:.58,metalness:.35});
