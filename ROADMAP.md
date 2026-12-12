@@ -317,7 +317,7 @@ Les cases ci-dessous indiquent l'état réel du projet. Elles ne doivent être c
 | A — Audit et base stable | À faire | Audit, sauvegarde et tests de référence effectués |
 | B — Rendu graphique | À faire | Scène pilote validée visuellement et techniquement |
 | C — Personnages | En cours | Chargeur GLB/GLTF préparé et direction artistique détaillée ; modèles locaux réels, animations et tests restent à réaliser |
-| D — Moto et véhicules | À faire | Modèles et conduite validés |
+| D — Moto et véhicules | En cours | Trois GLB (moto, berline, SUV) présents et déclarés dans le manifeste ; validation en scène, roues, conduite, collisions et Android encore à effectuer |
 | E — Ville de Cotonou | À faire | Environnement local cohérent et vérifié |
 | F — Vie urbaine | À faire | Piétons, circulation et passagers proches fonctionnels |
 | G — Gameplay zémidjan | À faire | Course complète et paiement testés |
@@ -334,6 +334,7 @@ Ajouter une entrée à chaque étape importante :
 | --- | --- | --- | --- |
 | 2026-12-12 | Planification | Feuille de route initiale créée | À suivre |
 | 2026-12-12 | Personnages humains | Ajout du chargeur GLB/GLTF optionnel, du manifeste, du guide d'assets et de la spécification artistique Cotonou (visages, vêtements, silhouettes, animations et contraintes Android) | Documentation enregistrée ; aucun modèle GLB local réel intégré ; test navigateur/Android non effectué |
+| 2026-12-12 | Véhicules GLB | Téléversement de la moto, de la berline et du SUV ; manifeste renseigné ; chargeur corrigé pour réutiliser les pivots de roues déjà présents dans les GLB | Présence GitHub, dimensions prétraitées et hiérarchies/pivots vérifiés ; tests navigateur/Android et conduite non effectués |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
