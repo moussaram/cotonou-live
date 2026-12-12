@@ -32,7 +32,7 @@ La stratégie de développement, les chantiers à réaliser, leur ordre de prior
 2. Ouvrez le fichier `index.html` dans un navigateur récent.
 3. Attendez le chargement de la scène 3D, choisissez le niveau de qualité, puis cliquez sur **Démarrer la moto**.
 
-Une connexion Internet est nécessaire avec la version actuelle, car Three.js et les polices sont chargés depuis des CDN externes.
+Une connexion Internet est nécessaire avec la version actuelle, car Three.js, les outils GLTF optionnels et les polices sont chargés depuis des CDN externes.
 
 ### Avec un serveur local
 
@@ -113,6 +113,7 @@ cat src/p1.html src/p2.js src/p3.js src/p4.js src/p5.js > index.html
 - **CSS3** — mise en page, HUD et adaptation aux écrans.
 - **JavaScript** — simulation, commandes, interactions et logique du jeu.
 - **Three.js r128** — rendu 3D dans le navigateur via WebGL.
+- **GLTFLoader et SkeletonUtils (Three.js r128)** — chargement et clonage optionnels des personnages animés au format GLB/GLTF.
 - **Web Audio API** — génération et gestion des sons.
 - **Google Fonts** — typographies Bungee et Barlow Condensed.
 - **CDN Cloudflare** — distribution de Three.js.
