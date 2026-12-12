@@ -312,7 +312,7 @@ Les cases ci-dessous indiquent l'état réel du projet. Elles ne doivent être c
 | --- | --- | --- |
 | A — Audit et base stable | À faire | Audit, sauvegarde et tests de référence effectués |
 | B — Rendu graphique | À faire | Scène pilote validée visuellement et techniquement |
-| C — Personnages | À faire | Modèles et animations intégrés et testés |
+| C — Personnages | En cours | Chargeur GLB/GLTF préparé ; modèles et animations réels à intégrer et tester |
 | D — Moto et véhicules | À faire | Modèles et conduite validés |
 | E — Ville de Cotonou | À faire | Environnement local cohérent et vérifié |
 | F — Vie urbaine | À faire | Piétons, circulation et passagers proches fonctionnels |
@@ -329,6 +329,7 @@ Ajouter une entrée à chaque étape importante :
 | Date | Chantier | Décision / modification | Vérification |
 | --- | --- | --- | --- |
 | 2026-12-12 | Planification | Feuille de route initiale créée | À suivre |
+| 2026-12-12 | Personnages humains | Ajout du chargeur GLB/GLTF optionnel, du manifeste et du guide d'assets ; fallback procédural conservé | Code à valider dans le navigateur ; modèles réels non encore intégrés |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
