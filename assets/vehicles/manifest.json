@@ -4,10 +4,19 @@
   "forwardAxis": "+Z",
   "upAxis": "+Y",
   "models": {
-    "motorcycle": null,
-    "car_sedan": null,
+    "motorcycle": {
+      "src": "assets/vehicles/motorcycle.glb",
+      "forwardAxis": "z"
+    },
+    "car_sedan": {
+      "src": "assets/vehicles/sedan.glb",
+      "forwardAxis": "z"
+    },
     "car_hatch": null,
-    "car_suv": null,
+    "car_suv": {
+      "src": "assets/vehicles/suv.glb",
+      "forwardAxis": "z"
+    },
     "car_van": null,
     "truck": null,
     "tricycle": null
