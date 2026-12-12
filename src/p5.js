@@ -592,7 +592,7 @@ function frame0(now){
   streetLightTick-=dt;if(streetLightTick<=0){streetLightTick=.35;const nearest=[];for(const lp of lampPos){const dx=lp[0]-P.x,dz=lp[1]-P.z,d2=dx*dx+dz*dz;if(d2>34*34)continue;let at=nearest.length;while(at>0&&nearest[at-1].d2>d2)at--;if(at<streetLights.length){nearest.splice(at,0,{lp,d2});if(nearest.length>streetLights.length)nearest.pop();}}for(let i=0;i<streetLights.length;i++){const l=streetLights[i],n=nearest[i];l.visible=!!n;if(n)l.position.set(n.lp[0]+n.lp[2]*1.1,8.7,n.lp[1]+n.lp[3]*1.1);}}
   for(const l of streetLights)l.intensity=night*1.65;
   seaTex.offset.y-=dt*.012;seaTex.offset.x+=dt*.004;if(window.__star)window.__star.rotation.y+=dt;
-  sf(updateTL);sf(()=>updateCops(tAbs));sf(()=>updatePeds(dt,tAbs));sf(()=>updatePupils(dt,tAbs));if(window.__flag)window.__flag.rotation.y=Math.sin(tAbs*1.7)*.35;
+  sf(updateTL);sf(()=>updateCops(tAbs));sf(()=>updatePeds(dt,tAbs));sf(()=>updateCurbWaiters(dt,tAbs));sf(()=>updatePupils(dt,tAbs));if(window.__flag)window.__flag.rotation.y=Math.sin(tAbs*1.7)*.35;
   if(running){sf(()=>updatePlayer(dt));sf(()=>updateMission(dt,tAbs));}
   sf(()=>updateAI(dt,tAbs));sf(()=>updateParts(dt));
   /* moto du joueur */
