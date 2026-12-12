@@ -150,6 +150,69 @@ function ridePose(H,feet,hands,lean){ // cibles dans le repère de H.g
     rs.set(s*.205,.55,0).applyAxisAngle(_ax,lean).add(H.torsoG.position);pole.set(s*.6,-1,-.3);ik(rs,.32,.3,hands[i],pole,re,rw);applyArm(H,i,rs,re,rw);}}
 const _ax=V(1,0,0);
 
+/* --------- véhicules 3D externes (GLB/GLTF) ---------
+   Les GLB sont facultatifs : les modèles procéduraux restent visibles
+   tant qu'un modèle valide avec roues nommées n'a pas été chargé.
+*/
+let VEHICLE_ASSET_MANIFEST=null,VEHICLE_GLTF_LOADER=null;
+const VEHICLE_GLTF_CACHE=new Map(),VEHICLE_GLTF_PENDING=new Map();
+function initVehicleAssetSystem(){
+  if(!T.GLTFLoader)return;
+  VEHICLE_GLTF_LOADER=new T.GLTFLoader();
+  fetch('assets/vehicles/manifest.json').then(r=>{if(!r.ok)throw new Error('manifest HTTP '+r.status);return r.json();})
+    .then(data=>{VEHICLE_ASSET_MANIFEST=data;})
+    .catch(()=>{VEHICLE_ASSET_MANIFEST=null;});
+}
+initVehicleAssetSystem();
+function vehicleAssetPath(kind){
+  const models=VEHICLE_ASSET_MANIFEST&&VEHICLE_ASSET_MANIFEST.models;
+  return models&&typeof models[kind]==='string'&&models[kind]?models[kind]:null;
+}
+function loadVehicleGLTF(path){
+  if(VEHICLE_GLTF_CACHE.has(path))return Promise.resolve(VEHICLE_GLTF_CACHE.get(path));
+  if(VEHICLE_GLTF_PENDING.has(path))return VEHICLE_GLTF_PENDING.get(path);
+  const task=new Promise((resolve,reject)=>{
+    VEHICLE_GLTF_LOADER.load(path,resolve,undefined,reject);
+  }).then(gltf=>{VEHICLE_GLTF_CACHE.set(path,gltf);return gltf;})
+    .finally(()=>VEHICLE_GLTF_PENDING.delete(path));
+  VEHICLE_GLTF_PENDING.set(path,task);return task;
+}
+function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady){
+  const tryAttach=()=>{
+    const path=vehicleAssetPath(kind);if(!path||!T.SkeletonUtils||!T.SkeletonUtils.clone)return;
+    loadVehicleGLTF(path).then(gltf=>{
+      const model=T.SkeletonUtils.clone(gltf.scene);
+      const box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3());
+      if(!Number.isFinite(size.z)||size.z<.2)return;
+      const wheelNodes=[];
+      model.traverse(node=>{
+        if(node.name&&/wheel|tire|tyre/i.test(node.name))wheelNodes.push(node);
+      });
+      const front=wheelNodes.find(node=>/front|_fl|_fr/i.test(node.name));
+      const rear=wheelNodes.find(node=>/rear|_rl|_rr/i.test(node.name));
+      if(wheelNodes.length<2||!front||!rear)return;
+      const scale=dimensions.length/size.z;
+      if(!Number.isFinite(scale)||scale<=0)return;
+      model.scale.setScalar(scale);
+      model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+      model.traverse(node=>{
+        if(!node.isMesh)return;
+        node.castShadow=true;node.receiveShadow=true;
+        const mats=Array.isArray(node.material)?node.material:(node.material?[node.material]:[]);
+        mats.forEach(mat=>{if(mat.map)mat.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());});
+      });
+      fallbackRoot.children.forEach(child=>{child.visible=false;});
+      parent.add(model);
+      onReady({model,wheels:wheelNodes,front,rear});
+    }).catch(()=>{/* En cas d'erreur, le modèle procédural reste visible. */});
+  };
+  if(VEHICLE_ASSET_MANIFEST)tryAttach();
+  else fetch('assets/vehicles/manifest.json').then(r=>r.ok?r.json():null).then(data=>{
+    if(data)VEHICLE_ASSET_MANIFEST=data;
+    tryAttach();
+  }).catch(()=>{});
+}
+
 /* --------- moto --------- */
 function tubeTo(B,a,b,r,m){const d=new T.Vector3().subVectors(b,a),len=d.length(),geo=new T.CylinderGeometry(r,r,len,6);geo.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize())));geo.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);B.add(geo,m,0,0,0);}
 function fenderGeo(Rr,arc,w){const g=new T.TorusGeometry(Rr,.02,4,14,arc);g.rotateZ(Math.PI/2-arc/2);g.rotateY(Math.PI/2);g.scale(w/.04,1,1);return g;}
@@ -223,11 +286,15 @@ function buildMoto(o){
   const bike={g,body,front,slide,swing,wF,wR,shocks,axis,FL,pivot,riderPos:V(0,-.07,-.22),passPos:V(0,-.07,-.78),rider:null,pass:null,len:2.1,wid:.9};
   if(o.rider!==false){const H=makeHuman(o.human||{skin:pick(SKINS),top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:o.helmet||0x1f1f22});bike.rider=H;H.g.position.copy(bike.riderPos);body.add(H.g);
     bike.riderHome={p:H.g.position.clone(),q:H.g.quaternion.clone()};}
+  attachVehicleAsset(body,'motorcycle',body,{length:bike.len,width:bike.wid},asset=>{
+    bike.wF=asset.front;bike.wR=asset.rear;bike._assetFrontWheel=asset.front;
+  });
   return bike;}
 const _gl=V(0,0,0),_rel=V(0,0,0),_lf=[V(0,0,0),V(0,0,0)],_lh=[V(0,0,0),V(0,0,0)],_sb=V(0,0,0),_st=V(0,0,0);
 function updateBike(b,s){ // s: lean,pitch,steer,cF,cR,wr
   b.body.rotation.z=s.lean;b.body.rotation.x=s.pitch||0;
   const psi=-s.steer;b.front.rotation.y=psi;
+  if(b._assetFrontWheel)b._assetFrontWheel.rotation.y=psi;
   const cF=clamp(s.cF||0,0,.1);b.slide.position.copy(b.axis).multiplyScalar(-cF);
   const dl=clamp((s.cR||0)/.5,-.05,.16);b.swing.rotation.x=dl;
   b.wF.rotation.x=s.wr;b.wR.rotation.x=s.wr;
@@ -279,7 +346,9 @@ function buildCar(type,color){
  B.add(BG(.55,.12,.025),chrome,0,.56,d.L/2+.105);B.add(BG(.48,.11,.025),chrome,0,.57,-d.L/2-.105);B.build(g);
  const pl=new T.Mesh(new T.PlaneGeometry(.5,.12),pick(plateMats));pl.position.set(0,.57,-d.L/2-.11);pl.rotation.y=Math.PI;g.add(pl);
  const pf=new T.Mesh(new T.PlaneGeometry(.5,.12),pick(plateMats));pf.position.set(0,.56,d.L/2+.11);g.add(pf);
- return{g,L:d.L,W:d.W,wheels};
+ const car={g,L:d.L,W:d.W,wheels};
+ attachVehicleAsset(g,'car_'+type,g,{length:d.L,width:d.W},asset=>{car.wheels=asset.wheels;});
+ return car;
 }
 function buildTruck(color){
  const g=new T.Group(),B=new Batch(),paint=S(color||0xb8bcc2,.28,.55),dark=S(0x202326,.65,.25),glass=S(0x172a38,.08,.82),metal=S(0xb7bdc2,.3,.8),W=2.35,L=7.7;
