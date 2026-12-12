@@ -305,16 +305,18 @@ function buildMoto(o){
     bike.riderHome={p:H.g.position.clone(),q:H.g.quaternion.clone()};}
   attachVehicleAsset(body,'motorcycle',body,{length:bike.len,width:bike.wid},asset=>{
     bike.wF=asset.front;bike.wR=asset.rear;bike._assetFrontWheel=asset.front;
+    bike._assetWheelBase={frontX:asset.front.rotation.x,frontY:asset.front.rotation.y,rearX:asset.rear.rotation.x,rearY:asset.rear.rotation.y};
   },{keepVisible:bike.rider?[bike.rider.g]:[]});
   return bike;}
 const _gl=V(0,0,0),_rel=V(0,0,0),_lf=[V(0,0,0),V(0,0,0)],_lh=[V(0,0,0),V(0,0,0)],_sb=V(0,0,0),_st=V(0,0,0);
 function updateBike(b,s){ // s: lean,pitch,steer,cF,cR,wr
   b.body.rotation.z=s.lean;b.body.rotation.x=s.pitch||0;
   const psi=-s.steer;b.front.rotation.y=psi;
-  if(b._assetFrontWheel)b._assetFrontWheel.rotation.y=psi;
+  if(b._assetFrontWheel){const wb=b._assetWheelBase||{frontX:0,frontY:0};b._assetFrontWheel.rotation.y=wb.frontY+psi;}
   const cF=clamp(s.cF||0,0,.1);b.slide.position.copy(b.axis).multiplyScalar(-cF);
   const dl=clamp((s.cR||0)/.5,-.05,.16);b.swing.rotation.x=dl;
-  b.wF.rotation.x=s.wr;b.wR.rotation.x=s.wr;
+  const wb=b._assetWheelBase||{frontX:0,rearX:0};
+  b.wF.rotation.x=wb.frontX+s.wr;b.wR.rotation.x=wb.rearX+s.wr;
   for(const k of b.shocks){const top=_st.set(k.s*.14,.8,-.42);const bot=_sb.set(k.s*.145,-.01,-.47).applyAxisAngle(_ax,dl).add(b.pivot);
     const mid=bot.clone().lerp(top,.7);setLimb(k.sp,top,mid,.03);setLimb(k.rd,top,bot,.011);}
   const H=b.rider;if(H&&s.ik!==false){const cp=Math.cos(psi),sp=Math.sin(psi);
