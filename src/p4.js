@@ -193,6 +193,11 @@ function vehicleFindNode(root,names,pattern){
 function vehicleBuildWheelPivots(model,kind){
   model.updateMatrixWorld(true);
   const nodes=[];model.traverse(node=>{if(node!==model&&node.name)nodes.push(node);});
+  // Les GLB préparés possèdent déjà des pivots complets avec toutes les pièces de roue.
+  // Les réutiliser évite de créer des pivots vides au-dessus de roues déjà regroupées.
+  const existing=nodes.filter(node=>/^wheel_(?:front|rear)(?:_(?:left|right))?$/i.test(node.name));
+  const expected=kind==='motorcycle'?2:4;
+  if(existing.length>=expected)return existing;
   const parts=nodes.filter(node=>/(tire|tyre|rim|spoke|hub|brake)/i.test(node.name));
   const tires=parts.filter(node=>/(tire|tyre)/i.test(node.name));
   const axleOf=node=>/^front|front[_ .-]/i.test(node.name)?'front':(/^rear|rear[_ .-]/i.test(node.name)?'rear':null);
