@@ -100,7 +100,7 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 - [ ] Améliorer progressivement les voitures, tricycles, bus et camions.
 - [ ] Définir des collisions fiables et éviter les blocages injustifiés.
 
-**Préparation et adaptation du chargeur réalisées :** `src/p4.js` regroupe désormais les pièces de chaque roue (pneu, jante, rayons, moyeu et frein) autour d'un pivot calculé depuis le centre réel du pneu, en conservant les transformations initiales. La moto reçoit deux pivots indépendants ; les voitures en reçoivent quatre (avant/arrière, gauche/droite). Le chargeur applique aussi une mise à l'échelle distincte sur la largeur afin de respecter les dimensions cibles déclarées dans `CARS` et les appels de chargement. `index.html` est resynchronisé. **Limite actuelle :** les trois fichiers GLB fournis ont été inspectés et leurs dimensions/pivots préparés localement, mais les binaires ne sont pas encore présents dans le dépôt ; le manifeste reste donc désactivé et les modèles procéduraux restent actifs. Le rendu réel en circulation et sur Android reste à tester après transfert des binaires.
+**Intégration des véhicules :** les trois fichiers GLB (moto, berline et SUV) sont présents dans `assets/vehicles/` et déclarés dans le manifeste. `src/p4.js` réutilise les pivots de roues préparés dans les modèles et conserve le modèle procédural en secours. **Corrections circulation :** `src/p5.js` écarte les véhicules du point de départ (distance minimale recherchée de 32 m), évite les regroupements sur une même voie et conserve les rotations initiales des pivots. Les références de roues des berlines/bus sont désormais dynamiques : lorsque le GLB est chargé de façon asynchrone, l'animation bascule sur ses vrais pivots au lieu de continuer à animer les roues provisoires cachées. `index.html` est resynchronisé. **Limite :** ces corrections sont poussées dans le dépôt, mais le rendu, les collisions, la conduite et la rotation effective des roues doivent encore être retestés dans le navigateur et sur Android.
 
 **Validation :** la moto est convaincante en conduite et le joueur garde un contrôle prévisible sur téléphone.
 
@@ -318,8 +318,8 @@ Les cases ci-dessous indiquent l'état réel du projet. Elles ne doivent être c
 | B — Rendu graphique | À faire | Scène pilote validée visuellement et techniquement |
 | C — Personnages | En cours | Chargeur GLB/GLTF préparé et direction artistique détaillée ; modèles locaux réels, animations et tests restent à réaliser |
 | D — Moto et véhicules | En cours | Trois GLB (moto, berline, SUV) présents et déclarés dans le manifeste ; validation en scène, roues, conduite, collisions et Android encore à effectuer |
-| E — Ville de Cotonou | À faire | Environnement local cohérent et vérifié |
-| F — Vie urbaine | À faire | Piétons, circulation et passagers proches fonctionnels |
+| E — Ville de Cotonou | En cours | Routes, quartiers, commerces et lieux urbains locaux cohérents ; vérification géographique à poursuivre |
+| F — Vie urbaine | En cours | Piétons, circulation, pivots des véhicules et passagers proches validés en situation |
 | G — Gameplay zémidjan | À faire | Course complète et paiement testés |
 | H — Immersion | À faire | Caméra, météo, jour/nuit et sons testés |
 | I — Interface Android | À faire | Commandes tactiles paysage validées |
@@ -336,6 +336,8 @@ Ajouter une entrée à chaque étape importante :
 | 2026-12-12 | Personnages humains | Ajout du chargeur GLB/GLTF optionnel, du manifeste, du guide d'assets et de la spécification artistique Cotonou (visages, vêtements, silhouettes, animations et contraintes Android) | Documentation enregistrée ; aucun modèle GLB local réel intégré ; test navigateur/Android non effectué |
 | 2026-12-12 | Véhicules GLB | Téléversement de la moto, de la berline et du SUV ; manifeste renseigné ; chargeur corrigé pour réutiliser les pivots de roues déjà présents dans les GLB | Présence GitHub, dimensions prétraitées et hiérarchies/pivots vérifiés ; tests navigateur/Android et conduite non effectués |
 | 2026-12-12 | Animation véhicules | Correction de `aiPose()` : les motos de circulation appellent `updateBike()` avec la vitesse pour animer les pivots GLB ; manifeste et état de validation actualisés | Sources et `index.html` synchronisés ; déploiement Render du commit `baa10f101907b1d21be5495dc24657c32074c48f` confirmé `live` ; test visuel et Android restant à faire |
+| 2026-12-12 | Circulation et roues GLB | Éloignement des véhicules au démarrage, espacement sur une même voie, conservation des rotations de base et mise à jour des références de roues après chargement asynchrone des GLB | Modifications poussées dans `src/p5.js` ; `index.html` resynchronisé ; validation visuelle et Android à refaire |
+| 2026-12-12 | Ville de Cotonou — commerces | Ajout d'enseignes de boutiques en français : alimentation, pharmacie, coiffure, couture, atelier, téléphonie, maquis, quincaillerie et boutique | `src/p3.js` modifié et `index.html` resynchronisé ; rendu sur appareil à vérifier |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
