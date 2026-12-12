@@ -71,14 +71,14 @@ function makeHuman(o){
    Un modèle n'est activé que s'il possède une animation de marche exploitable.
 */
 let HUMAN_ASSET_MANIFEST=null,HUMAN_GLTF_LOADER=null;
-const HUMAN_GLTF_CACHE=new Map(),HUMAN_GLTF_PENDING=new Map();
+const HUMAN_GLTF_CACHE=new Map(),HUMAN_GLTF_PENDING=new Map(),HUMAN_ASSET_WAITING=[];
 let HUMAN_ASSET_MANIFEST_READY=false;
 function initHumanAssetSystem(){
   if(!T.GLTFLoader)return;
   HUMAN_GLTF_LOADER=new T.GLTFLoader();
   fetch('assets/characters/manifest.json').then(r=>{if(!r.ok)throw new Error('manifest HTTP '+r.status);return r.json();})
-    .then(data=>{HUMAN_ASSET_MANIFEST=data;HUMAN_ASSET_MANIFEST_READY=true;})
-    .catch(()=>{HUMAN_ASSET_MANIFEST_READY=true;});
+    .then(data=>{HUMAN_ASSET_MANIFEST=data;HUMAN_ASSET_MANIFEST_READY=true;const queue=HUMAN_ASSET_WAITING.splice(0);queue.forEach(item=>attachHumanAsset(item.H,item.kind));})
+    .catch(()=>{HUMAN_ASSET_MANIFEST_READY=true;HUMAN_ASSET_WAITING.length=0;});
 }
 initHumanAssetSystem();
 function humanAssetPath(kind){
@@ -95,7 +95,8 @@ function loadHumanGLTF(path){
   HUMAN_GLTF_PENDING.set(path,task);return task;
 }
 function attachHumanAsset(H,kind){
-  if(!HUMAN_GLTF_LOADER||!HUMAN_ASSET_MANIFEST_READY)return;
+  if(!HUMAN_GLTF_LOADER)return;
+  if(!HUMAN_ASSET_MANIFEST_READY){HUMAN_ASSET_WAITING.push({H,kind});return;}
   const path=humanAssetPath(kind);if(!path)return;
   loadHumanGLTF(path).then(gltf=>{
     if(!T.SkeletonUtils||!T.SkeletonUtils.clone)return;
@@ -120,8 +121,9 @@ function attachHumanAsset(H,kind){
     setHumanAssetMotion(H,false);
   }).catch(()=>{/* Le personnage procédural reste visible en cas d'échec de chargement. */});
 }
+function setHumanAssetVisibility(H,enabled){const a=H&&H._humanAsset;if(!a)return;a.model.visible=enabled;a.previous.forEach(child=>{child.visible=!enabled;});}
 function setHumanAssetMotion(H,moving){
-  const a=H&&H._humanAsset;if(!a)return;
+  const a=H&&H._humanAsset;if(!a)return;setHumanAssetVisibility(H,true);
   const next=moving?'walk':'idle';
   if(a.current===next){a.mixer.update(1/60);return;}
   if(a.current==='walk')a.walk.fadeOut(.18);
@@ -142,6 +144,7 @@ function walkPose(H,ph,amp,armAmp){if(H._humanAsset){setHumanAssetMotion(H,amp>.
 function flailPose(H,t){fk(H,Math.sin(t*7)*1.1,Math.sin(t*7+2)*1.1,Math.sin(t*6)*1.8,Math.sin(t*6+1.7)*1.8,.6,.6);}
 const rh=V(0,0,0),rp=V(0,0,0),rs=V(0,0,0),re=V(0,0,0),rw=V(0,0,0),rk=V(0,0,0),rf=V(0,0,0),pole=V(0,0,0);
 function ridePose(H,feet,hands,lean){ // cibles dans le repère de H.g
+  if(H._humanAsset)setHumanAssetVisibility(H,false);
   H.torsoG.rotation.x=lean;
   for(let i=0;i<2;i++){const s=i?1:-1;rh.set(s*.1,.93,0);pole.set(s*.35,0,1);ik(rh,.45,.44,feet[i],pole,rk,rf);applyLeg(H,i,rh,rk,rf);
     rs.set(s*.205,.55,0).applyAxisAngle(_ax,lean).add(H.torsoG.position);pole.set(s*.6,-1,-.3);ik(rs,.32,.3,hands[i],pole,re,rw);applyArm(H,i,rs,re,rw);}}
