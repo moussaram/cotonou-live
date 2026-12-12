@@ -89,6 +89,8 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 
 ### Chantier D — Moto du joueur et véhicules
 
+<badge>En cours</badge>
+
 - [ ] Intégrer une moto-taxi détaillée adaptée au contexte local.
 - [ ] Améliorer les roues, pneus, guidon, selle, rétroviseurs, phares, clignotants et détails mécaniques.
 - [ ] Améliorer le modèle du conducteur sur la moto et ses points de contact.
@@ -97,6 +99,8 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 - [ ] Ajouter des animations et effets cohérents : roues, direction, freinage, éclairage.
 - [ ] Améliorer progressivement les voitures, tricycles, bus et camions.
 - [ ] Définir des collisions fiables et éviter les blocages injustifiés.
+
+**Spécification ajoutée :** `assets/vehicles/VEHICLE_SPEC.md` décrit les modèles, les points techniques, les animations, les contraintes d'intégration et les vérifications requises. Les modèles procéduraux restent actifs ; aucun GLB de véhicule réel n'est encore intégré.
 
 **Validation :** la moto est convaincante en conduite et le joueur garde un contrôle prévisible sur téléphone.
 
