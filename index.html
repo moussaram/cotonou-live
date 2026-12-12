@@ -755,7 +755,7 @@ function buildStreetFurniture(b,sp){
 
 /* lieux spéciaux */
 lm.textContent='Lieux emblématiques';
-const SPECIAL={'0,-3':'plaza','2,-2':'stadium','-2,1':'market','1,1':'station','-2,-1':'park','1,-2':'school','-1,-2':'admin','-3,2':'souvenir','2,2':'bulgarie','-3,-1':'independence','2,0':'lenine','1,-3':'bioguera'};
+const SPECIAL={'0,-3':'plaza','2,-2':'stadium','-2,1':'market','1,1':'station','-2,-1':'park','1,-2':'school','-1,-2':'admin','-1,-1':'cathedral','-3,2':'souvenir','2,2':'bulgarie','-3,-1':'independence','2,0':'lenine','1,-3':'bioguera'};
 const stationC={x:135,z:135},statueC={x:45,z:-228};
 const bronze=S(0x9a6a30,.42,.85);
 
@@ -936,6 +936,47 @@ function buildPlaza(b){
  for(let i=0;i<8;i++){const a=i*Math.PI/4,px=x+Math.cos(a)*34,pz=z+Math.sin(a)*34;civicLamp(px,pz);}
  const sign=label('ESPLANADE DE L AMAZONE','#08704b');sign.scale.set(24,6,1);sign.position.set(x,14,z+31);scene.add(sign);
 }
+function buildCathedral(b){
+  const x=b.cx,z=b.cz;
+  const cream=new T.MeshStandardMaterial({color:0xf0e7d8,roughness:.88});
+  const red=new T.MeshStandardMaterial({color:0x9e3034,roughness:.82});
+  const roofChurch=new T.MeshStandardMaterial({color:0x713c35,roughness:.9});
+  const glass=new T.MeshStandardMaterial({color:0x587f8b,roughness:.3,metalness:.08});
+  const dark=new T.MeshStandardMaterial({color:0x382b27,roughness:.92});
+  mesh(new T.PlaneGeometry(72,72).rotateX(-Math.PI/2),civicStone,x,.34,z,scene,true);
+  const profile=new T.Shape();profile.moveTo(-13,0);profile.lineTo(13,0);profile.lineTo(13,11);profile.lineTo(0,18);profile.lineTo(-13,11);profile.closePath();
+  const nave=new T.ExtrudeGeometry(profile,{depth:17,bevelEnabled:false,curveSegments:2});nave.translate(x,.35,z-8.5);
+  const naveMesh=new T.Mesh(nave,cream);naveMesh.castShadow=true;naveMesh.receiveShadow=true;scene.add(naveMesh);
+  for(let i=-5;i<=5;i++){const stripe=new T.Mesh(BG(.82,10.8,.075),red);stripe.position.set(x+i*2.25,5.75,z+8.57);stripe.castShadow=true;scene.add(stripe);}
+  const door=new T.Mesh(BG(3.1,5.2,.18),dark);door.position.set(x,2.95,z+8.68);scene.add(door);
+  const doorFrame=new T.Mesh(BG(3.8,.28,.25),red);doorFrame.position.set(x,5.65,z+8.7);scene.add(doorFrame);
+  const roseOuter=new T.Mesh(new T.CylinderGeometry(1.65,1.65,.22,32),red);roseOuter.rotation.x=Math.PI/2;roseOuter.position.set(x,13.15,z+8.72);scene.add(roseOuter);
+  const roseInner=new T.Mesh(new T.CircleGeometry(1.25,32),glass);roseInner.position.set(x,13.15,z+8.86);scene.add(roseInner);
+  for(const sx of [-1,1]){
+    const tx=x+sx*11.2,tz=z+8.1;
+    mesh(BG(4.4,14.2,4.5),cream,tx,7.45,tz,scene,true);
+    for(let k=-1;k<=1;k++)mesh(BG(.72,12.4,.055),red,tx+k*1.35,7.45,tz+2.28,scene,true);
+    mesh(BG(4.8,.65,4.9),red,tx,14.65,tz,scene,true);
+    mesh(new T.ConeGeometry(2.75,4.1,4),roofChurch,tx,17,tz,scene,true);
+    mesh(CG(.09,.11,2.6,8),red,tx,20.1,tz,scene,true);
+    mesh(BG(1.15,.12,.12),red,tx,20.25,tz,scene,true);
+    mesh(BG(1.15,2.2,.08),glass,tx,8.7,tz+2.31,scene,true);
+  }
+  for(const side of [-1,1])for(let i=0;i<4;i++){
+    const wz=z-5.5+i*3.7,wx=x+side*13.08;
+    mesh(BG(.12,3.2,1.25),red,wx,7.1,wz,scene,true);
+    mesh(BG(.16,2.45,.82),glass,wx+side*.09,7.1,wz,scene,true);
+  }
+  mesh(BG(34,.22,8),civicStone,x,.48,z+15,scene,true);
+  for(let i=-2;i<=2;i++)mesh(BG(6,.16,1.1),cream,x+i*7,.56,z+19,scene,true);
+  for(const side of [-1,1]){
+    const fx=x+side*25;mesh(BG(.35,1.25,48),civicGranite,fx,.95,z,scene,true);
+    for(let k=-5;k<=5;k++)mesh(CG(.09,.11,1.5,6),civicGranite,fx,.95,z+k*4.5,scene,true);
+    addTree(fx+side*3,z-12,.8);addTree(fx+side*3,z+12,.8);
+  }
+  const sign=label('CATHÉDRALE NOTRE-DAME','#9e3034');sign.scale.set(25,6.25,1);sign.position.set(x,22,z+24);scene.add(sign);
+  addCol({x0:x-14,x1:x+14,z0:z-9,z1:z+11});
+}
 function buildStadium(b){
   const t=ctex(256,256,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#2f8a35':'#37993d';g.fillRect(0,i*32,w,32);}g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(14,14,w-28,h-28);g.beginPath();g.moveTo(14,h/2);g.lineTo(w-14,h/2);g.stroke();g.beginPath();g.arc(w/2,h/2,30,0,7);g.stroke();noise(g,w,h,3000,.04,.14,2);},{rep:false});
   mesh(new T.PlaneGeometry(56,56).rotateX(-Math.PI/2),L(0xffffff,{map:t}),b.cx,.32,b.cz,scene,true);
@@ -1026,7 +1067,7 @@ function buildAdmin(b){
 }
 
 for(const b of blocks){const sp=SPECIAL[b.key];
-  if(sp==='plaza')buildPlaza(b);else if(sp==='bioguera')buildBioGuera(b);else if(sp==='souvenir'||sp==='bulgarie'||sp==='independence'||sp==='lenine')buildCivicSquare(b,sp);else if(sp==='stadium')buildStadium(b);else if(sp==='market')buildMarket(b);else if(sp==='station')buildStation(b);else if(sp==='park')buildPark(b);else if(sp==='school')buildSchool(b);else if(sp==='admin')buildAdmin(b);else genBlock(b);
+  if(sp==='plaza')buildPlaza(b);else if(sp==='bioguera')buildBioGuera(b);else if(sp==='cathedral')buildCathedral(b);else if(sp==='souvenir'||sp==='bulgarie'||sp==='independence'||sp==='lenine')buildCivicSquare(b,sp);else if(sp==='stadium')buildStadium(b);else if(sp==='market')buildMarket(b);else if(sp==='station')buildStation(b);else if(sp==='park')buildPark(b);else if(sp==='school')buildSchool(b);else if(sp==='admin')buildAdmin(b);else genBlock(b);
   edgeLamps(b);if(sp!=='stadium'&&sp!=='bioguera')edgeTrees(b,sp==='plaza'||sp==='souvenir'||sp==='bulgarie'||sp==='independence'||sp==='lenine'?.75:.4);}
 buildMonument(14,14);
 for(let x=-280;x<=280;x+=22)addPalm(x+R(-4,4),-286+R(-3,3),R(1,1.3));
@@ -1086,7 +1127,7 @@ function updateTL(){const sx=lightState('x'),sz=lightState('z'),key=sx+sz;if(key
   for(let i=0;i<tlLamps.count;i+=2){tlLamps.setColorAt(i,LC[sx]);tlLamps.setColorAt(i+1,LC[sz]);}tlLamps.instanceColor.needsUpdate=true;}
 
 /* panneaux des lieux */
-const LM=[{n:'Place de l’Amazone',x:40,z:-195},{n:'Marché Dantokpa',x:-135,z:12},{n:"Stade de l'Amitié",x:225,z:-98},{n:'Étoile Rouge',x:14,z:14},{n:'Plage de Fidjrossè',x:-80,z:-292},{n:'Carrefour Bio Guéra - Erevan',x:135,z:-225},{n:'Place du Souvenir',x:-225,z:225},{n:'Place Bulgarie',x:225,z:225},{n:'Place de l’Indépendance',x:-225,z:-45},{n:'Place Lénine',x:225,z:45},{n:'Jardin des Flamboyants',x:-135,z:-45},{n:'École primaire',x:97,z:-130},{n:'Zone ministérielle',x:-45,z:-97}];
+const LM=[{n:'Place de l’Amazone',x:40,z:-195},{n:'Marché Dantokpa',x:-135,z:135},{n:"Stade de l'Amitié",x:225,z:-98},{n:'Étoile Rouge',x:14,z:14},{n:'Plage de Fidjrossè',x:-80,z:-292},{n:'Carrefour Bio Guéra - Erevan',x:135,z:-225},{n:'Place du Souvenir',x:-225,z:225},{n:'Place Bulgarie',x:225,z:225},{n:'Place de l’Indépendance',x:-225,z:-45},{n:'Place Lénine',x:225,z:45},{n:'Jardin des Flamboyants',x:-135,z:-45},{n:'École primaire',x:97,z:-130},{n:'Zone ministérielle',x:-45,z:-97}];
 function label(text,bg){const t=ctex(512,128,(g,w,h)=>{g.fillStyle=bg||'#0a6b45';rr(g,4,4,w-8,h-8,22);g.fill();g.strokeStyle='#fcd116';g.lineWidth=5;g.stroke();g.fillStyle='#fff';let fs=58;g.font='bold '+fs+'px Arial,sans-serif';while(g.measureText(text).width>w-50&&fs>20){fs-=3;g.font='bold '+fs+'px Arial,sans-serif';}g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+3);},{rep:false});
   const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true}));s.scale.set(17,4.25,1);return s;}
 for(const l of LM){const s=label(l.n);s.position.set(l.x,11.5,l.z);scene.add(s);mesh(CG(.12,.12,10,5),L(0xdddddd),l.x,5.3,l.z);}
