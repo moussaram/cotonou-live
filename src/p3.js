@@ -714,7 +714,7 @@ lm.textContent='Végétation';
  const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(wires,3));scene.add(new T.LineSegments(wg,new T.LineBasicMaterial({color:0x15110e})));}
 
 /* réverbères */
-const lampMat=new T.MeshBasicMaterial({color:0x6a645c});let lampGlow;
+const lampMat=new T.MeshStandardMaterial({color:0x6a645c,emissive:0xffbd70,emissiveIntensity:0,roughness:.32,metalness:.12});let lampGlow;
 {const dummy=new T.Object3D(),poles=new T.InstancedMesh(new T.CylinderGeometry(.12,.17,9,8),S(0x8a8f94,.5,.6),lampPos.length),heads=new T.InstancedMesh(new T.SphereGeometry(.42,10,8),lampMat,lampPos.length),gp=[];
  lampPos.forEach(([x,z,sx,sz],i)=>{dummy.rotation.set(0,0,0);dummy.position.set(x,4.8,z);dummy.updateMatrix();poles.setMatrixAt(i,dummy.matrix);dummy.position.set(x+sx*1.1,9.3,z+sz*1.1);dummy.updateMatrix();heads.setMatrixAt(i,dummy.matrix);addCirc(x,z,.3);gp.push(x+sx*1.1,9.2,z+sz*1.1);});
  poles.castShadow=true;scene.add(poles,heads);
