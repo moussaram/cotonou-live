@@ -1,0 +1,350 @@
+# COTONOU LiVe — Feuille de route officielle
+
+> Document de référence du développement. Cette feuille de route décrit la direction du projet, les chantiers à réaliser, leur ordre de priorité et les critères qui permettront de valider chaque étape. Elle doit être mise à jour au fur et à mesure du travail réel.
+
+## 1. Vision et objectif final
+
+Créer **COTONOU LiVe**, un jeu de simulation de vie urbaine en 3D sur Android et navigateur, dans lequel le joueur incarne un conducteur de taxi-moto (zémidjan) qui travaille et circule dans une représentation immersive de Cotonou, au Bénin.
+
+L'objectif est de donner au joueur l'impression de parcourir une ville vivante et crédible, avec des rues, des quartiers, des habitants, des commerces, des véhicules et des ambiances inspirés de Cotonou. Le jeu doit être agréable à conduire, visuellement détaillé, stable sur téléphone et construit progressivement à partir du code existant.
+
+### Expérience recherchée
+
+- Jeu jouable en priorité sur Android, en orientation paysage.
+- Monde urbain 3D immersif, avec une caméra de conduite et des vues alternatives.
+- Conduite d'une moto-taxi avec accélération, freinage, direction, équilibre, suspensions et collisions cohérentes.
+- Passagers visibles dans l'environnement, qui peuvent être repérés à proximité du joueur.
+- Le joueur s'arrête près d'un passager, accepte une course, le transporte jusqu'à sa destination et reçoit son paiement en FCFA.
+- Circulation crédible : motos, voitures, tricycles, bus, camions et piétons.
+- Quartiers, routes, bâtiments, végétation, marchés, lieux publics, plage et bord de mer inspirés de Cotonou.
+- Ambiance évolutive : matin, journée, coucher de soleil, nuit, éclairage des rues, phares et météo.
+- Progression claire : argent du joueur, état de la moto, réputation, courses et objectifs.
+- Qualité graphique élevée, tout en conservant des performances adaptées aux téléphones Android.
+
+## 2. Décisions techniques validées
+
+| Sujet | Décision |
+| --- | --- |
+| Projet de départ | Conserver le dépôt et le jeu existants |
+| Moteur 3D | Garder Three.js |
+| Technologie | HTML, CSS et JavaScript |
+| Méthode de développement | Code avec ChatGPT/Codex, sans exiger l'utilisation manuelle de Blender ou Maya |
+| Niveau graphique visé | Élevé, avec recherche de réalisme |
+| Plateforme prioritaire | Android, orientation paysage |
+| Formats d'assets 3D | GLB/GLTF lorsque des modèles externes sont nécessaires |
+
+### Principe important sur les modèles 3D
+
+Le code peut charger, placer, animer et optimiser des modèles 3D, mais des personnages ou véhicules très réalistes ne doivent pas être fabriqués uniquement avec des sphères, cylindres et formes primitives. Pour atteindre le niveau visuel souhaité, le projet devra intégrer des modèles GLB/GLTF et des animations de qualité, obtenus ou générés légalement. Chaque ressource devra avoir une licence vérifiée et ses crédits documentés.
+
+La méthode retenue reste une méthode pilotée par le code : les scripts peuvent automatiser le téléchargement autorisé, le rangement, le chargement et l'intégration des ressources. Aucun logiciel de modélisation manuel n'est imposé.
+
+## 3. État de départ et précautions
+
+Le dépôt utilise actuellement HTML, CSS, JavaScript et Three.js r128. Le jeu possède déjà une base jouable et plusieurs systèmes : environnement urbain, conduite, circulation, personnages, activités de zémidjan, interface, ambiance et commandes tactiles.
+
+Le code comporte une version assemblée dans `index.html` et des modules dans `src/`. La reconstruction documentée utilise `src/p1.html`, `src/p2.js`, `src/p3.js`, `src/p4.js` et `src/p5.js`. `src/p5.v3.js` est une variante séparée : elle ne doit pas être concaténée avec `src/p5.js` sans décision et vérification préalables.
+
+Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions et respecter leur licence. Les textures et modèles externes doivent être vérifiés individuellement.
+
+**Règle de sécurité du projet :** ne jamais supprimer ou remplacer une fonctionnalité existante sans avoir compris son rôle, sauvegardé l'état initial et vérifié l'impact. Ne pas réécrire tout le jeu d'un seul coup.
+
+## 4. Les grands chantiers
+
+### Chantier A — Audit, sauvegarde et base stable
+
+- [ ] Examiner l'ensemble du dépôt et identifier les responsabilités de chaque fichier.
+- [ ] Comparer la version assemblée `index.html` avec les modules sources.
+- [ ] Identifier les doublons, variantes, fonctions fragiles et dépendances CDN.
+- [ ] Établir une sauvegarde ou une branche de travail avant les changements importants.
+- [ ] Définir une procédure reproductible pour reconstruire le jeu.
+- [ ] Vérifier le démarrage, les commandes, la conduite, les collisions, les missions et l'interface.
+- [ ] Établir un état de référence des performances sur téléphone.
+
+**Validation :** le jeu de départ est compris, lançable et sauvegardé. Les fonctionnalités existantes sont répertoriées et les risques sont connus.
+
+### Chantier B — Rendu graphique et éclairage
+
+- [ ] Examiner le renderer, les ombres, les matériaux, les textures et les réglages de qualité.
+- [ ] Améliorer progressivement les matériaux PBR : asphalte, terre, béton, pavés, façades et végétation.
+- [ ] Améliorer l'éclairage naturel et l'exposition de la scène.
+- [ ] Ajouter des ombres cohérentes, sans surcharger les téléphones.
+- [ ] Améliorer le brouillard, la profondeur, les reflets et l'atmosphère.
+- [ ] Préparer des profils de qualité : élevé, équilibré et économique.
+- [ ] Vérifier le rendu en plein jour, au coucher du soleil et la nuit.
+
+**Validation :** une scène représentative paraît nettement plus crédible, reste lisible et fonctionne sur les appareils cibles.
+
+### Chantier C — Personnage joueur et personnages humains
+
+- [ ] Trouver ou produire des modèles humains 3D détaillés et légalement utilisables.
+- [ ] Intégrer les personnages au format GLB/GLTF.
+- [ ] Ajouter les animations nécessaires : marche, attente, course, montée et descente de moto, conduite et réactions.
+- [ ] Adapter les vêtements et silhouettes à l'environnement béninois et aux usages urbains locaux, sans caricature.
+- [ ] Améliorer les proportions, les visages, les mains, les postures et les mouvements.
+- [ ] Ajouter plusieurs apparences pour éviter la répétition des habitants.
+- [ ] Prévoir le niveau de détail (LOD) et la désactivation des animations hors champ.
+
+**Validation :** le conducteur et les passants ont une apparence et des mouvements crédibles à la distance normale de jeu, avec un coût graphique maîtrisé.
+
+### Chantier D — Moto du joueur et véhicules
+
+- [ ] Intégrer une moto-taxi détaillée adaptée au contexte local.
+- [ ] Améliorer les roues, pneus, guidon, selle, rétroviseurs, phares, clignotants et détails mécaniques.
+- [ ] Améliorer le modèle du conducteur sur la moto et ses points de contact.
+- [ ] Vérifier la sensation de poids, l'accélération, le freinage et les suspensions.
+- [ ] Améliorer l'équilibre de la moto et le comportement en virage.
+- [ ] Ajouter des animations et effets cohérents : roues, direction, freinage, éclairage.
+- [ ] Améliorer progressivement les voitures, tricycles, bus et camions.
+- [ ] Définir des collisions fiables et éviter les blocages injustifiés.
+
+**Validation :** la moto est convaincante en conduite et le joueur garde un contrôle prévisible sur téléphone.
+
+### Chantier E — Ville de Cotonou et environnement
+
+- [ ] Conserver et vérifier le réseau routier issu d'OpenStreetMap.
+- [ ] Vérifier la cohérence des routes, intersections, sens de circulation et connexions.
+- [ ] Construire des bâtiments plus détaillés et variés, avec une architecture inspirée des quartiers de Cotonou.
+- [ ] Ajouter des éléments urbains reconnaissables : boutiques, enseignes, murs, clôtures, poteaux, panneaux, marchés et arrêts.
+- [ ] Améliorer les trottoirs, bordures, sols, caniveaux et accotements.
+- [ ] Améliorer les arbres, plantes, palmiers et végétation.
+- [ ] Développer les zones de plage et le bord de mer.
+- [ ] Organiser la ville en zones/quartiers chargés progressivement.
+- [ ] Éviter les répétitions trop visibles des bâtiments et accessoires.
+
+**Validation :** les lieux et les ambiances évoquent réellement Cotonou, et les déplacements entre les zones restent cohérents.
+
+### Chantier F — Vie urbaine et intelligence des habitants
+
+- [ ] Ajouter des piétons qui marchent, attendent, traversent et s'arrêtent de manière crédible.
+- [ ] Faire circuler les véhicules selon des trajectoires cohérentes.
+- [ ] Améliorer les feux, priorités, intersections et réactions au trafic.
+- [ ] Ajouter des comportements simples aux habitants et aux véhicules.
+- [ ] Faire apparaître les passagers potentiels physiquement au bord de la route.
+- [ ] Limiter la détection des passagers à une zone proche du joueur.
+- [ ] Afficher une proposition de course uniquement quand le joueur est suffisamment proche et peut réellement interagir.
+- [ ] Ne pas générer de missions de passagers distants ou d'appels qui remplacent l'observation du monde.
+- [ ] Éviter les apparitions soudaines visibles et les déplacements irréalistes.
+
+**Validation :** le monde paraît vivant et les passagers sont rencontrés dans l'environnement, à proximité du joueur.
+
+### Chantier G — Gameplay zémidjan et économie
+
+- [ ] Vérifier le cycle complet : repérer, approcher, s'arrêter, proposer/valider, transporter et déposer le client.
+- [ ] Vérifier les destinations et le guidage jusqu'au point d'arrivée.
+- [ ] Améliorer la négociation du tarif et rendre les règles compréhensibles.
+- [ ] Vérifier que les paiements sont correctement ajoutés au portefeuille en FCFA.
+- [ ] Améliorer le suivi des courses et le journal d'activité.
+- [ ] Relier la progression à des objectifs compréhensibles.
+- [ ] Vérifier l'état de la moto et les conséquences éventuelles de son usure.
+- [ ] Préserver un gameplay simple, utile et agréable, sans ajouter des indicateurs inutiles.
+
+**Indicateurs de gameplay prioritaires :** équilibre/état de la moto et solde d'argent du joueur. Les autres éléments d'interface doivent aider à jouer, pas encombrer l'écran.
+
+**Validation :** une course complète peut être réalisée sans bug, du premier contact avec le passager jusqu'au paiement.
+
+### Chantier H — Caméra, immersion et ambiance
+
+- [ ] Améliorer la caméra principale de conduite.
+- [ ] Garder des angles alternatifs et un zoom utilisable.
+- [ ] Assurer une caméra stable qui ne traverse pas les bâtiments ou le sol.
+- [ ] Améliorer le cycle jour/nuit.
+- [ ] Rendre les phares et éclairages visibles la nuit.
+- [ ] Améliorer la pluie, les surfaces mouillées et les ambiances météo.
+- [ ] Ajouter ou améliorer les sons de moto, circulation, klaxon, environnement et interactions.
+- [ ] Prévoir des transitions naturelles entre les ambiances.
+
+**Validation :** le joueur ressent la vitesse, l'espace, l'heure et l'atmosphère de la ville sans gêne visuelle ou sonore.
+
+### Chantier I — Interface et expérience Android
+
+- [ ] Vérifier l'interface en orientation paysage sur différentes tailles d'écran.
+- [ ] Rendre les commandes tactiles confortables et réactives.
+- [ ] Vérifier le joystick, accélérateur, frein, klaxon, caméra et zoom.
+- [ ] Garder les informations essentielles lisibles : argent, état de la moto, vitesse et course.
+- [ ] Éviter les éléments qui masquent la route.
+- [ ] Vérifier les menus, les fenêtres de dialogue et les retours d'interaction.
+- [ ] Tester les changements de focus, les pauses, le retour au jeu et les rotations d'écran.
+- [ ] Vérifier la sauvegarde et la restauration de la progression si elles sont présentes.
+
+**Validation :** l'expérience est entièrement jouable au tactile en paysage, sans dépendre d'un clavier.
+
+### Chantier J — Optimisation et stabilité
+
+- [ ] Mesurer les performances avant et après chaque amélioration graphique.
+- [ ] Utiliser InstancedMesh pour les objets répétés lorsque pertinent.
+- [ ] Mettre en place le frustum culling et des niveaux de détail (LOD).
+- [ ] Charger les quartiers et ressources progressivement.
+- [ ] Réduire les appels de rendu et les matériaux coûteux.
+- [ ] Compresser les textures et modèles 3D lorsque possible.
+- [ ] Libérer les ressources GPU et mémoire qui ne sont plus utilisées.
+- [ ] Adapter la résolution et les ombres au niveau de qualité choisi.
+- [ ] Prévenir les fuites mémoire et les ralentissements au fil du temps.
+- [ ] Tester sur des téléphones modestes et plus puissants.
+
+**Objectif de performance :** viser 30 FPS stables sur les appareils Android compatibles, avec une qualité graphique adaptée à leur capacité. Ne pas promettre ce résultat avant des tests réels.
+
+**Validation :** le jeu reste stable pendant une session prolongée et propose un niveau de qualité adapté aux appareils testés.
+
+### Chantier K — Tests, livraison et maintenance
+
+- [ ] Établir une liste de tests manuels pour chaque système.
+- [ ] Ajouter des tests automatisés là où ils sont pertinents.
+- [ ] Tester les principaux navigateurs et appareils Android.
+- [ ] Tester les performances en ville dense et dans une zone plus légère.
+- [ ] Vérifier les erreurs console, chargements d'assets et problèmes WebGL.
+- [ ] Vérifier les licences, crédits et sources des ressources.
+- [ ] Documenter les changements importants.
+- [ ] Préparer une version stable et une procédure de retour arrière.
+- [ ] Mettre à jour ce document à chaque chantier terminé ou réorganisé.
+
+**Validation :** chaque version publiée dispose d'un état connu, de tests effectués et d'une liste claire des limites restantes.
+
+## 5. Ordre d'exécution recommandé
+
+Les chantiers sont interdépendants. L'ordre ci-dessous évite de construire toute la ville sur une base graphique ou technique instable.
+
+| Étape | Travail principal | Résultat attendu |
+| --- | --- | --- |
+| 1 | Audit et sauvegarde | Base stable et connue |
+| 2 | Prototype graphique limité | Une petite scène de référence convaincante |
+| 3 | Personnage et moto | Duo conducteur/moto de qualité |
+| 4 | Matériaux et bâtiments | Environnement de référence amélioré |
+| 5 | Passants et circulation | Scène vivante |
+| 6 | Passagers et course complète | Boucle de gameplay validée |
+| 7 | Extension de la ville | Plus de quartiers et de diversité |
+| 8 | Jour/nuit, météo, sons et caméra | Immersion renforcée |
+| 9 | Optimisation Android | Performance et stabilité |
+| 10 | Tests finaux et livraison | Version stable |
+
+## 6. Première livraison visuelle : la scène pilote
+
+Avant de transformer toute la carte, réaliser une petite scène jouable qui servira de référence pour la qualité finale.
+
+Elle doit contenir :
+
+- Une portion de route inspirée de Cotonou.
+- Une moto-taxi détaillée.
+- Un conducteur avec une posture de conduite crédible.
+- Quelques bâtiments et façades locales.
+- Des arbres et éléments de rue.
+- Quelques passants animés.
+- Un éclairage naturel convaincant.
+- Une caméra de conduite fluide.
+- Les commandes et le comportement de moto déjà fonctionnels.
+
+**Critère de décision :** ne généraliser les nouveaux modèles et réglages à toute la ville qu'après validation visuelle, technique et sur Android de cette scène pilote.
+
+## 7. Architecture cible à atteindre progressivement
+
+Cette organisation est une cible de refactorisation, pas une obligation de déplacer immédiatement tous les fichiers. Le code existant doit continuer à fonctionner pendant la transition.
+
+```text
+COTONOU-LIVE/
+├── index.html
+├── style.css
+├── README.md
+├── ROADMAP.md
+├── src/
+│   ├── main.js
+│   ├── engine/
+│   │   ├── renderer.js
+│   │   ├── lighting.js
+│   │   ├── camera.js
+│   │   └── performance.js
+│   ├── world/
+│   │   ├── roads.js
+│   │   ├── buildings.js
+│   │   ├── vegetation.js
+│   │   └── environment.js
+│   ├── characters/
+│   │   ├── human-loader.js
+│   │   ├── animations.js
+│   │   └── pedestrians.js
+│   ├── vehicles/
+│   │   ├── motorcycle.js
+│   │   ├── cars.js
+│   │   └── traffic.js
+│   ├── gameplay/
+│   │   ├── player.js
+│   │   ├── passengers.js
+│   │   ├── missions.js
+│   │   └── economy.js
+│   └── systems/
+│       ├── collisions.js
+│       ├── weather.js
+│       ├── day-night.js
+│       └── audio.js
+├── assets/
+│   ├── characters/
+│   ├── motorcycles/
+│   ├── vehicles/
+│   ├── buildings/
+│   ├── textures/
+│   ├── animations/
+│   ├── sounds/
+│   └── data/
+└── tools/
+```
+
+## 8. Règles obligatoires pour chaque intervention de développement
+
+1. Lire le code concerné avant de le modifier.
+2. Comprendre les dépendances entre `index.html` et les modules sources.
+3. Préserver les fonctionnalités existantes, sauf décision motivée et validée.
+4. Faire des changements progressifs et faciles à vérifier.
+5. Ne pas reconstruire le jeu de zéro.
+6. Ne pas remplacer les vraies routes de Cotonou par une carte fictive.
+7. Ne pas créer de passagers distants : ils doivent être présents dans le monde proche du joueur.
+8. Ne pas utiliser des primitives comme solution finale pour les éléments qui doivent être réalistes.
+9. Vérifier la licence de chaque modèle, texture, animation, son ou autre ressource.
+10. Ne pas migrer Three.js d'une version à une autre en une seule opération risquée. Toute migration doit être justifiée, progressive et testée.
+11. Tester les changements sur ordinateur puis sur Android lorsque cela est possible.
+12. Mesurer les performances avant de conclure qu'une optimisation est réussie.
+13. Ne jamais déclarer un chantier terminé sans avoir vérifié ses critères de validation.
+14. Mettre à jour ce document après chaque étape réellement accomplie.
+
+## 9. Suivi de progression
+
+Les cases ci-dessous indiquent l'état réel du projet. Elles ne doivent être cochées qu'après réalisation et vérification.
+
+| Chantier | Statut | Condition pour le marquer terminé |
+| --- | --- | --- |
+| A — Audit et base stable | À faire | Audit, sauvegarde et tests de référence effectués |
+| B — Rendu graphique | À faire | Scène pilote validée visuellement et techniquement |
+| C — Personnages | À faire | Modèles et animations intégrés et testés |
+| D — Moto et véhicules | À faire | Modèles et conduite validés |
+| E — Ville de Cotonou | À faire | Environnement local cohérent et vérifié |
+| F — Vie urbaine | À faire | Piétons, circulation et passagers proches fonctionnels |
+| G — Gameplay zémidjan | À faire | Course complète et paiement testés |
+| H — Immersion | À faire | Caméra, météo, jour/nuit et sons testés |
+| I — Interface Android | À faire | Commandes tactiles paysage validées |
+| J — Optimisation | À faire | Tests de performance sur appareils réels |
+| K — Livraison | À faire | Procédure de test et version stable documentées |
+
+### Journal des décisions et avancées
+
+Ajouter une entrée à chaque étape importante :
+
+| Date | Chantier | Décision / modification | Vérification |
+| --- | --- | --- | --- |
+| 2026-12-12 | Planification | Feuille de route initiale créée | À suivre |
+
+## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
+
+À chaque nouvelle session de développement :
+
+1. Lire ce fichier `ROADMAP.md` en entier ou la section du chantier en cours.
+2. Examiner l'état réel du dépôt avant de proposer des changements.
+3. Identifier le prochain travail non terminé dans l'ordre de priorité.
+4. Définir un objectif limité et vérifiable pour cette intervention.
+5. Modifier uniquement les fichiers nécessaires.
+6. Exécuter les vérifications disponibles et signaler clairement celles qui n'ont pas pu être faites.
+7. Mettre à jour les cases et le journal uniquement après vérification.
+8. Ne pas passer au chantier suivant si le résultat précédent n'est pas suffisamment stable.
+
+**Instruction de continuité :** cette feuille de route est la référence commune du projet COTONOU LiVe. En cas de divergence entre une ancienne idée et une décision validée plus récente, appliquer la décision la plus récente confirmée par le propriétaire du projet.
+
+---
+
+**Objectif final :** faire de COTONOU LiVe une simulation de zémidjan immersive, réaliste, vivante et agréable à jouer, qui représente Cotonou avec soin et fonctionne correctement sur Android.
