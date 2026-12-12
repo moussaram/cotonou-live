@@ -127,17 +127,22 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 
 ### Chantier F — Vie urbaine et intelligence des habitants
 
-- [ ] Ajouter des piétons qui marchent, attendent, traversent et s'arrêtent de manière crédible.
-- [ ] Faire circuler les véhicules selon des trajectoires cohérentes.
-- [ ] Améliorer les feux, priorités, intersections et réactions au trafic.
-- [ ] Ajouter des comportements simples aux habitants et aux véhicules.
-- [ ] Faire apparaître les passagers potentiels physiquement au bord de la route.
-- [ ] Limiter la détection des passagers à une zone proche du joueur.
-- [ ] Afficher une proposition de course uniquement quand le joueur est suffisamment proche et peut réellement interagir.
-- [ ] Ne pas générer de missions de passagers distants ou d'appels qui remplacent l'observation du monde.
-- [ ] Éviter les apparitions soudaines visibles et les déplacements irréalistes.
+**Statut : En cours.**
 
-**Validation :** le monde paraît vivant et les passagers sont rencontrés dans l'environnement, à proximité du joueur.
+- [x] Piétons qui marchent sur les abords des îlots et marquent des pauses naturelles ; réaction au klaxon conservée.
+- [x] Passants d'ambiance positionnés au bord de la chaussée, qui regardent le joueur proche et lui font signe.
+- [x] Motos, voitures, tricycles, bus et camions en circulation sur le réseau existant.
+- [x] Vitesse du trafic modulée selon la densité locale et les zones : ralentissement autour du marché et du centre, circulation plus fluide en périphérie.
+- [x] Feux tricolores avec alternance des phases et arrêt des véhicules IA au feu rouge.
+- [x] Passagers rencontrés physiquement au bord de la route ; interaction limitée à une proximité réelle.
+- [x] Animation d'embarquement et de débarquement déjà présente et conservée.
+- [x] Désactivation de la génération des demandes de course à distance par téléphone : les offres proviennent des clients visibles dans la rue.
+- [ ] Ajouter de véritables traversées piétonnes sécurisées aux intersections.
+- [ ] Enrichir les réactions des piétons aux véhicules, aux feux et aux événements de rue.
+- [ ] Vérifier les trajectoires, priorités et blocages aux intersections dans le jeu.
+- [ ] Tester la densité, les animations et les performances sur Android.
+
+**Validation :** le monde paraît vivant, les déplacements restent cohérents et les passagers sont rencontrés physiquement dans l'environnement, à proximité du joueur. Les tests visuels et Android restent nécessaires.
 
 ### Chantier G — Gameplay zémidjan et économie
 
@@ -381,6 +386,7 @@ Ajouter une entrée à chaque étape importante :
 | 2026-12-12 | Ville de Cotonou — environnement urbain | Ajout d'un prototype de chenal lagunaire et de deux ponts parallèles dans l'extension orientale ; profils bâtis distincts Ganhi/Akpakpa/Cadjèhoun/Fidjrossè ; marché densifié avec 8 rangées d'étals et parasols ; cours résidentielles avec murs et portails ouverts ; hamacs sous paillotes et deuxième rideau de cocotiers à la plage | `src/p3.js` modifié et syntaxe JavaScript vérifiée ; `index.html` resynchronisé ; géographie réelle, rendu 3D, collisions, passage des véhicules et performances Android non encore testés |
 | 2026-12-12 | Chantier 4 — matériaux PBR | Conversion de l'asphalte, du béton, des toitures et des façades en matériaux PBR avec relief subtil ; tissus wax passés en matériaux PBR rugueux ; eau du chenal branchée sur la texture de mer déjà animée | Modifications src/p3.js et src/p4.js poussées ; index.html resynchronisé ; rendu, éclairage nocturne, ombres et performances Android restent à vérifier |
 | 2026-12-12 | Chantier 4 — éclairage et ombres | Profils nocturnes et minuit assombris ; lampadaires émissifs avec 2 à 4 éclairages locaux proches ; phare moto renforcé ; ombres directionnelles réglées et qualité adaptative | src/p2.js, src/p3.js, src/p5.js et index.html poussés ; tests visuels nocturnes et Android encore en attente |
+| 2026-12-12 | Chantier 5 — vie urbaine | Passants d'attente ajoutés au bord des routes avec regard et gestes d'appel ; pauses naturelles des piétons ; circulation modulée par quartier et densité ; offres de course à distance désactivées pour conserver les rencontres physiques ; feux tricolores et embarquement/débarquement existants conservés | Syntaxe JavaScript vérifiée et index.html synchronisé ; rendu réel, traversées piétonnes, interactions complètes et performances Android à tester |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
