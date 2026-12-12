@@ -11,7 +11,7 @@ function ik(a,l1,l2,t,pole,elbow,hand){_dn.subVectors(t,a);let Ld=_dn.length();c
   elbow.copy(a).addScaledVector(_dn,l1*cosA).addScaledVector(_pl,l1*sinA);hand.copy(a).addScaledVector(_dn,Ld);}
 const camoTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#34506e';g.fillRect(0,0,w,h);for(let i=0;i<90;i++){g.fillStyle=pick(['#27405a','#4a6a8a','#1e3248','#5d7a98']);g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,8+Math.random()*26,6+Math.random()*16,Math.random()*3,0,7);g.fill();}noise(g,w,h,1500,.03,.1,1.5);});
 const SKINS=[0x5b3a29,0x4a2f21,0x6b4630,0x3b2418,0x7a523a];
-const WAXM=WAX.map(t=>new T.MeshLambertMaterial({map:t,side:T.DoubleSide}));
+const WAXM=WAX.map(t=>new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.018,roughness:.9,metalness:0,side:T.DoubleSide}));
 const HANDG=(()=>{const L=[],add=(w,h,d,x,y,z,rz)=>{const g=new T.BoxGeometry(w,h,d);if(rz)g.rotateZ(rz);g.translate(x,y,z);L.push(g);};
   add(.07,.085,.03,0,-.045,0);for(let f=0;f<4;f++)add(.014,.05,.016,-.025+f*.0167,-.115,0);add(.016,.045,.016,.045,-.06,.01,.5);return mergeGeos(L);})();
 function makeHuman(o){
