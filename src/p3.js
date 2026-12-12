@@ -107,6 +107,10 @@ for(let bi=-3;bi<=2;bi++)for(let bj=-3;bj<=2;bj++)blocks.push({bi,bj,cx:(bi+.5)*
 /* bâtiments */
 lm.textContent='Construction des bâtiments';
 const shopMats=SHOP.map(c=>new T.MeshLambertMaterial({map:shopTex(c),vertexColors:true,color:0xffffff}));
+const shopSignMats=['ALIMENTATION','PHARMACIE','COIFFURE','COUTURE','ATELIER','TÉLÉPHONIE','MAQUIS','QUINCAILLERIE','BOUTIQUE'].map((name,i)=>{
+  const tex=ctex(512,128,(g,w,h)=>{const colors=['#176b45','#b52e2e','#244f7e','#8a552c','#5a3b78'];g.fillStyle=colors[i%colors.length];g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.13)';g.fillRect(0,0,w,15);g.fillStyle='#f6e7bd';g.fillRect(0,h-9,w,9);g.strokeStyle='#f6e7bd';g.lineWidth=7;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#fffaf0';let fs=55;g.font='bold '+fs+'px Arial,sans-serif';while(g.measureText(name).width>w-42&&fs>25){fs-=3;g.font='bold '+fs+'px Arial,sans-serif';}g.textAlign='center';g.textBaseline='middle';g.fillText(name,w/2,h/2+3);},{rep:false});
+  return new T.MeshLambertMaterial({map:tex,vertexColors:true,color:0xffffff});
+});
 const upperMats=[0,1,2].map(v=>{const t=upperTex(v);return new T.MeshLambertMaterial({map:t[0],emissiveMap:t[1],emissive:0x000000,vertexColors:true,color:0xffffff});});
 const roofMat=new T.MeshLambertMaterial({map:concTex,vertexColors:true,color:0xffffff});
 const toleMat=new T.MeshLambertMaterial({map:toleTex,vertexColors:true,color:0xffffff});
@@ -133,7 +137,7 @@ function facadeDetails(B,x,z,w,d,baseTop,upperTop,kind){
       B.add(BG(winW+.12,.075,.10),facadeFrame,x+w*.22,2.17,faceZ,0,[1,1,1]);
       B.add(BG(.065,1.82,.10),facadeFrame,x+w*.22-winW/2,1.28,faceZ,0,[1,1,1]);
       B.add(BG(.065,1.82,.10),facadeFrame,x+w*.22+winW/2,1.28,faceZ,0,[1,1,1]);
-      B.add(BG(w*.84,.34,.16),S(pick([0xc84d2d,0x167d64,0xe0ad38,0x276b9b]),.7,0),x,.3+3.15,faceZ,0,[1,1,1]);
+      B.add(BG(w*.84,.34,.16),pick(shopSignMats),x,.3+3.15,faceZ,0,[1,1,1]);
       B.add(BG(w*.88,.12,.20),facadeMetal,x,.3+2.98,faceZ,0,[1,1,1]);
     }else{
       const count=Math.max(1,Math.floor(w/3.1)),ww=Math.min(1.35,(w/count)*.48),wh=1.45;
