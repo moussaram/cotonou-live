@@ -1709,6 +1709,8 @@ const poolTex=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32
 const poolMat=new T.MeshBasicMaterial({map:poolTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 try{const pg=new T.CircleGeometry(8.5,20).rotateX(-Math.PI/2),pools=new T.InstancedMesh(pg,poolMat,lampPos.length),dm=new T.Object3D();
   lampPos.forEach(([x,z],i)=>{dm.position.set(x,.1,z);dm.updateMatrix();pools.setMatrixAt(i,dm.matrix);});pools.frustumCulled=false;pools.renderOrder=1;scene.add(pools);}catch(e){__err('halos lampadaires : '+e.message);}
+const P={x:120,y:0,z:-3.5,th:-Math.PI/2,v:0,steer:0,vis:0,lean:0,pitch:0,fuel:100,money:2000,stars:5,gear:1,rpm:1500,shiftT:0,hitCd:0,wr:0,stuck:0,inI:false,
+  cF:.03,vF:0,cR:.03,vR:0,kicks:[],lock:0,crash:null,prevX:120,prevZ:-3.5,acc:0,thr:0,brk:0,slip:0};
 /* ---- circulation ---- */
 let jam=1,jamT=0;const AI=[],CARC=[0x151515,0x1a1a1c,0xb8bcc2,0xd9dadd,0x1f3a63,0x7a1f24,0xf0f0f0,0x4a4f55,0x2c5a3a];
 function addAI(kind,axis,road,dir,s){try{addAI0(kind,axis,road,dir,s);}catch(e){__err('vehicule '+kind+' : '+e.message+' '+String(e.stack||'').split('\n')[1]);}}
@@ -1822,8 +1824,7 @@ const shadowBlob=new T.Mesh(new T.CircleGeometry(1.2,16).rotateX(-Math.PI/2),new
 const headlamp=new T.SpotLight(0xffedcf,0,46,.42,.68,2);headlamp.castShadow=false;scene.add(headlamp,headlamp.target);
 const streetLights=Array.from({length:mobile?2:4},()=>{const l=new T.PointLight(0xffc982,0,26,2);l.castShadow=false;scene.add(l);return l;});let streetLightTick=0;
 const beamP=new T.Mesh(BEAMG(.76,1.55,14),beamMat);beamP.renderOrder=2;scene.add(beamP);
-const P={x:120,y:0,z:-3.5,th:-Math.PI/2,v:0,steer:0,vis:0,lean:0,pitch:0,fuel:100,money:2000,stars:5,gear:1,rpm:1500,shiftT:0,hitCd:0,wr:0,stuck:0,inI:false,
-  cF:.03,vF:0,cR:.03,vR:0,kicks:[],lock:0,crash:null,prevX:120,prevZ:-3.5,acc:0,thr:0,brk:0,slip:0};
+
 P.hp=100;P.stat={trips:0,earn:0};P.hist=[];P.total=0;P.day=1;P.spent=0;
 const GMAX=[0,7,12,17,22],GACC=[0,5.8,4.6,3.5,2.6];
 let rain=0,rainT=0,wet=0,wxT=70,evT=75,prevHr=9.5,saveT=8,quality=mobile?1:2;
