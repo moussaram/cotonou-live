@@ -333,6 +333,23 @@ Les cases ci-dessous indiquent l'état réel du projet. Elles ne doivent être c
 | J — Optimisation | À faire | Tests de performance sur appareils réels |
 | K — Livraison | À faire | Procédure de test et version stable documentées |
 
+### Chantier 4 — Matériaux et éclairage
+
+**Statut : En cours.**
+
+- [ ] Routes : renforcer l'asphalte avec relief PBR subtil, usure, fissures et réparations sans répétition excessive.
+- [ ] Murs : exploiter les textures béton et peinture, avec relief discret, salissures et imperfections.
+- [ ] Vêtements : passer les tissus à des matériaux PBR rugueux avec texture et relief maîtrisé.
+- [ ] Soleil : régler l'éclairage naturel, les couleurs et l'exposition selon l'heure.
+- [ ] Nuit : vérifier les lampadaires, les phares, les halos et la portée lumineuse.
+- [ ] Ombres : assurer des ombres cohérentes entre personnages, bâtiments, végétation et véhicules, avec un coût adapté à Android.
+- [ ] Eau : animer les textures de surface et améliorer les reflets du chenal et de la mer.
+- [ ] Préserver les textures PBR déjà présentes et améliorer leur utilisation plutôt que les remplacer.
+
+**Déjà intégré dans le code :** asphalte, béton, toitures et textures de façades utilisent désormais des matériaux MeshStandardMaterial avec relief subtil via bumpMap. Les tissus wax des personnages utilisent également un matériau PBR rugueux avec bump discret. L'eau du chenal réutilise la texture de mer animée déjà présente.
+
+**Validation restante :** inspection visuelle des surfaces et des reflets, vérification des ombres et éclairages au fil du cycle jour/nuit, puis mesure des performances sur navigateur et Android. Aucune validation visuelle ou mesure Android n'est déclarée à ce stade.
+
 ### Journal des décisions et avancées
 
 Ajouter une entrée à chaque étape importante :
@@ -347,6 +364,7 @@ Ajouter une entrée à chaque étape importante :
 | 2026-12-12 | Ville de Cotonou — commerces | Ajout d'enseignes de boutiques en français : alimentation, pharmacie, coiffure, couture, atelier, téléphonie, maquis, quincaillerie et boutique | `src/p3.js` modifié et `index.html` resynchronisé ; rendu sur appareil à vérifier |
 | 2026-12-12 | Ville de Cotonou — cathédrale | Ajout d'un premier modèle 3D dédié à la cathédrale Notre-Dame : nef, façade à bandes rouges et blanches, deux tours, rosace, parvis et clôtures ; déplacement du point de destination Dantokpa vers le bloc du marché déjà construit | `src/p3.js` modifié ; `index.html` resynchronisé ; géométrie et rendu à vérifier dans le navigateur et sur Android |
 | 2026-12-12 | Ville de Cotonou — environnement urbain | Ajout d'un prototype de chenal lagunaire et de deux ponts parallèles dans l'extension orientale ; profils bâtis distincts Ganhi/Akpakpa/Cadjèhoun/Fidjrossè ; marché densifié avec 8 rangées d'étals et parasols ; cours résidentielles avec murs et portails ouverts ; hamacs sous paillotes et deuxième rideau de cocotiers à la plage | `src/p3.js` modifié et syntaxe JavaScript vérifiée ; `index.html` resynchronisé ; géographie réelle, rendu 3D, collisions, passage des véhicules et performances Android non encore testés |
+| 2026-12-12 | Chantier 4 — matériaux PBR | Conversion de l'asphalte, du béton, des toitures et des façades en matériaux PBR avec relief subtil ; tissus wax passés en matériaux PBR rugueux ; eau du chenal branchée sur la texture de mer déjà animée | Modifications src/p3.js et src/p4.js poussées ; index.html resynchronisé ; rendu, éclairage nocturne, ombres et performances Android restent à vérifier |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
