@@ -79,12 +79,12 @@ seaTex.repeat.set(70,45);
 const sea=mesh(new T.PlaneGeometry(2600,1200).rotateX(-Math.PI/2),S(0x2a7f9c,.18,.1,{map:seaTex}),0,.01,-935,scene,true);
 
 /* routes */
-const roadMat=new T.MeshLambertMaterial({map:asphaltTex,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+const roadMat=new T.MeshStandardMaterial({map:asphaltTex,roughness:.94,metalness:.015,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 function roadGeo(len,alongX){const g=new T.PlaneGeometry(RW,len).rotateX(-Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*len/24);if(alongX)g.rotateY(Math.PI/2);return g;}
 {const rgx=roadGeo(640,true),rgz=roadGeo(640,false);
  for(const r of ROADS){const a=mesh(rgx,roadMat,0,.02,r,scene,true),b=mesh(rgz,roadMat,r,.06,0,scene,true);}}
 const inters=[];for(const cx of ROADS)for(const cz of ROADS)inters.push([cx,cz]);
-{const im=new T.InstancedMesh(new T.PlaneGeometry(RW,RW).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:plainAsphalt,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),inters.length);
+{const im=new T.InstancedMesh(new T.PlaneGeometry(RW,RW).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:plainAsphalt,roughness:.96,metalness:.01,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),inters.length);
  const zm=new T.InstancedMesh(new T.PlaneGeometry(3,RW).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:zebraTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),inters.length*4);
  const d=new T.Object3D();let k=0;
  inters.forEach(([cx,cz],i)=>{d.rotation.set(0,0,0);d.position.set(cx,.10,cz);d.updateMatrix();im.setMatrixAt(i,d.matrix);
@@ -148,7 +148,7 @@ const shopSignMats=['ALIMENTATION','PHARMACIE','COIFFURE','COUTURE','ATELIER','T
   return new T.MeshLambertMaterial({map:tex,vertexColors:true,color:0xffffff});
 });
 const upperMats=[0,1,2].map(v=>{const t=upperTex(v);return new T.MeshLambertMaterial({map:t[0],emissiveMap:t[1],emissive:0x000000,vertexColors:true,color:0xffffff});});
-const roofMat=new T.MeshLambertMaterial({map:concTex,vertexColors:true,color:0xffffff});
+const roofMat=new T.MeshStandardMaterial({map:concTex,vertexColors:true,color:0xffffff,roughness:.88,metalness:.015});
 const toleMat=new T.MeshLambertMaterial({map:toleTex,vertexColors:true,color:0xffffff});
 const TINTS=[0xe8d7b0,0xd9a066,0xe9e4da,0xcfa57a,0xb7c4cc,0xf3ead6,0xc97b5a,0xa7b8a2,0xe4c46c,0x9ab6c9,0xd8a0a0,0xbfd3a8];
 const TOLE=[0xb5502e,0x9aa0a5,0x3a6a8a,0x3a7a4a,0x8a3a2a];
@@ -239,7 +239,7 @@ const treeSpots=[],palmSpots=[];
 for(let i=0;i<22;i++){const x=-420+i*39;addPalm(x,-276+(i%3)*2,.82+(i%4)*.1);}
 function addTree(x,z,s){treeSpots.push([x,z,s||1]);addCirc(x,z,.5);}
 function addPalm(x,z,s){palmSpots.push([x,z,s||1]);addCirc(x,z,.4);}
-const wallMat=new T.MeshLambertMaterial({map:concTex,vertexColors:true,color:0xffffff});
+const wallMat=new T.MeshStandardMaterial({map:concTex,vertexColors:true,color:0xffffff,roughness:.91,metalness:0});
 function districtNameForBlock(b){
   if(b.bj<=-2)return 'FIDJROSSÈ';
   if(b.bi>=1&&b.bj>=0)return 'AKPAKPA';
