@@ -25,6 +25,29 @@ Cette liste conserve les pistes vérifiées avant intégration. Un modèle ne do
 
 Ces collections annoncent des modèles GLB sous licence CC0. Chaque modèle doit toutefois être contrôlé individuellement : la mention « réaliste » et la licence CC0 ne garantissent ni des roues indépendantes, ni une animation, ni une compatibilité directe avec le gameplay.
 
+## Modèles CC0 complémentaires repérés
+
+- [Road motorcycle — Innerscene](https://www.innerscene.com/tools/library/3d-parts/road-motorcycle-f2519759)
+  - GLB annoncé : 627 KB ; dimensions 0,8 × 2,1 × 1,4 m.
+  - Licence annoncée : domaine public CC0.
+  - Description : cadre, moteur extérieur, fourche, bras oscillant, amortisseurs, commandes et feux.
+  - Limite : la page la décrit comme un modèle de visualisation statique ; il faut vérifier les noms et pivots des roues avant l'animation dans Three.js.
+  - Téléchargement direct repéré : `/api/library/road-motorcycle-f2519759/download`, mais l'accès au binaire a échoué depuis l'environnement de développement. Non intégré.
+
+- [Sedan car — Innerscene](https://www.innerscene.com/tools/library/3d-parts/sedan-car-42109739)
+  - GLB annoncé : 627 KB ; dimensions nominales 2,3 × 4,7 × 1,5 m.
+  - Licence annoncée : domaine public CC0.
+  - La fiche décrit une carrosserie, vitrages, feux, roues et garnitures éditables séparément.
+  - Téléchargement direct repéré : `/api/library/sedan-car-42109739/download`. Binaire non récupéré, donc non intégré.
+
+- [SUV — Innerscene](https://www.innerscene.com/tools/library/3d-parts/suv-dc972cab)
+  - GLB annoncé : 623 KB ; dimensions nominales 2,4 × 4,9 × 1,7 m.
+  - Licence annoncée : domaine public CC0.
+  - La fiche décrit des roues et éléments de carrosserie séparément éditables.
+  - Téléchargement direct repéré : `/api/library/suv-dc972cab/download`. Binaire non récupéré, donc non intégré.
+
+**Important :** une pièce décrite comme « séparément éditable » n'est pas nécessairement un nœud GLB nommé et animé comme attendu par le jeu. Il faut inspecter le fichier lui-même et renseigner les noms de roues exacts dans le manifeste. Aucun de ces trois modèles n'est déclaré intégré à ce stade.
+
 ## Règle de sélection
 
 La priorité va aux GLB dont les roues, la direction et les éléments mobiles sont des nœuds séparés et nommés. Un modèle statique monobloc ne sera pas utilisé comme véhicule principal tant qu'une version techniquement adaptée n'aura pas été préparée et testée.
