@@ -77,7 +77,7 @@
       "tyre"
     ]
   },
-  "notes": "Model entries remain null until the binary GLB is committed and its hierarchy, scale, orientation, independent wheel nodes and license are inspected. A string path is supported for backward compatibility; preferred entry format is {src, forwardAxis, wheels:{front,rear}}. The procedural model stays active when the GLB is missing or incompatible.",
+  "notes": "Les modèles motorcycle, car_sedan et car_suv sont présents dans le dépôt et activés. Les autres entrées restent null. Le chargeur réutilise les pivots wheel_front/wheel_rear de la moto et les quatre pivots wheel_front_left/right et wheel_rear_left/right des voitures. Le modèle procédural reste visible si le GLB échoue ou ne satisfait pas les contrôles.",
   "modelEntrySchema": {
     "src": "relative GLB path inside assets/vehicles",
     "forwardAxis": "z or x",
