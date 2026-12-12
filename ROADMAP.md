@@ -335,6 +335,7 @@ Ajouter une entrée à chaque étape importante :
 | 2026-12-12 | Planification | Feuille de route initiale créée | À suivre |
 | 2026-12-12 | Personnages humains | Ajout du chargeur GLB/GLTF optionnel, du manifeste, du guide d'assets et de la spécification artistique Cotonou (visages, vêtements, silhouettes, animations et contraintes Android) | Documentation enregistrée ; aucun modèle GLB local réel intégré ; test navigateur/Android non effectué |
 | 2026-12-12 | Véhicules GLB | Téléversement de la moto, de la berline et du SUV ; manifeste renseigné ; chargeur corrigé pour réutiliser les pivots de roues déjà présents dans les GLB | Présence GitHub, dimensions prétraitées et hiérarchies/pivots vérifiés ; tests navigateur/Android et conduite non effectués |
+| 2026-12-12 | Animation véhicules | Correction de `aiPose()` : les motos de circulation appellent `updateBike()` avec la vitesse pour animer les pivots GLB ; manifeste et état de validation actualisés | Sources et `index.html` synchronisés ; déploiement Render du commit `baa10f101907b1d21be5495dc24657c32074c48f` confirmé `live` ; test visuel et Android restant à faire |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
