@@ -133,8 +133,9 @@ $('fuelBuy').addEventListener('click',buyFuel);
 /* ---- joueur ---- */
 const bike=buildMoto({color:0xc8161d,helmet:0x1f1f22,human:{skin:0x5b3a29,top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:0x1f1f22}});scene.add(bike.g);
 const shadowBlob=new T.Mesh(new T.CircleGeometry(1.2,16).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));shadowBlob.scale.set(.5,1,1.2);scene.add(shadowBlob);
-const headlamp=new T.SpotLight(0xffedcf,0,38,.34,.58,2);scene.add(headlamp,headlamp.target);
-const beamP=new T.Mesh(BEAMG(.76,1.2,9.5),beamMat);beamP.renderOrder=2;scene.add(beamP);
+const headlamp=new T.SpotLight(0xffedcf,0,46,.42,.68,2);headlamp.castShadow=false;scene.add(headlamp,headlamp.target);
+const streetLights=Array.from({length:mobile?2:4},()=>{const l=new T.PointLight(0xffc982,0,26,2);l.castShadow=false;scene.add(l);return l;});let streetLightTick=0;
+const beamP=new T.Mesh(BEAMG(.76,1.55,14),beamMat);beamP.renderOrder=2;scene.add(beamP);
 const P={x:120,y:0,z:-3.5,th:-Math.PI/2,v:0,steer:0,vis:0,lean:0,pitch:0,fuel:100,money:2000,stars:5,gear:1,rpm:1500,shiftT:0,hitCd:0,wr:0,stuck:0,inI:false,
   cF:.03,vF:0,cR:.03,vR:0,kicks:[],lock:0,crash:null,prevX:120,prevZ:-3.5,acc:0,thr:0,brk:0,slip:0};
 P.hp=100;P.stat={trips:0,earn:0};P.hist=[];P.total=0;P.day=1;P.spent=0;
@@ -496,7 +497,7 @@ for(let i=0;i<RN;i++){rdx[i]=(Math.random()-.5)*34;rdy[i]=Math.random()*22-2;rdz
 const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(RN*6),3));
 const rainMat=new T.LineBasicMaterial({color:0xcfd8e0,transparent:true,opacity:.3,depthWrite:false,fog:false});
 const rainLines=new T.LineSegments(rainGeo,rainMat);rainLines.frustumCulled=false;rainLines.visible=false;scene.add(rainLines);
-function applyQuality(){resScale=[.6,.8,1][quality];sunL.castShadow=quality>0;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
+function applyQuality(){resScale=[.6,.8,1][quality];sunL.castShadow=quality>0;const sm=quality===2?2048:quality===1?1024:512;sunL.shadow.mapSize.set(sm,sm);sunL.shadow.camera.updateProjectionMatrix();sunL.shadow.needsUpdate=true;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
 document.querySelectorAll('#q button').forEach(b=>b.addEventListener('click',()=>{quality=+b.dataset.q;applyQuality();}));applyQuality();
 /* ---- mode paysage : pivote l'écran si le téléphone est tenu en portrait ---- */
 let rotMode=false;const isTouch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window);
@@ -549,7 +550,9 @@ function frame0(now){
   const mv=V(-sd.x,-sd.y,sd.z).normalize();moonSpr.position.copy(camera.position).addScaledVector(mv,520);moonSpr.visible=mv.y>0;
   starMat.opacity=clamp((night-.5)*2,0,1);
   tmpC.setRGB(1,.78,.42).multiplyScalar(night*.9);for(const m of upperMats)m.emissive.copy(tmpC);
-  lampMat.color.setRGB(lerp(.42,1,night),lerp(.4,.85,night),lerp(.36,.55,night));lampGlow.material.opacity=clamp(night*1.3,0,.9);headlamp.intensity=night*12;beamMat.opacity=clamp(night*1.4,0,1)*.22;beamMat.visible=beamMat.opacity>.03;poolMat.opacity=clamp(night*1.3,0,1)*.5;poolMat.visible=poolMat.opacity>.03;
+  lampMat.color.setRGB(lerp(.42,.92,night),lerp(.4,.72,night),lerp(.36,.48,night));lampMat.emissive.setRGB(1,.62,.28);lampMat.emissiveIntensity=night*2.4;lampGlow.material.opacity=clamp(night*1.35,0,.95);headlamp.intensity=night*17;beamMat.opacity=clamp(night*1.4,0,1)*.25;beamMat.visible=beamMat.opacity>.03;poolMat.opacity=clamp(night*1.35,0,1)*.58;poolMat.visible=poolMat.opacity>.03;
+  streetLightTick-=dt;if(streetLightTick<=0){streetLightTick=.35;const nearest=[];for(const lp of lampPos){const dx=lp[0]-P.x,dz=lp[1]-P.z,d2=dx*dx+dz*dz;if(d2>34*34)continue;let at=nearest.length;while(at>0&&nearest[at-1].d2>d2)at--;if(at<streetLights.length){nearest.splice(at,0,{lp,d2});if(nearest.length>streetLights.length)nearest.pop();}}for(let i=0;i<streetLights.length;i++){const l=streetLights[i],n=nearest[i];l.visible=!!n;if(n)l.position.set(n.lp[0]+n.lp[2]*1.1,8.7,n.lp[1]+n.lp[3]*1.1);}}
+  for(const l of streetLights)l.intensity=night*1.65;
   seaTex.offset.y-=dt*.012;seaTex.offset.x+=dt*.004;if(window.__star)window.__star.rotation.y+=dt;
   sf(updateTL);sf(()=>updateCops(tAbs));sf(()=>updatePeds(dt,tAbs));sf(()=>updatePupils(dt,tAbs));if(window.__flag)window.__flag.rotation.y=Math.sin(tAbs*1.7)*.35;
   if(running){sf(()=>updatePlayer(dt));sf(()=>updateMission(dt,tAbs));}
