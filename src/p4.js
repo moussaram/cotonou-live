@@ -213,9 +213,11 @@ function vehicleBuildWheelPivots(model,kind){
     const candidates=parts.filter(node=>axleOf(node)===set.axle);
     candidates.forEach(node=>{
       if(node.parent!==model)return;
-      const p=node.getWorldPosition(new T.Vector3());
-      if(kind!=='motorcycle'&&(p.x<0?'left':'right')!==set.side)return;
-      // Si plusieurs roues partagent l'axe, chaque pièce rejoint le pneu du même côté.
+      const partBounds=new T.Box3().setFromObject(node);
+      const partCenter=partBounds.isEmpty()?node.getWorldPosition(new T.Vector3()):partBounds.getCenter(new T.Vector3());
+      if(kind!=='motorcycle'&&(partCenter.x<0?'left':'right')!==set.side)return;
+      // Les meshes de pneus ont parfois leurs sommets déjà décalés dans la géométrie :
+      // leur centre de bounding box, et non l'origine du nœud, identifie le bon côté.
       set.pivot.attach(node);
     });
   });
