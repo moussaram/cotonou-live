@@ -312,7 +312,7 @@ Les cases ci-dessous indiquent l'état réel du projet. Elles ne doivent être c
 | --- | --- | --- |
 | A — Audit et base stable | À faire | Audit, sauvegarde et tests de référence effectués |
 | B — Rendu graphique | À faire | Scène pilote validée visuellement et techniquement |
-| C — Personnages | En cours | Chargeur GLB/GLTF préparé ; modèles et animations réels à intégrer et tester |
+| C — Personnages | En cours | Chargeur GLB/GLTF préparé et direction artistique détaillée ; modèles locaux réels, animations et tests restent à réaliser |
 | D — Moto et véhicules | À faire | Modèles et conduite validés |
 | E — Ville de Cotonou | À faire | Environnement local cohérent et vérifié |
 | F — Vie urbaine | À faire | Piétons, circulation et passagers proches fonctionnels |
@@ -329,7 +329,7 @@ Ajouter une entrée à chaque étape importante :
 | Date | Chantier | Décision / modification | Vérification |
 | --- | --- | --- | --- |
 | 2026-12-12 | Planification | Feuille de route initiale créée | À suivre |
-| 2026-12-12 | Personnages humains | Ajout du chargeur GLB/GLTF optionnel, du manifeste et du guide d'assets ; fallback procédural conservé | Code à valider dans le navigateur ; modèles réels non encore intégrés |
+| 2026-12-12 | Personnages humains | Ajout du chargeur GLB/GLTF optionnel, du manifeste, du guide d'assets et de la spécification artistique Cotonou (visages, vêtements, silhouettes, animations et contraintes Android) | Documentation enregistrée ; aucun modèle GLB local réel intégré ; test navigateur/Android non effectué |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
