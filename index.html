@@ -362,7 +362,7 @@ const KEYS=[ // heure, haut, horizon, hémi ciel, hémi sol, int hémi, couleur 
  [17.6,0x6b83b4,0xffb277,0xd9ae92,0x5a4032,.95,0xff9a4a,.7,.35],
  [18.8,0x394a76,0xe2775a,0x94849f,0x3a2a34,.9,0xff7a4a,.48,.72],
  [19.8,0x17243e,0x27364e,0x46536d,0x191d28,.48,0x8097c5,.12,1],
- [24,0x24365e,0x3d5077,0x5f74a4,0x2e2b38,1.15,0x9db4ff,.5,1]];
+ [24,0x17243e,0x27364e,0x46536d,0x191d28,.48,0x8097c5,.12,1]];
 const cA=new T.Color(),cB=new T.Color();
 function mixKey(h){let i=0;while(i<KEYS.length-2&&h>=KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1],t=clamp((h-a[0])/(b[0]-a[0]),0,1);
   const c=k=>cA.set(a[k]).lerp(cB.set(b[k]),t).clone();return{top:c(1),hor:c(2),hs:c(3),hg:c(4),hi:lerp(a[5],b[5],t),sc:c(6),si:lerp(a[7],b[7],t),n:lerp(a[8],b[8],t)};}
