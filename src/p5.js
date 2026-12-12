@@ -28,9 +28,9 @@ let jam=1,jamT=0;const AI=[],CARC=[0x151515,0x1a1a1c,0xb8bcc2,0xd9dadd,0x1f3a63,
 function addAI(kind,axis,road,dir,s){try{addAI0(kind,axis,road,dir,s);}catch(e){__err('vehicule '+kind+' : '+e.message+' '+String(e.stack||'').split('\n')[1]);}}
 function addAI0(kind,axis,road,dir,s){
   let m,len=4.4,wid=1.8;
-  if(kind==='bus'){const c=buildCar('van',pick([0xf2c200,0x1d5fa8,0xf0f0f0]));c.g.scale.set(1.08,1.28,2.15);m={g:c.g,wheels:c.wheels};len=c.L*2.15;wid=c.W*1.08;}
+  if(kind==='bus'){const c=buildCar('van',pick([0xf2c200,0x1d5fa8,0xf0f0f0]));c.g.scale.set(1.08,1.28,2.15);m={g:c.g,get wheels(){return c.wheels;}};len=c.L*2.15;wid=c.W*1.08;}
   else if(kind==='truck'){m=buildTruck(pick([0xb8bcc2,0x7a1f24,0xf0f0f0,0x1d5fa8,0xe0b52c]));len=m.L;wid=m.W;}
-  else if(kind==='car'){const c=buildCar(pick(['sedan','sedan','hatch','suv','van']),pick(CARC));m={g:c.g,wheels:c.wheels};len=c.L;wid=c.W;}
+  else if(kind==='car'){const c=buildCar(pick(['sedan','sedan','hatch','suv','van']),pick(CARC));m={g:c.g,get wheels(){return c.wheels;}};len=c.L;wid=c.W;}
   else if(kind==='tri'){m=buildTricycle();len=m.L;wid=m.W;}
   else{m=buildMoto({color:pick([0x151515,0x1d3a6a,0x8a1c1c,0x2a6a3a,0xc8161d]),helmet:pick([0x1f1f22,0xc4161c,0xffffff]),human:{skin:pick(SKINS),top:pick([0xf2c200,0xf2c200,0xf2c200,0x2f9b4a,0xe0732a]),bottom:0x384a68,shoes:0x222222,helmet:pick([0x1f1f22,0xc4161c,0xffffff])}});
     len=2.1;wid=.9;if(rng()<.28)mountPassenger(m,randHuman(pick(manKinds)));updateBike(m,{lean:0,steer:0,cF:.03,cR:.03,wr:0});}
@@ -54,7 +54,9 @@ function aiPose(a,dt,t){const wv=a.kind==='zem'?Math.sin(t*.7+a.ph)*.7:0;let x,z
   if(a.axis==='x'){x=a.s;z=a.road+a.dir*(3.5+wv);a.h=a.dir*Math.PI/2;}else{z=a.s;x=a.road-a.dir*(3.5+wv);a.h=a.dir>0?0:Math.PI;}
   a.x=x;a.z=z;a.m.g.position.set(x,0,z);a.m.g.rotation.y=a.h;
   a.wr+=a.speed*dt/.36;
-  if(a.wheelBases&&a.wheelBases.length){for(const base of a.wheelBases)base.wheel.rotation.set(base.x+a.wr,base.y,base.z);}
+  const wheels=a.m.wheels||[];
+  if(!a.wheelBases||a.wheelBases.length!==wheels.length||a.wheelBases.some((base,i)=>base.wheel!==wheels[i]))a.wheelBases=wheels.map(wheel=>({wheel,x:wheel.rotation.x,y:wheel.rotation.y,z:wheel.rotation.z}));
+  if(a.wheelBases.length){for(const base of a.wheelBases)base.wheel.rotation.set(base.x+a.wr,base.y,base.z);}
   else if(a.kind==='zem'&&a.m.wF&&a.m.wR){updateBike(a.m,{lean:0,steer:0,cF:.03,cR:.03,wr:a.wr});}}
 function updateAI(dt,t){
   for(const a of AI){const d=a.dir;let tv=a.vmax*jam;
