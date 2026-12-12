@@ -113,7 +113,7 @@ cat src/p1.html src/p2.js src/p3.js src/p4.js src/p5.js > index.html
 - **CSS3** — mise en page, HUD et adaptation aux écrans.
 - **JavaScript** — simulation, commandes, interactions et logique du jeu.
 - **Three.js r128** — rendu 3D dans le navigateur via WebGL.
-- **GLTFLoader et SkeletonUtils (Three.js r128)** — chargement et clonage optionnels des personnages animés au format GLB/GLTF.
+- **GLTFLoader et SkeletonUtils (Three.js r128)** — chargement et clonage optionnels des personnages et véhicules au format GLB/GLTF ; les véhicules gardent leur modèle procédural de secours si le GLB est absent ou incompatible.
 - **Web Audio API** — génération et gestion des sons.
 - **Google Fonts** — typographies Bungee et Barlow Condensed.
 - **CDN Cloudflare** — distribution de Three.js.
