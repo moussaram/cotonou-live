@@ -116,6 +116,11 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 - [ ] Améliorer les arbres, plantes, palmiers et végétation.
 - [ ] Développer les zones de plage et le bord de mer.
 - [ ] Organiser la ville en zones/quartiers chargés progressivement.
+- [ ] Différencier visuellement Ganhi, Akpakpa, Cadjèhoun et Fidjrossè selon les types de bâtiments et l'ambiance des rues.
+- [ ] Construire le chenal lagunaire, ses berges et deux traversées routières ; confirmer leur position avec une référence géographique fiable.
+- [ ] Densifier le marché Dantokpa avec des rangées d'étals, parasols, vendeurs et allées accessibles.
+- [ ] Ajouter des cours résidentielles clôturées, des portails et des maisons basses à toits variés.
+- [ ] Renforcer la plage de Fidjrossè avec des cocotiers, paillotes, hamacs et espaces de repos.
 - [ ] Éviter les répétitions trop visibles des bâtiments et accessoires.
 
 **Validation :** les lieux et les ambiances évoquent réellement Cotonou, et les déplacements entre les zones restent cohérents.
@@ -320,7 +325,7 @@ Les cases ci-dessous indiquent l'état réel du projet. Elles ne doivent être c
 | B — Rendu graphique | À faire | Scène pilote validée visuellement et techniquement |
 | C — Personnages | En cours | Chargeur GLB/GLTF préparé et direction artistique détaillée ; modèles locaux réels, animations et tests restent à réaliser |
 | D — Moto et véhicules | En cours | Trois GLB (moto, berline, SUV) présents et déclarés dans le manifeste ; validation en scène, roues, conduite, collisions et Android encore à effectuer |
-| E — Ville de Cotonou | En cours | Routes, quartiers, commerces et lieux urbains locaux cohérents ; vérification géographique à poursuivre |
+| E — Ville de Cotonou | En cours | Prototype de chenal et deux ponts, profils de quartiers, marché densifié, cours résidentielles, mobilier de rue, paillotes/hamacs et palmeraie ajoutés au code ; rendu, circulation sur les ponts et position géographique à vérifier |
 | F — Vie urbaine | En cours | Piétons, circulation, pivots des véhicules et passagers proches validés en situation |
 | G — Gameplay zémidjan | À faire | Course complète et paiement testés |
 | H — Immersion | À faire | Caméra, météo, jour/nuit et sons testés |
@@ -341,6 +346,7 @@ Ajouter une entrée à chaque étape importante :
 | 2026-12-12 | Circulation et roues GLB | Éloignement des véhicules au démarrage, espacement sur une même voie, conservation des rotations de base et mise à jour des références de roues après chargement asynchrone des GLB | Modifications poussées dans `src/p5.js` ; `index.html` resynchronisé ; validation visuelle et Android à refaire |
 | 2026-12-12 | Ville de Cotonou — commerces | Ajout d'enseignes de boutiques en français : alimentation, pharmacie, coiffure, couture, atelier, téléphonie, maquis, quincaillerie et boutique | `src/p3.js` modifié et `index.html` resynchronisé ; rendu sur appareil à vérifier |
 | 2026-12-12 | Ville de Cotonou — cathédrale | Ajout d'un premier modèle 3D dédié à la cathédrale Notre-Dame : nef, façade à bandes rouges et blanches, deux tours, rosace, parvis et clôtures ; déplacement du point de destination Dantokpa vers le bloc du marché déjà construit | `src/p3.js` modifié ; `index.html` resynchronisé ; géométrie et rendu à vérifier dans le navigateur et sur Android |
+| 2026-12-12 | Ville de Cotonou — environnement urbain | Ajout d'un prototype de chenal lagunaire et de deux ponts parallèles dans l'extension orientale ; profils bâtis distincts Ganhi/Akpakpa/Cadjèhoun/Fidjrossè ; marché densifié avec 8 rangées d'étals et parasols ; cours résidentielles avec murs et portails ouverts ; hamacs sous paillotes et deuxième rideau de cocotiers à la plage | `src/p3.js` modifié et syntaxe JavaScript vérifiée ; `index.html` resynchronisé ; géographie réelle, rendu 3D, collisions, passage des véhicules et performances Android non encore testés |
 
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
