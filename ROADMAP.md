@@ -89,7 +89,7 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 
 ### Chantier D — Moto du joueur et véhicules
 
-<badge>En cours</badge>
+**Statut : En cours.**
 
 - [ ] Intégrer une moto-taxi détaillée adaptée au contexte local.
 - [ ] Améliorer les roues, pneus, guidon, selle, rétroviseurs, phares, clignotants et détails mécaniques.
