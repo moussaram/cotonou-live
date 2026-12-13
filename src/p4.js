@@ -352,7 +352,7 @@ function buildMoto(o){
   const shocks=[-1,1].map(s=>{const sp=new T.Mesh(LIMBG,springMat),rd=new T.Mesh(LIMBG,chrome);sp.castShadow=true;body.add(sp,rd);return{s,sp,rd};});
   const B2=new Batch();B2.add(CG(.02,.02,.04,6),chrome,0,0,0);
   const bike={g,body,front,slide,swing,wF,wR,shocks,axis,FL,pivot,riderPos:V(0,-.07,-.22),passPos:V(0,-.07,-.78),rider:null,pass:null,len:2.1,wid:.9};
-  if(o.rider!==false){const H=makeHuman(o.human||{skin:pick(SKINS),top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:o.helmet||0x1f1f22});bike.rider=H;H.g.position.copy(bike.riderPos);body.add(H.g);
+  if(o.rider!==false){const H=makeHuman(o.human||{skin:pick(SKINS),top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:o.helmet||0x1f1f22});attachHumanAsset(H,o.humanAssetKind||'man');bike.rider=H;H.g.position.copy(bike.riderPos);body.add(H.g);
     bike.riderHome={p:H.g.position.clone(),q:H.g.quaternion.clone()};}
   attachVehicleAsset(body,'motorcycle',body,{length:bike.len,width:bike.wid},asset=>{
     bike.wF=asset.front;bike.wR=asset.rear;bike._assetFrontWheel=asset.front;
