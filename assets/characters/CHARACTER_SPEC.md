@@ -46,6 +46,20 @@ Ce document définit les modèles humains à produire ou à acquérir avant leur
 - Vendeur/vendeuse de rue, élève adulte/jeune selon le contexte, client de boutique, personne âgée.
 - Les accessoires (panier, sac, téléphone) sont optionnels et doivent rester légers.
 
+## 2 bis. Modèle prioritaire du joueur — zémidjan
+
+Le modèle du conducteur principal doit être un GLB humanoïde réellement modélisé et riggé, et non un assemblage de primitives. Il doit représenter un homme adulte béninois contemporain, avec visage individualisé, anatomie crédible, mains et doigts, chaussures, vêtements en volume et casque correctement ajusté.
+
+Exigences de rig et de posture :
+- Armature humanoïde compatible avec Three.js AnimationMixer.
+- Pose de référence debout, pieds au sol, orientation vers +Z.
+- Animation nommée avec `ride`, `riding`, `drive` ou `motorcycle` pour la conduite.
+- Dans cette animation, bassin stable sur la selle, genoux fléchis, pieds placés sur les repose-pieds, bras dirigés vers le guidon et mains proches des poignées.
+- Prévoir également `idle` et `walk` pour les phases à pied et les transitions.
+- Les points de contact doivent correspondre à la moto existante ; ajuster le modèle ou son ancrage, sans modifier les contrôles de conduite.
+
+Le manifeste réserve la clé `models.zemidjan` au conducteur principal. Elle reste à `null` jusqu'à l'intégration d'un véritable fichier GLB vérifié.
+
 ## 3. Animations indispensables
 
 Les noms de clips doivent être explicites, car le chargeur actuel détecte les clips par leur nom.
