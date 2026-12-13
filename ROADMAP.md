@@ -87,6 +87,8 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 - [ ] Trouver ou produire des modèles humains 3D détaillés et légalement utilisables.
 - [ ] Intégrer les personnages au format GLB/GLTF.
 - [ ] Ajouter les animations nécessaires : marche, attente, course, montée et descente de moto, conduite et réactions.
+- [x] Raccorder le conducteur principal à une entrée dédiée `models.zemidjan` et au chargeur GLB, sans modifier le contrôleur de la moto.
+- [x] Étendre le chargeur pour reconnaître séparément les clips `walk`, `idle` et `ride` ; si le GLB ne fournit pas de clip `ride`, conserver la pose procédurale existante afin de préserver les contacts avec le guidon et les repose-pieds.
 - [ ] Adapter les vêtements et silhouettes à l'environnement béninois et aux usages urbains locaux, sans caricature.
 - [ ] Améliorer les proportions, les visages, les mains, les postures et les mouvements.
 - [ ] Ajouter plusieurs apparences pour éviter la répétition des habitants.
@@ -403,6 +405,7 @@ Ajouter une entrée à chaque étape importante :
 | 2026-12-12 | Chantier B — équilibrage graphique Android | Profils bas/moyen/haut ajustés selon la plateforme ; résolution dynamique qui baisse en cas de ralentissement prolongé et remonte graduellement quand la fluidité revient ; ombres hautes plafonnées sur mobile | Syntaxe JavaScript combinée vérifiée et index.html synchronisé ; mesures FPS, chauffe, autonomie et rendu réel à réaliser sur Android |
 | 2026-12-12 | Chantier 6 — caméra cinématographique | Suivi caméra amorti, anticipation du regard selon la vitesse, inclinaison légère liée à la moto, vibrations contrôlées et transition progressive du champ de vision ; zoom et vues existants préservés | Syntaxe combinée vérifiée et index.html synchronisé ; tests visuels, collisions caméra et performances Android à effectuer ; profondeur de champ reportée jusqu'à validation mobile |
 
+| 2026-12-13 | Chantier C — raccordement du conducteur principal | Le joueur reçoit une clé GLB dédiée `zemidjan`; le chargeur reconnaît désormais les clips idle/walk/ride et garde la pose procédurale de conduite si le clip ride manque ; index.html reconstruit depuis les cinq sources | Syntaxe JavaScript combinée vérifiée et sources synchronisées. Le manifeste `zemidjan` reste `null` : aucun modèle humain GLB réel n'est encore intégré ; chargement visuel, posture et Android non testés |
 ## 10. Comment utiliser cette feuille de route avec ChatGPT/Codex
 
 À chaque nouvelle session de développement :
