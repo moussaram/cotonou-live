@@ -101,37 +101,46 @@ function attachHumanAsset(H,kind){
   loadHumanGLTF(path).then(gltf=>{
     if(!T.SkeletonUtils||!T.SkeletonUtils.clone)return;
     const model=T.SkeletonUtils.clone(gltf.scene);
-    const walkClip=gltf.animations.find(c=>/walk|walking|locomotion|run/i.test(c.name));
-    if(!walkClip)return;
-    const idleClip=gltf.animations.find(c=>/idle|stand|standing|breath/i.test(c.name));
+    const clips=gltf.animations||[];
+    const findClip=pattern=>clips.find(c=>pattern.test(c.name||''));
+    const walkClip=findClip(/walk|walking|locomotion/i)||findClip(/run/i);
+    const idleClip=findClip(/idle|stand|standing|breath/i);
+    const rideClip=findClip(/ride|riding|drive|driving|motorcycle/i);
+    if(!walkClip&&!idleClip&&!rideClip)return;
     const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
     if(!Number.isFinite(size.y)||size.y<.2)return;
     const targetHeight=HUMAN_ASSET_MANIFEST.targetHeight||1.72,scale=targetHeight/size.y;
     model.scale.setScalar(scale);
     model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());});}}});
-    const mixer=new T.AnimationMixer(model),walk=mixer.clipAction(walkClip);
-    const idle=idleClip?mixer.clipAction(idleClip):null;
-    walk.enabled=true;walk.setLoop(T.LoopRepeat,Infinity);
-    if(idle){idle.enabled=true;idle.setLoop(T.LoopRepeat,Infinity);}
+    const mixer=new T.AnimationMixer(model),actions={};
+    [['walk',walkClip],['idle',idleClip],['ride',rideClip]].forEach(([name,clip])=>{
+      if(!clip)return;const action=mixer.clipAction(clip);action.enabled=true;action.setLoop(T.LoopRepeat,Infinity);actions[name]=action;
+    });
     const previous=H.g.children.slice();
     previous.forEach(child=>{child.visible=false;});
     H.g.add(model);
-    H._humanAsset={model,mixer,walk,idle,current:null,previous};
-    setHumanAssetMotion(H,false);
+    H._humanAsset={model,mixer,actions,current:null,previous};
+    setHumanAssetMotion(H,'idle');
   }).catch(()=>{/* Le personnage procédural reste visible en cas d'échec de chargement. */});
 }
 function setHumanAssetVisibility(H,enabled){const a=H&&H._humanAsset;if(!a)return;a.model.visible=enabled;a.previous.forEach(child=>{child.visible=!enabled;});}
-function setHumanAssetMotion(H,moving){
-  const a=H&&H._humanAsset;if(!a)return;setHumanAssetVisibility(H,true);
-  const next=moving?'walk':'idle';
-  if(a.current===next){a.mixer.update(1/60);return;}
-  if(a.current==='walk')a.walk.fadeOut(.18);
-  if(a.current==='idle'&&a.idle)a.idle.fadeOut(.18);
-  if(next==='walk'){a.walk.reset().fadeIn(.18).play();}
-  else if(a.idle){a.idle.reset().fadeIn(.18).play();}
-  else {a.walk.reset().play();a.walk.paused=true;a.walk.time=0;}
-  a.current=next;a.mixer.update(1/60);
+function setHumanAssetMotion(H,motion){
+  const a=H&&H._humanAsset;if(!a)return false;
+  const mode=typeof motion==='boolean'?(motion?'walk':'idle'):(motion||'idle');
+  // La pose de conduite n'est activée que si le GLB fournit une animation adaptée.
+  // Sinon le rig procédural existant garde le contrôle des mains et des pieds.
+  if(mode==='ride'&&!a.actions.ride){setHumanAssetVisibility(H,false);return false;}
+  const next=a.actions[mode]||(mode==='walk'?a.actions.run:null);
+  setHumanAssetVisibility(H,true);
+  if(next&&a.current!==mode){
+    const previous=a.actions[a.current];if(previous)previous.fadeOut(.18);
+    next.reset().fadeIn(.18).play();a.current=mode;
+  }
+  if(!next&&mode==='idle'&&a.current){
+    const previous=a.actions[a.current];if(previous)previous.fadeOut(.18);a.current=null;
+  }
+  a.mixer.update(1/60);return true;
 }
 
 const hk=V(0,0,0),hn=V(0,0,0),ha=V(0,0,0),hs=V(0,0,0),he=V(0,0,0),hw=V(0,0,0);
@@ -140,10 +149,11 @@ function applyArm(H,i,sh,el,wr){setLimb(H.ua[i],sh,el,.052);setLimb(H.fa[i],el,w
 function fk(H,tL,tR,aL,aR,kb,eb){ // angles de balancier (rad), + vers l'avant
   for(let i=0;i<2;i++){const x=i?.1:-.1,th=i?tR:tL;hs.set(x,.93,0);hk.set(x,.93-.45*Math.cos(th),.45*Math.sin(th));const ph=th-(kb+(th<0?-th*.9:0));ha.set(x,hk.y-.44*Math.cos(ph),hk.z+.44*Math.sin(ph));applyLeg(H,i,hs,hk,ha);}
   for(let i=0;i<2;i++){const x=i?.225:-.225,ps=i?aR:aL;hs.set(x,H.torsoG.position.y+.55,0);he.set(x,hs.y-.3*Math.cos(ps),.3*Math.sin(ps));const p2=ps+eb;hw.set(x,he.y-.27*Math.cos(p2),he.z+.27*Math.sin(p2));applyArm(H,i,hs,he,hw);}}
-function walkPose(H,ph,amp,armAmp){if(H._humanAsset){setHumanAssetMotion(H,amp>.05);return;}const sw=Math.sin(ph)*amp;fk(H,-sw,sw,sw*armAmp,-sw*armAmp,.22,.3);H.torsoG.position.y=.93+Math.abs(Math.sin(ph))*.012*(amp>.05?1:0);}
+function walkPose(H,ph,amp,armAmp){if(H._humanAsset&&setHumanAssetMotion(H,amp>.05?'walk':'idle'))return;const sw=Math.sin(ph)*amp;fk(H,-sw,sw,sw*armAmp,-sw*armAmp,.22,.3);H.torsoG.position.y=.93+Math.abs(Math.sin(ph))*.012*(amp>.05?1:0);}
 function flailPose(H,t){fk(H,Math.sin(t*7)*1.1,Math.sin(t*7+2)*1.1,Math.sin(t*6)*1.8,Math.sin(t*6+1.7)*1.8,.6,.6);}
 const rh=V(0,0,0),rp=V(0,0,0),rs=V(0,0,0),re=V(0,0,0),rw=V(0,0,0),rk=V(0,0,0),rf=V(0,0,0),pole=V(0,0,0);
 function ridePose(H,feet,hands,lean){ // cibles dans le repère de H.g
+  if(H._humanAsset&&setHumanAssetMotion(H,'ride'))return;
   if(H._humanAsset)setHumanAssetVisibility(H,false);
   H.torsoG.rotation.x=lean;
   for(let i=0;i<2;i++){const s=i?1:-1;rh.set(s*.1,.93,0);pole.set(s*.35,0,1);ik(rh,.45,.44,feet[i],pole,rk,rf);applyLeg(H,i,rh,rk,rf);
