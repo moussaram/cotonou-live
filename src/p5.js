@@ -146,7 +146,7 @@ function buyFuel(){
 $('fuelBuy').addEventListener('click',buyFuel);
 
 /* ---- joueur ---- */
-const bike=buildMoto({color:0xc8161d,helmet:0x1f1f22,human:{skin:0x5b3a29,top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:0x1f1f22}});scene.add(bike.g);
+const bike=buildMoto({color:0xc8161d,helmet:0x1f1f22,humanAssetKind:'zemidjan',human:{skin:0x5b3a29,top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:0x1f1f22}});scene.add(bike.g);
 const shadowBlob=new T.Mesh(new T.CircleGeometry(1.2,16).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));shadowBlob.scale.set(.5,1,1.2);scene.add(shadowBlob);
 const headlamp=new T.SpotLight(0xffedcf,0,46,.42,.68,2);headlamp.castShadow=false;scene.add(headlamp,headlamp.target);
 const streetLights=Array.from({length:mobile?2:4},()=>{const l=new T.PointLight(0xffc982,0,26,2);l.castShadow=false;scene.add(l);return l;});let streetLightTick=0;
