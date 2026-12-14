@@ -17,9 +17,40 @@
       "src": "assets/vehicles/suv.glb",
       "forwardAxis": "z"
     },
-    "car_van": null,
+    "car_van": {
+      "src": "assets/vehicles/city-bus.glb",
+      "forwardAxis": "z"
+    },
     "truck": null,
-    "tricycle": null
+    "tricycle": null,
+    "bus_city": {
+      "src": "assets/vehicles/city-bus.glb",
+      "forwardAxis": "z"
+    },
+    "bus_double_decker": {
+      "src": "assets/vehicles/double-decker-bus.glb",
+      "forwardAxis": "z"
+    },
+    "bus_electric": {
+      "src": "assets/vehicles/electric-bus.glb",
+      "forwardAxis": "z"
+    },
+    "bus_open_top": {
+      "src": "assets/vehicles/open-top-tour-bus.glb",
+      "forwardAxis": "z"
+    },
+    "bus_touring_coach": {
+      "src": "assets/vehicles/touring-coach-bus.glb",
+      "forwardAxis": "z"
+    },
+    "motorcycle_street": {
+      "src": "assets/characters/street-motorcycle.glb",
+      "forwardAxis": "z"
+    },
+    "motorcycle_police": {
+      "src": "assets/characters/police-motorcycle.glb",
+      "forwardAxis": "z"
+    }
   },
   "targetDimensions": {
     "motorcycle": {
