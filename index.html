@@ -1555,7 +1555,7 @@ function attachHumanAsset(H,kind){
   const path=humanAssetPath(kind);
   if(!path){if(required){H.g.visible=false;__err('Zemidjan Conduite : chemin GLB absent du manifeste.');}return;}
   loadHumanGLTF(path).then(gltf=>{
-    if(!T.SkeletonUtils||!T.SkeletonUtils.clone)return;
+    if(!T.SkeletonUtils||!T.SkeletonUtils.clone){if(required){H.g.visible=false;__err('Zemidjan Conduite : module SkeletonUtils indisponible.');}return;}
     const model=T.SkeletonUtils.clone(gltf.scene);
     const clips=gltf.animations||[];
     const findClip=pattern=>clips.find(c=>pattern.test(c.name||''));
