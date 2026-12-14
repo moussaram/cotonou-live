@@ -30,11 +30,11 @@ let jam=1,jamT=0;const AI=[],CARC=[0x151515,0x1a1a1c,0xb8bcc2,0xd9dadd,0x1f3a63,
 function addAI(kind,axis,road,dir,s){try{addAI0(kind,axis,road,dir,s);}catch(e){__err('vehicule '+kind+' : '+e.message+' '+String(e.stack||'').split('\n')[1]);}}
 function addAI0(kind,axis,road,dir,s){
   let m,len=4.4,wid=1.8;
-  if(kind==='bus'){const c=buildCar('van',pick([0xf2c200,0x1d5fa8,0xf0f0f0]));c.g.scale.set(1.08,1.28,2.15);m={g:c.g,get wheels(){return c.wheels;}};len=c.L*2.15;wid=c.W*1.08;}
+  if(kind==='bus'){const busAsset=pick(['bus_city','bus_double_decker','bus_electric','bus_open_top','bus_touring_coach']);const c=buildCar('van',pick([0xf2c200,0x1d5fa8,0xf0f0f0]),busAsset);c.g.scale.set(1.08,1.28,2.15);m={g:c.g,get wheels(){return c.wheels;}};len=c.L*2.15;wid=c.W*1.08;}
   else if(kind==='truck'){m=buildTruck(pick([0xb8bcc2,0x7a1f24,0xf0f0f0,0x1d5fa8,0xe0b52c]));len=m.L;wid=m.W;}
   else if(kind==='car'){const c=buildCar(pick(['sedan','sedan','hatch','suv','van']),pick(CARC));m={g:c.g,get wheels(){return c.wheels;}};len=c.L;wid=c.W;}
   else if(kind==='tri'){m=buildTricycle();len=m.L;wid=m.W;}
-  else{m=buildMoto({color:pick([0x151515,0x1d3a6a,0x8a1c1c,0x2a6a3a,0xc8161d]),helmet:pick([0x1f1f22,0xc4161c,0xffffff]),human:{skin:pick(SKINS),top:pick([0xf2c200,0xf2c200,0xf2c200,0x2f9b4a,0xe0732a]),bottom:0x384a68,shoes:0x222222,helmet:pick([0x1f1f22,0xc4161c,0xffffff])}});
+  else{m=buildMoto({assetKind:pick(['motorcycle_street','motorcycle_police']),color:pick([0x151515,0x1d3a6a,0x8a1c1c,0x2a6a3a,0xc8161d]),helmet:pick([0x1f1f22,0xc4161c,0xffffff]),human:{skin:pick(SKINS),top:pick([0xf2c200,0xf2c200,0xf2c200,0x2f9b4a,0xe0732a]),bottom:0x384a68,shoes:0x222222,helmet:pick([0x1f1f22,0xc4161c,0xffffff])}});
     len=2.1;wid=.9;if(rng()<.28)mountPassenger(m,randHuman(pick(manKinds)));updateBike(m,{lean:0,steer:0,cF:.03,cR:.03,wr:0});}
   // Écarter les véhicules du point de départ et éviter les convois superposés sur une même voie.
   const lanePoint=v=>axis==='x'?{x:v,z:road+dir*3.5}:{x:road-dir*3.5,z:v};
