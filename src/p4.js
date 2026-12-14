@@ -103,8 +103,8 @@ function attachHumanAsset(H,kind){
     const model=T.SkeletonUtils.clone(gltf.scene);
     const clips=gltf.animations||[];
     const findClip=pattern=>clips.find(c=>pattern.test(c.name||''));
-    const walkClip=findClip(/walk|walking|locomotion/i)||findClip(/run/i);
-    const idleClip=findClip(/idle|stand|standing|breath/i);
+    const walkClip=findClip(/walk|walking|locomotion|marche/i)||findClip(/run|course/i);
+    const idleClip=findClip(/idle|stand|standing|breath|repos|attente/i);
     const rideClip=findClip(/ride|riding|drive|driving|motorcycle/i);
     if(!walkClip&&!idleClip&&!rideClip)return;
     const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
@@ -203,11 +203,35 @@ function vehicleFindNode(root,names,pattern){
 function vehicleBuildWheelPivots(model,kind){
   model.updateMatrixWorld(true);
   const nodes=[];model.traverse(node=>{if(node!==model&&node.name)nodes.push(node);});
-  // Les GLB préparés possèdent déjà des pivots complets avec toutes les pièces de roue.
-  // Les réutiliser évite de créer des pivots vides au-dessus de roues déjà regroupées.
+  // Réutiliser les pivots normalisés déjà préparés dans certains GLB.
   const existing=nodes.filter(node=>/^wheel_(?:front|rear)(?:_(?:left|right))?$/i.test(node.name));
   const expected=kind==='motorcycle'?2:4;
   if(existing.length>=expected)return existing;
+  // Certains modèles nomment directement leurs roues Wheel_Front_L/R,
+  // Wheel_Rear_L/R, ou Wheel_Drive/Tag_L/R. Créer un pivot au centre
+  // géométrique de chaque roue et y rattacher le nœud sans déplacement visuel.
+  const namedWheels=nodes.filter(node=>/^wheel_(?:front|rear|drive|tag)(?:_(?:l|r|left|right))?$/i.test(node.name));
+  const normalized=[];
+  if(namedWheels.length>=expected){
+    namedWheels.forEach(node=>{
+      const match=(node.name||'').match(/^wheel_(front|rear|drive|tag)(?:_(l|r|left|right))?$/i);
+      if(!match)return;
+      const axle=match[1].toLowerCase(),sideRaw=(match[2]||'').toLowerCase();
+      const side=sideRaw==='l'||sideRaw==='left'?'left':sideRaw==='r'||sideRaw==='right'?'right':'';
+      const groupAxle=(axle==='drive'||axle==='tag')?'rear':axle;
+      const bounds=new T.Box3().setFromObject(node);
+      if(bounds.isEmpty())return;
+      const worldCenter=bounds.getCenter(new T.Vector3());
+      const localCenter=model.worldToLocal(worldCenter.clone());
+      const pivot=new T.Group();
+      pivot.name='wheel_'+groupAxle+(axle==='drive'||axle==='tag'?'_'+axle:'')+(side?'_'+side:'');
+      pivot.position.copy(localCenter);
+      model.add(pivot);
+      pivot.attach(node);
+      normalized.push(pivot);
+    });
+    if(normalized.length>=expected)return normalized;
+  }
   const parts=nodes.filter(node=>/(tire|tyre|rim|spoke|hub|brake)/i.test(node.name));
   const tires=parts.filter(node=>/(tire|tyre)/i.test(node.name));
   const axleOf=node=>/^front|front[_ .-]/i.test(node.name)?'front':(/^rear|rear[_ .-]/i.test(node.name)?'rear':null);
@@ -231,8 +255,6 @@ function vehicleBuildWheelPivots(model,kind){
       const partBounds=new T.Box3().setFromObject(node);
       const partCenter=partBounds.isEmpty()?node.getWorldPosition(new T.Vector3()):partBounds.getCenter(new T.Vector3());
       if(kind!=='motorcycle'&&(partCenter.x<0?'left':'right')!==set.side)return;
-      // Les meshes de pneus ont parfois leurs sommets déjà décalés dans la géométrie :
-      // leur centre de bounding box, et non l'origine du nœud, identifie le bon côté.
       set.pivot.attach(node);
     });
   });
