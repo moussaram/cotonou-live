@@ -32,7 +32,7 @@ function addAI0(kind,axis,road,dir,s){
   let m,len=4.4,wid=1.8;
   if(kind==='bus'){const busAsset=pick(['bus_city','bus_double_decker','bus_electric','bus_open_top','bus_touring_coach']);const c=buildCar('van',pick([0xf2c200,0x1d5fa8,0xf0f0f0]),busAsset);c.g.scale.set(1.08,1.28,2.15);m={g:c.g,get wheels(){return c.wheels;}};len=c.L*2.15;wid=c.W*1.08;}
   else if(kind==='truck'){m=buildTruck(pick([0xb8bcc2,0x7a1f24,0xf0f0f0,0x1d5fa8,0xe0b52c]));len=m.L;wid=m.W;}
-  else if(kind==='car'){const c=buildCar(pick(['sedan','sedan','hatch','suv','van']),pick(CARC));m={g:c.g,get wheels(){return c.wheels;}};len=c.L;wid=c.W;}
+  else if(kind==='car'){const carType=pick(['sedan','sedan','hatch','suv','van']);const carAsset=carType==='van'?pick(['car_van','car_van_postal']):undefined;const c=buildCar(carType,pick(CARC),carAsset);m={g:c.g,get wheels(){return c.wheels;}};len=c.L;wid=c.W;}
   else if(kind==='tri'){m=buildTricycle();len=m.L;wid=m.W;}
   else{m=buildMoto({assetKind:pick(['motorcycle_street','motorcycle_police']),color:pick([0x151515,0x1d3a6a,0x8a1c1c,0x2a6a3a,0xc8161d]),helmet:pick([0x1f1f22,0xc4161c,0xffffff]),human:{skin:pick(SKINS),top:pick([0xf2c200,0xf2c200,0xf2c200,0x2f9b4a,0xe0732a]),bottom:0x384a68,shoes:0x222222,helmet:pick([0x1f1f22,0xc4161c,0xffffff])}});
     len=2.1;wid=.9;if(rng()<.28)mountPassenger(m,randHuman(pick(manKinds)));updateBike(m,{lean:0,steer:0,cF:.03,cR:.03,wr:0});}
@@ -146,7 +146,7 @@ function buyFuel(){
 $('fuelBuy').addEventListener('click',buyFuel);
 
 /* ---- joueur ---- */
-const bike=buildMoto({color:0xc8161d,helmet:0x1f1f22,humanAssetKind:'zemidjan',human:{skin:0x5b3a29,top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:0x1f1f22}});scene.add(bike.g);
+const bike=buildMoto({assetKind:'motorcycle_zemidjan',color:0xc8161d,helmet:0x1f1f22,humanAssetKind:'zemidjan',human:{skin:0x5b3a29,top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:0x1f1f22}});scene.add(bike.g);
 const shadowBlob=new T.Mesh(new T.CircleGeometry(1.2,16).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));shadowBlob.scale.set(.5,1,1.2);scene.add(shadowBlob);
 const headlamp=new T.SpotLight(0xffedcf,0,46,.42,.68,2);headlamp.castShadow=false;scene.add(headlamp,headlamp.target);
 const streetLights=Array.from({length:mobile?2:4},()=>{const l=new T.PointLight(0xffc982,0,26,2);l.castShadow=false;scene.add(l);return l;});let streetLightTick=0;
