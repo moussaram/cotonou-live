@@ -190,15 +190,15 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 ### Chantier I — Interface et expérience Android
 
 - [x] Première passe CSS de l'écran d'accueil et du HUD : hiérarchie visuelle, panneaux, lisibilité et adaptation responsive paysage.
-- [ ] Rendre les commandes tactiles confortables et réactives.
+- [x] Clarifier les libellés tactiles (KLAXON, VUE) et renforcer les zones de pression.
 - [ ] Vérifier le joystick, accélérateur, frein, klaxon, caméra et zoom.
 - [x] Conserver les informations essentielles dans le HUD : argent, état de la moto, carburant, carte, vitesse et course.
-- [ ] Éviter les éléments qui masquent la route.
-- [ ] Reprendre et tester les fenêtres de dialogue, le carnet, les retours d'interaction et les états de pause.
-- [ ] Tester les changements de focus, les pauses, le retour au jeu et les rotations d'écran.
+- [x] Repositionner et dimensionner les commandes tactiles et les panneaux pour limiter leur emprise.
+- [x] Refonte visuelle des dialogues passagers, du carnet et des notifications ; ajout des contrôles de fermeture du carnet.
+- [x] Ajouter un menu pause, reprise, réglages graphiques et son ; validation des interactions et rotations encore à effectuer.
 - [ ] Vérifier la sauvegarde et la restauration de la progression si elles sont présentes.
 
-**État :** première passe visuelle intégrée dans `src/p1.html` et synchronisée dans `index.html`. Les contrôles tactiles, dialogues, tailles d'écran et orientation doivent encore être testés sur navigateurs et appareils Android.\n\n**Validation :** l'expérience est entièrement jouable au tactile en paysage, sans dépendre d'un clavier.
+**État :** menu pause et paramètres fonctionnels côté code ; améliorations visuelles des dialogues, carnet, notifications, missions et commandes tactiles intégrées dans `src/p1.html` et `src/p5.js`, puis synchronisées dans `index.html`. Tests de navigation, de tactile, d'orientation et d'affichage Android encore nécessaires.\n\n**Validation :** l'expérience est entièrement jouable au tactile en paysage, sans dépendre d'un clavier.
 
 ### Chantier J — Optimisation et stabilité
 
@@ -776,6 +776,7 @@ Les cases ci-dessous indiquent l'état réel du projet. Elles ne doivent être c
 
 Ajouter une entrée à chaque étape importante :
 
+| 2026-12-14 | Chantier I — menus et HUD | Ajout du menu pause/reprise, réglages qualité et son, fermeture explicite du carnet, dialogues et commandes tactiles retravaillés | Sources poussées ; index synchronisé ; tests sur appareils Android restant à effectuer |
 | Date | Chantier | Décision / modification | Vérification |
 | --- | --- | --- | --- |
 | 2026-12-12 | Planification | Feuille de route initiale créée | À suivre |
