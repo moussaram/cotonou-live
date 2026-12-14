@@ -105,7 +105,11 @@ function attachHumanAsset(H,kind){
     const findClip=pattern=>clips.find(c=>pattern.test(c.name||''));
     const walkClip=findClip(/walk|walking|locomotion|marche/i)||findClip(/run|course/i);
     const idleClip=findClip(/idle|stand|standing|breath|repos|attente/i);
-    const rideClip=findClip(/ride|riding|drive|driving|motorcycle/i);
+    const rideClip=findClip(/^drive$|ride|riding|driving|motorcycle/i);
+    const rideLeftClip=findClip(/drive[_ .-]?left|turn[_ .-]?left/i);
+    const rideRightClip=findClip(/drive[_ .-]?right|turn[_ .-]?right/i);
+    const accelerateClip=findClip(/accelerat/i);
+    const brakeClip=findClip(/brak/i);
     if(!walkClip&&!idleClip&&!rideClip)return;
     const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
     if(!Number.isFinite(size.y)||size.y<.2)return;
@@ -114,7 +118,7 @@ function attachHumanAsset(H,kind){
     model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());});}}});
     const mixer=new T.AnimationMixer(model),actions={};
-    [['walk',walkClip],['idle',idleClip],['ride',rideClip]].forEach(([name,clip])=>{
+    [['walk',walkClip],['idle',idleClip],['ride',rideClip],['rideLeft',rideLeftClip],['rideRight',rideRightClip],['accelerate',accelerateClip],['brake',brakeClip]].forEach(([name,clip])=>{
       if(!clip)return;const action=mixer.clipAction(clip);action.enabled=true;action.setLoop(T.LoopRepeat,Infinity);actions[name]=action;
     });
     const previous=H.g.children.slice();
@@ -125,22 +129,23 @@ function attachHumanAsset(H,kind){
   }).catch(()=>{/* Le personnage procédural reste visible en cas d'échec de chargement. */});
 }
 function setHumanAssetVisibility(H,enabled){const a=H&&H._humanAsset;if(!a)return;a.model.visible=enabled;a.previous.forEach(child=>{child.visible=!enabled;});}
-function setHumanAssetMotion(H,motion){
+function setHumanAssetMotion(H,motion,deltaTime){
   const a=H&&H._humanAsset;if(!a)return false;
   const mode=typeof motion==='boolean'?(motion?'walk':'idle'):(motion||'idle');
-  // La pose de conduite n'est activée que si le GLB fournit une animation adaptée.
-  // Sinon le rig procédural existant garde le contrôle des mains et des pieds.
-  if(mode==='ride'&&!a.actions.ride){setHumanAssetVisibility(H,false);return false;}
-  const next=a.actions[mode]||(mode==='walk'?a.actions.run:null);
+  const riding=mode==='ride'||mode==='rideLeft'||mode==='rideRight'||mode==='accelerate'||mode==='brake';
+  if(riding&&!a.actions.ride){setHumanAssetVisibility(H,false);return false;}
+  const actionName=a.actions[mode]?mode:(mode==='walk'?'run':(riding?'ride':null));
+  const next=actionName&&a.actions[actionName];
   setHumanAssetVisibility(H,true);
-  if(next&&a.current!==mode){
+  if(next&&a.current!==actionName){
     const previous=a.actions[a.current];if(previous)previous.fadeOut(.18);
-    next.reset().fadeIn(.18).play();a.current=mode;
+    next.reset().fadeIn(.18).play();a.current=actionName;
   }
   if(!next&&mode==='idle'&&a.current){
     const previous=a.actions[a.current];if(previous)previous.fadeOut(.18);a.current=null;
   }
-  a.mixer.update(1/60);return true;
+  a.mixer.update(Number.isFinite(deltaTime)?Math.max(0,Math.min(.05,deltaTime)):1/60);
+  return true;
 }
 
 const hk=V(0,0,0),hn=V(0,0,0),ha=V(0,0,0),hs=V(0,0,0),he=V(0,0,0),hw=V(0,0,0);
@@ -152,8 +157,8 @@ function fk(H,tL,tR,aL,aR,kb,eb){ // angles de balancier (rad), + vers l'avant
 function walkPose(H,ph,amp,armAmp){if(H._humanAsset&&setHumanAssetMotion(H,amp>.05?'walk':'idle'))return;const sw=Math.sin(ph)*amp;fk(H,-sw,sw,sw*armAmp,-sw*armAmp,.22,.3);H.torsoG.position.y=.93+Math.abs(Math.sin(ph))*.012*(amp>.05?1:0);}
 function flailPose(H,t){fk(H,Math.sin(t*7)*1.1,Math.sin(t*7+2)*1.1,Math.sin(t*6)*1.8,Math.sin(t*6+1.7)*1.8,.6,.6);}
 const rh=V(0,0,0),rp=V(0,0,0),rs=V(0,0,0),re=V(0,0,0),rw=V(0,0,0),rk=V(0,0,0),rf=V(0,0,0),pole=V(0,0,0);
-function ridePose(H,feet,hands,lean){ // cibles dans le repère de H.g
-  if(H._humanAsset&&setHumanAssetMotion(H,'ride'))return;
+function ridePose(H,feet,hands,lean,motion,deltaTime){ // cibles dans le repère de H.g
+  if(H._humanAsset&&setHumanAssetMotion(H,motion||'ride',deltaTime))return;
   if(H._humanAsset)setHumanAssetVisibility(H,false);
   H.torsoG.rotation.x=lean;
   for(let i=0;i<2;i++){const s=i?1:-1;rh.set(s*.1,.93,0);pole.set(s*.35,0,1);ik(rh,.45,.44,feet[i],pole,rk,rf);applyLeg(H,i,rh,rk,rf);
