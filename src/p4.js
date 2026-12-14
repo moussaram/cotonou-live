@@ -110,7 +110,7 @@ function attachHumanAsset(H,kind){
     const rideRightClip=findClip(/drive[_ .-]?right|turn[_ .-]?right/i);
     const accelerateClip=findClip(/accelerat/i);
     const brakeClip=findClip(/brak/i);
-    if(!walkClip&&!idleClip&&!rideClip)return;
+    /* Un modèle GLB de conduite peut être statique ou utiliser des noms de clips non standards.\n       Sa présence suffit pour remplacer le personnage provisoire : l'absence d'un clip reconnu\n       ne doit jamais réactiver l'ancien mannequin procédural. */
     const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
     if(!Number.isFinite(size.y)||size.y<.2)return;
     const targetHeight=HUMAN_ASSET_MANIFEST.targetHeight||1.72,scale=targetHeight/size.y;
@@ -133,16 +133,17 @@ function setHumanAssetMotion(H,motion,deltaTime){
   const a=H&&H._humanAsset;if(!a)return false;
   const mode=typeof motion==='boolean'?(motion?'walk':'idle'):(motion||'idle');
   const riding=mode==='ride'||mode==='rideLeft'||mode==='rideRight'||mode==='accelerate'||mode==='brake';
-  if(riding&&!a.actions.ride){setHumanAssetVisibility(H,false);return false;}
   const actionName=a.actions[mode]?mode:(mode==='walk'?'run':(riding?'ride':null));
   const next=actionName&&a.actions[actionName];
+  /* Le GLB reste toujours visible, même si le modèle ne fournit pas de clip
+     de conduite reconnu. On préfère une pose statique du nouveau modèle au
+     retour de l'ancien personnage jaune. */
   setHumanAssetVisibility(H,true);
   if(next&&a.current!==actionName){
     const previous=a.actions[a.current];if(previous)previous.fadeOut(.18);
     next.reset().fadeIn(.18).play();a.current=actionName;
-  }
-  if(!next&&mode==='idle'&&a.current){
-    const previous=a.actions[a.current];if(previous)previous.fadeOut(.18);a.current=null;
+  }else if(!next&&a.current){
+    const previous=a.actions[a.current];if(previous)previous.fadeOut(.12);a.current=null;
   }
   a.mixer.update(Number.isFinite(deltaTime)?Math.max(0,Math.min(.05,deltaTime)):1/60);
   return true;
@@ -379,7 +380,7 @@ function buildMoto(o){
   const shocks=[-1,1].map(s=>{const sp=new T.Mesh(LIMBG,springMat),rd=new T.Mesh(LIMBG,chrome);sp.castShadow=true;body.add(sp,rd);return{s,sp,rd};});
   const B2=new Batch();B2.add(CG(.02,.02,.04,6),chrome,0,0,0);
   const bike={g,body,front,slide,swing,wF,wR,shocks,axis,FL,pivot,riderPos:V(0,-.07,-.22),passPos:V(0,-.07,-.78),rider:null,pass:null,len:2.1,wid:.9};
-  if(o.rider!==false){const H=makeHuman(o.human||{skin:pick(SKINS),top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:o.helmet||0x1f1f22});attachHumanAsset(H,o.humanAssetKind||'man');bike.rider=H;H.g.position.copy(bike.riderPos);body.add(H.g);
+  if(o.rider!==false){const H=makeHuman(o.human||{skin:pick(SKINS),top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:o.helmet||0x1f1f22});if(o.humanAssetKind==='zemidjan')H.g.children.forEach(child=>{child.visible=false;});attachHumanAsset(H,o.humanAssetKind||'man');bike.rider=H;H.g.position.copy(bike.riderPos);body.add(H.g);
     bike.riderHome={p:H.g.position.clone(),q:H.g.quaternion.clone()};}
   attachVehicleAsset(body,o.assetKind||'motorcycle',body,{length:bike.len,width:bike.wid},asset=>{
     bike.wF=asset.front;bike.wR=asset.rear;bike._assetFrontWheel=asset.front;
