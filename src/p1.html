@@ -389,6 +389,21 @@ html,body,#stage{background:#edf2ee;color:var(--ink)}
  .settingRow{padding:5px 0}
 }
 
+
+/* commandes tactiles : libellés et zones de pression explicites */
+#stage.touch #th,#stage.touch #ta{width:72px;height:58px;border-radius:18px;font-size:11px;letter-spacing:.02em}
+#stage.touch #th{right:max(22px,env(safe-area-inset-right,0px));bottom:130px}
+#stage.touch #ta{right:calc(max(22px,env(safe-area-inset-right,0px)) + 82px);bottom:130px}
+#stage.touch #tg{font-size:16px;font-weight:800}
+#stage.touch #tb{font-size:13px;font-weight:800}
+#stage.touch #joy{border:2px solid rgba(22,134,83,.35);background:radial-gradient(circle,rgba(255,255,250,.28),rgba(22,134,83,.12))}
+#stage.touch #knob{background:rgba(22,134,83,.86);box-shadow:0 3px 10px rgba(20,50,35,.2)}
+.mission{border-left:4px solid #168653}
+#md{overflow-wrap:anywhere}
+#toast.show{animation:toastIn .22s ease-out}
+@keyframes toastIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#toast.show{animation:none}}
+
 </style>
 
 <div id="stage">
@@ -431,7 +446,7 @@ html,body,#stage{background:#edf2ee;color:var(--ink)}
     <div id="touch">
       <div class="tb" id="tl">◀</div><div class="tb" id="tr">▶</div>
       <div class="tb" id="tb">FREIN</div><div class="tb" id="tg">GAZ</div>
-      <div class="tb" id="th">PIP</div><div class="tb" id="ta">CAM</div>
+      <div class="tb" id="th">KLAXON</div><div class="tb" id="ta">VUE</div>
     </div>
   </div>
 
