@@ -354,7 +354,7 @@ function buildMoto(o){
   const bike={g,body,front,slide,swing,wF,wR,shocks,axis,FL,pivot,riderPos:V(0,-.07,-.22),passPos:V(0,-.07,-.78),rider:null,pass:null,len:2.1,wid:.9};
   if(o.rider!==false){const H=makeHuman(o.human||{skin:pick(SKINS),top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:o.helmet||0x1f1f22});attachHumanAsset(H,o.humanAssetKind||'man');bike.rider=H;H.g.position.copy(bike.riderPos);body.add(H.g);
     bike.riderHome={p:H.g.position.clone(),q:H.g.quaternion.clone()};}
-  attachVehicleAsset(body,'motorcycle',body,{length:bike.len,width:bike.wid},asset=>{
+  attachVehicleAsset(body,o.assetKind||'motorcycle',body,{length:bike.len,width:bike.wid},asset=>{
     bike.wF=asset.front;bike.wR=asset.rear;bike._assetFrontWheel=asset.front;
     bike._assetWheelBase={frontX:asset.front.rotation.x,frontY:asset.front.rotation.y,rearX:asset.rear.rotation.x,rearY:asset.rear.rotation.y};
   },{keepVisible:bike.rider?[bike.rider.g]:[]});
@@ -394,7 +394,7 @@ function extrudeProfile(pts,W,bev){
   g.rotateY(-Math.PI/2);g.computeVertexNormals();g.computeBoundingBox();const bb=g.boundingBox;g.translate(-(bb.min.x+bb.max.x)/2,0,0);return g;
 }
 const plateMats=PLATES.map(t=>new T.MeshBasicMaterial({map:t}));
-function buildCar(type,color){
+function buildCar(type,color,assetKind){
  const d=CARS[type],B=new Batch(),g=new T.Group(),wheels=[],paint=S(color,.24,.58),glass=S(0x142331,.08,.82),blk=S(0x111315,.62,.22),chrome=S(0xc7cbd0,.16,.9);
  const lamp=new T.MeshStandardMaterial({color:0xfff1cf,emissive:0xffd28a,emissiveIntensity:.18,roughness:.22}),tail=new T.MeshStandardMaterial({color:0xb20e12,emissive:0x5b0505,emissiveIntensity:.12});
  B.add(extrudeProfile(d.lower,d.W,.1),paint,0,0,0);B.add(extrudeProfile(d.cab,d.W-.18,.055),glass,0,0,0);
@@ -417,7 +417,7 @@ function buildCar(type,color){
  const pl=new T.Mesh(new T.PlaneGeometry(.5,.12),pick(plateMats));pl.position.set(0,.57,-d.L/2-.11);pl.rotation.y=Math.PI;g.add(pl);
  const pf=new T.Mesh(new T.PlaneGeometry(.5,.12),pick(plateMats));pf.position.set(0,.56,d.L/2+.11);g.add(pf);
  const car={g,L:d.L,W:d.W,wheels};
- attachVehicleAsset(g,'car_'+type,g,{length:d.L,width:d.W},asset=>{car.wheels=asset.wheels;});
+ attachVehicleAsset(g,assetKind||'car_'+type,g,{length:d.L,width:d.W},asset=>{car.wheels=asset.wheels;});
  return car;
 }
 function buildTruck(color){
