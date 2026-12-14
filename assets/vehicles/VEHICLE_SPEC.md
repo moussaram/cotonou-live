@@ -74,18 +74,42 @@ Détails attendus : carrosserie avec panneaux cohérents, vitres transparentes, 
 6. Vérifier la scène, les collisions, la conduite et les performances sur ordinateur puis Android.
 7. Ne déclarer les modèles réels intégrés qu'après présence des fichiers GLB dans le dépôt et validation en scène.
 
-## État d'intégration — 2026-12-12
+## État d'intégration — 2026-12-14
 
-Trois modèles GLB fournis puis téléversés dans le dépôt ont été préparés et enregistrés dans `assets/vehicles/` :
+### Modèles enregistrés dans les manifestes
 
-- `motorcycle.glb` : moto, deux pivots de roues (`wheel_front`, `wheel_rear`).
-- `sedan.glb` : berline, quatre pivots (`wheel_front_left`, `wheel_front_right`, `wheel_rear_left`, `wheel_rear_right`).
-- `suv.glb` : SUV, quatre pivots avec les mêmes conventions.
+**Motos**
+- `motorcycle.glb` : moto générique.
+- `moto_zemidjan.glb` : moto du joueur, sélectionnée par `motorcycle_zemidjan`.
+- `street-motorcycle.glb` et `police-motorcycle.glb` : variantes de circulation.
 
-Le manifeste active ces trois modèles avec l'axe avant `+Z`. Le chargeur réutilise les pivots déjà présents dans ces GLB au lieu d'en créer de nouveaux vides. Les modèles procéduraux restent le fallback si le chargement ou la validation échoue.
+**Bus**
+- `city-bus.glb`
+- `double-decker-bus.glb`
+- `electric-bus.glb`
+- `open-top-tour-bus.glb`
+- `touring-coach-bus.glb`
 
-Une correction complémentaire a été poussée dans `src/p5.js` : les motos de circulation utilisent désormais `updateBike()` avec leur vitesse pour faire tourner les deux pivots GLB. Avant cette correction, `aiPose()` ne mettait à jour que la propriété `m.wheels`, absente sur l'objet moto.
+**Fourgonnettes**
+- `véhicule_mod1.glb` et `véhicule_mod2.glb`, affectés à deux variantes de fourgons de circulation.
 
-**Vérifications réalisées :** présence des trois binaires dans GitHub ; manifeste et chemins contrôlés ; conventions de pivots cohérentes avec le chargeur ; synchronisation `index.html`/sources confirmée ; déploiement Render du commit `baa10f101907b1d21be5495dc24657c32074c48f` confirmé `live`. Le commit suivant met à jour uniquement les notes du manifeste.
+### Contrôles structurels des GLB
 
-**Vérifications non réalisées :** observation du rendu 3D dans un navigateur, rotation réelle des roues à l'écran, collisions/conduite et essai sur un téléphone Android. Ces points nécessitent une exécution interactive et un appareil réel ; le chantier reste donc en cours.
+Les neuf fichiers examinés (cinq bus, trois motos et un fourgon par variante) ont une signature GLB valide, version glTF 2.0, et leurs blocs JSON ont pu être lus.
+
+Les noms de roues réellement présents dans ces fichiers utilisent notamment `Wheel_Front_L`, `Wheel_Front_R`, `Wheel_Rear_L`, `Wheel_Rear_R`, `Wheel_Drive_L/R`, `Wheel_Tag_L/R`, ou `Wheel_Front` et `Wheel_Rear`. Le chargeur normalise désormais ces noms en pivots compatibles avec les fonctions de rotation du jeu. Les modèles de bus à essieux supplémentaires conservent leurs pivots additionnels.
+
+Le chargeur humain reconnaît également les clips français `Marche` et `Repos` du modèle policier. Le modèle `zemidjan.glb` contient `Idle`, `Walk` et `Run`, mais pas de clip `ride` ; la pose procédurale du conducteur reste donc utilisée pendant la conduite. La moto du joueur utilise maintenant `moto_zemidjan.glb`.
+
+### Corrections poussées
+
+- Normalisation des pivots de roues GLB, y compris les roues avant/arrière gauche/droite et les essieux drive/tag.
+- Reconnaissance des animations françaises du policier.
+- Sélection des cinq modèles de bus dans le trafic.
+- Sélection des motos zémidjan, de circulation et de police.
+- Affectation des deux modèles de fourgons à la circulation.
+- Synchronisation de `index.html` avec les fragments sources.
+
+### Limite de validation
+
+Les contrôles réalisés ici portent sur la présence des fichiers, leur structure GLB, leurs noms de nœuds, leurs clips d'animation et leur raccordement au code. Ils ne constituent pas une validation visuelle dans le navigateur : le rendu réel, les axes de rotation à l'écran, les dimensions apparentes, les collisions, les lumières, les performances et le test Android restent à effectuer. Ne pas déclarer les modèles visuellement validés avant ces essais.
