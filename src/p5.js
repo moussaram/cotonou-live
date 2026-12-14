@@ -626,7 +626,7 @@ function frame0(now){
   sf(()=>updateAI(dt,tAbs));sf(()=>updateParts(dt));
   /* moto du joueur */
   bike.g.position.set(P.x,P.y,P.z);bike.g.rotation.y=P.th;
-  sf(()=>updateBike(bike,{lean:P.lean,pitch:P.pitch,steer:P.vis,cF:P.cF,cR:P.cR,wr:P.wr,ik:!P.crash}));
+  sf(()=>updateBike(bike,{lean:P.lean,pitch:P.pitch,steer:P.vis,cF:P.cF,cR:P.cR,wr:P.wr,thr:P.thr,brk:P.brk,dt,ik:!P.crash}));
   shadowBlob.position.set(P.x,P.y+.04,P.z);shadowBlob.rotation.y=P.th;
   {const ha=P.th-P.vis;
    /* La source lumineuse est attachée à l'optique de la fourche, pas au centre de la moto. */
