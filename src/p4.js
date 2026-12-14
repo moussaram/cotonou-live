@@ -204,7 +204,7 @@ function vehicleBuildWheelPivots(model,kind){
   model.updateMatrixWorld(true);
   const nodes=[];model.traverse(node=>{if(node!==model&&node.name)nodes.push(node);});
   // Réutiliser les pivots normalisés déjà préparés dans certains GLB.
-  const existing=nodes.filter(node=>/^wheel_(?:front|rear)(?:_(?:left|right))?$/i.test(node.name));
+  const existing=nodes.filter(node=>node.isGroup&&node.children.length>0&&/^wheel_(?:front|rear)(?:_(?:left|right))?$/i.test(node.name));
   const expected=kind==='motorcycle'?2:4;
   if(existing.length>=expected)return existing;
   // Certains modèles nomment directement leurs roues Wheel_Front_L/R,
