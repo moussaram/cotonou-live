@@ -18,7 +18,7 @@
       "forwardAxis": "z"
     },
     "car_van": {
-      "src": "assets/vehicles/city-bus.glb",
+      "src": "assets/vehicles/véhicule_mod1.glb",
       "forwardAxis": "z"
     },
     "truck": null,
@@ -49,6 +49,14 @@
     },
     "motorcycle_police": {
       "src": "assets/characters/police-motorcycle.glb",
+      "forwardAxis": "z"
+    },
+    "car_van_postal": {
+      "src": "assets/vehicles/véhicule_mod2.glb",
+      "forwardAxis": "z"
+    },
+    "motorcycle_zemidjan": {
+      "src": "assets/characters/moto_zemidjan.glb",
       "forwardAxis": "z"
     }
   },
@@ -108,7 +116,7 @@
       "tyre"
     ]
   },
-  "notes": "Les modèles motorcycle, car_sedan et car_suv sont présents dans le dépôt et activés. Les autres entrées restent null. Le chargeur réutilise les pivots wheel_front/wheel_rear de la moto et les quatre pivots wheel_front_left/right et wheel_rear_left/right des voitures. Le modèle procédural reste visible si le GLB échoue ou ne satisfait pas les contrôles.",
+  "notes": "Les modèles de moto, voitures, fourgons et bus sont déclarés. Les pivots GLB nommés Wheel_Front/Rear et Wheel_Front_L/R, Wheel_Rear_L/R, Wheel_Drive_L/R ou Wheel_Tag_L/R sont normalisés par le chargeur. Les modèles procéduraux restent le fallback si le chargement ou la validation échoue.",
   "modelEntrySchema": {
     "src": "relative GLB path inside assets/vehicles",
     "forwardAxis": "z or x",
