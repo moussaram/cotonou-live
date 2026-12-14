@@ -51,8 +51,12 @@ licence d'origine. Aucune ressource n'est utilisée sans être créditée.
 - Tuiles de contrôle OpenStreetMap utilisées uniquement pour les captures de
   vérification (non redistribuées dans le jeu) — © OpenStreetMap contributors.
 
-## Ressources à venir
+## Modèles 3D GLB présents dans le dépôt
 
-Les textures PBR (asphalte, pavés, latérite, béton) et les modèles 3D
-(personnages, motos) ne sont **pas encore intégrés**. Chacun sera ajouté ici
-avec son auteur et sa licence au moment de son intégration.
+Les fichiers suivants sont présents et raccordés au code du jeu :
+- Personnages : `assets/characters/zemidjan_conduite.glb`, `zemidjan.glb`, `humain_policier.glb`.
+- Motos : `assets/characters/moto_zemidjan.glb`, `street-motorcycle.glb`, `police-motorcycle.glb`, `assets/vehicles/motorcycle.glb`.
+- Voitures et fourgons : `sedan.glb`, `suv.glb`, `véhicule_mod1.glb`, `véhicule_mod2.glb`.
+- Bus : `city-bus.glb`, `double-decker-bus.glb`, `electric-bus.glb`, `open-top-tour-bus.glb`, `touring-coach-bus.glb`.
+
+**Provenance et licences à compléter :** les métadonnées disponibles dans le dépôt ne permettent pas encore d'attribuer avec certitude chaque GLB à son auteur ni de confirmer sa licence. Leur présence et leur raccordement technique ne constituent donc pas une validation des droits de redistribution ou d'utilisation commerciale. Ajouter pour chaque fichier l'URL d'origine, l'auteur et la licence avant une publication commerciale.
