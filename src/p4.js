@@ -279,7 +279,8 @@ function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady,options)
       const wheelGroups=vehicleBuildWheelPivots(model,kind);
       const front=wheelGroups.find(node=>/^wheel_front(?:_|$)/i.test(node.name));
       const rear=wheelGroups.find(node=>/^wheel_rear(?:_|$)/i.test(node.name));
-      if(!front||!rear||wheelGroups.length<(kind==='motorcycle'?2:4))return;
+      // Certains GLB de bus/voitures n'ont pas de pivots nommés : intégrer quand même leur carrosserie.
+      const hasWheelRig=!!front&&!!rear&&(kind==='motorcycle'?wheelGroups.length>=2:wheelGroups.length>=4);
       const scale=dimensions.length/length;
       const scaleWidth=dimensions.width?dimensions.width/width:scale;
       if(!Number.isFinite(scale)||scale<=0||!Number.isFinite(scaleWidth)||scaleWidth<=0)return;
@@ -295,7 +296,7 @@ function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady,options)
       const keep=new Set(options.keepVisible||[]);
       fallbackRoot.children.forEach(child=>{if(!keep.has(child))child.visible=false;});
       parent.add(model);
-      onReady({model,wheels:wheelGroups,front,rear});
+      onReady({model,wheels:hasWheelRig?wheelGroups:[],front:hasWheelRig?front:null,rear:hasWheelRig?rear:null,hasWheelRig});
     }).catch(()=>{/* Le modèle procédural reste visible si le GLB échoue. */});
   };
   const wait=()=>{
@@ -383,8 +384,8 @@ function buildMoto(o){
   if(o.rider!==false){const H=makeHuman(o.human||{skin:pick(SKINS),top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:o.helmet||0x1f1f22});if(o.humanAssetKind==='zemidjan')H.g.children.forEach(child=>{child.visible=false;});attachHumanAsset(H,o.humanAssetKind||'man');bike.rider=H;H.g.position.copy(bike.riderPos);body.add(H.g);
     bike.riderHome={p:H.g.position.clone(),q:H.g.quaternion.clone()};}
   attachVehicleAsset(body,o.assetKind||'motorcycle',body,{length:bike.len,width:bike.wid},asset=>{
-    bike.wF=asset.front;bike.wR=asset.rear;bike._assetFrontWheel=asset.front;
-    bike._assetWheelBase={frontX:asset.front.rotation.x,frontY:asset.front.rotation.y,rearX:asset.rear.rotation.x,rearY:asset.rear.rotation.y};
+    if(asset.hasWheelRig){bike.wF=asset.front;bike.wR=asset.rear;bike._assetFrontWheel=asset.front;
+      bike._assetWheelBase={frontX:asset.front.rotation.x,frontY:asset.front.rotation.y,rearX:asset.rear.rotation.x,rearY:asset.rear.rotation.y};}
   },{keepVisible:bike.rider?[bike.rider.g]:[]});
   return bike;}
 const _gl=V(0,0,0),_rel=V(0,0,0),_lf=[V(0,0,0),V(0,0,0)],_lh=[V(0,0,0),V(0,0,0)],_sb=V(0,0,0),_st=V(0,0,0);
@@ -446,7 +447,7 @@ function buildCar(type,color,assetKind){
  const pl=new T.Mesh(new T.PlaneGeometry(.5,.12),pick(plateMats));pl.position.set(0,.57,-d.L/2-.11);pl.rotation.y=Math.PI;g.add(pl);
  const pf=new T.Mesh(new T.PlaneGeometry(.5,.12),pick(plateMats));pf.position.set(0,.56,d.L/2+.11);g.add(pf);
  const car={g,L:d.L,W:d.W,wheels};
- attachVehicleAsset(g,assetKind||'car_'+type,g,{length:d.L,width:d.W},asset=>{car.wheels=asset.wheels;});
+ attachVehicleAsset(g,assetKind||'car_'+type,g,{length:d.L,width:d.W},asset=>{if(asset.hasWheelRig)car.wheels=asset.wheels;},{keepVisible:wheels});
  return car;
 }
 function buildTruck(color){
