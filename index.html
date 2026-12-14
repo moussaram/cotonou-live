@@ -1617,8 +1617,68 @@ function fk(H,tL,tR,aL,aR,kb,eb){ // angles de balancier (rad), + vers l'avant
 function walkPose(H,ph,amp,armAmp){if(H._humanAsset&&setHumanAssetMotion(H,amp>.05?'walk':'idle'))return;const sw=Math.sin(ph)*amp;fk(H,-sw,sw,sw*armAmp,-sw*armAmp,.22,.3);H.torsoG.position.y=.93+Math.abs(Math.sin(ph))*.012*(amp>.05?1:0);}
 function flailPose(H,t){fk(H,Math.sin(t*7)*1.1,Math.sin(t*7+2)*1.1,Math.sin(t*6)*1.8,Math.sin(t*6+1.7)*1.8,.6,.6);}
 const rh=V(0,0,0),rp=V(0,0,0),rs=V(0,0,0),re=V(0,0,0),rw=V(0,0,0),rk=V(0,0,0),rf=V(0,0,0),pole=V(0,0,0);
+function getHumanAssetArmRig(H){
+  const a=H&&H._humanAsset;if(!a)return null;if(a.armRig)return a.armRig;
+  const bones=[];a.model.traverse(n=>{if(n.isBone)bones.push(n);});
+  const norm=n=>(n||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const pickBone=(side,part)=>{
+    const sideWord=side===0?'left':'right',suffix=side===0?'l':'r';
+    const candidates=bones.map(b=>({b,n:norm(b.name)})).filter(x=>{
+      const sideOk=x.n.includes(sideWord)||x.n.endsWith(suffix);
+      if(!sideOk)return false;
+      if(part==='upper')return (x.n.includes('upperarm')||x.n.includes('arm'))&&!/(forearm|lowerarm|hand|shoulder)/.test(x.n);
+      if(part==='fore')return x.n.includes('forearm')||x.n.includes('lowerarm');
+      return x.n.includes('hand')&&!/(thumb|index|middle|ring|pinky)/.test(x.n);
+    });
+    return candidates.length?candidates[0].b:null;
+  };
+  a.armRig=[0,1].map(side=>({upper:pickBone(side,'upper'),fore:pickBone(side,'fore'),hand:pickBone(side,'hand')}));
+  if(!a.armRig.every(r=>r.upper&&r.fore&&r.hand)){
+    console.warn('[COTONOU LiVe] Rig des bras du Zemidjan Conduite non reconnu. Bones:',bones.map(b=>b.name));
+    a.armRig=null;return null;
+  }
+  return a.armRig;
+}
+const _armStart=V(0,0,0),_armMid=V(0,0,0),_armEnd=V(0,0,0),_armDir=V(0,0,0),_armPole=V(0,0,0),_armPerp=V(0,0,0),_armTarget=V(0,0,0),_armQ=new T.Quaternion(),_armParentQ=new T.Quaternion(),_armDelta=new T.Quaternion();
+function aimHumanBone(bone,child,targetLocal,root){
+  root.updateMatrixWorld(true);
+  const start=bone.getWorldPosition(_armStart),end=child.getWorldPosition(_armEnd);
+  _armDir.subVectors(_armEnd,_armStart);
+  _armTarget.copy(targetLocal);root.localToWorld(_armTarget);
+  const desired=_armTarget.sub(_armStart);
+  if(_armDir.lengthSq()<1e-8||desired.lengthSq()<1e-8)return;
+  _armDelta.setFromUnitVectors(_armDir.normalize(),desired.normalize());
+  bone.getWorldQuaternion(_armQ);_armQ.premultiply(_armDelta);
+  if(bone.parent){bone.parent.getWorldQuaternion(_armParentQ);bone.quaternion.copy(_armParentQ.invert().multiply(_armQ));}
+  else bone.quaternion.copy(_armQ);
+  root.updateMatrixWorld(true);
+}
+function applyHumanAssetArmIK(H,hands){
+  const rig=getHumanAssetArmRig(H);if(!rig||!hands)return false;
+  const root=H.g,model=H._humanAsset.model;root.updateMatrixWorld(true);
+  for(let i=0;i<2;i++){
+    const chain=rig[i],shoulderWorld=chain.upper.getWorldPosition(new T.Vector3()),elbowWorld=chain.fore.getWorldPosition(new T.Vector3()),wristWorld=chain.hand.getWorldPosition(new T.Vector3());
+    const shoulder=root.worldToLocal(shoulderWorld),elbow=root.worldToLocal(elbowWorld),wrist=root.worldToLocal(wristWorld);
+    const l1=shoulder.distanceTo(elbow),l2=elbow.distanceTo(wrist);
+    if(l1<.04||l2<.04)continue;
+    const target=hands[i].clone(),delta=target.clone().sub(shoulder),raw=delta.length();
+    if(raw<.02)continue;
+    const d=Math.min(raw,l1+l2-.015),dir=delta.normalize();
+    if(raw>d)target.copy(shoulder).addScaledVector(dir,d);
+    const along=clamp((l1*l1-l2*l2+d*d)/(2*d),0,l1);
+    const height=Math.sqrt(Math.max(0,l1*l1-along*along));
+    _armPole.set(i?1:-1,-.16,.22);
+    _armPerp.copy(_armPole).addScaledVector(dir,-_armPole.dot(dir));
+    if(_armPerp.lengthSq()<1e-6)_armPerp.set(i?1:-1,0,0).addScaledVector(dir,-(i?1:-1)*dir.x);
+    _armPerp.normalize();
+    _armMid.copy(shoulder).addScaledVector(dir,along).addScaledVector(_armPerp,height);
+    aimHumanBone(chain.upper,chain.fore,_armMid,root);
+    aimHumanBone(chain.fore,chain.hand,target,root);
+  }
+  model.updateMatrixWorld(true);return true;
+}
 function ridePose(H,feet,hands,lean,motion,deltaTime){ // cibles dans le repère de H.g
-  if(H._humanAsset&&setHumanAssetMotion(H,motion||'ride',deltaTime))return;
+  if(H._humanAsset){setHumanAssetMotion(H,motion||'ride',deltaTime);applyHumanAssetArmIK(H,hands);return;}
   if(H._humanAsset)setHumanAssetVisibility(H,false);
   H.torsoG.rotation.x=lean;
   for(let i=0;i<2;i++){const s=i?1:-1;rh.set(s*.1,.93,0);pole.set(s*.35,0,1);ik(rh,.45,.44,feet[i],pole,rk,rf);applyLeg(H,i,rh,rk,rf);
