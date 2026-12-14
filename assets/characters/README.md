@@ -1,39 +1,29 @@
-# Personnages 3D — ressources à intégrer
+# Personnages 3D — COTONOU LiVe
 
-Ce dossier reçoit les modèles humains du jeu au format GLB/GLTF.
+Les modèles humains GLB de ce dossier sont chargés par le système de personnages de `src/p4.js` et le manifeste `manifest.json`.
 
-## Configuration
+## Modèles déclarés
 
-Le fichier `manifest.json` associe chaque type de personnage à son modèle :
+| Clé | Fichier | Utilisation |
+|---|---|---|
+| `zemidjan` | `zemidjan_conduite.glb` | Conducteur principal sur la moto du joueur |
+| `zemidjanLegacy` | `zemidjan.glb` | Ancienne variante conservée comme référence |
+| `police` | `humain_policier.glb` | Policiers à pied et conducteur des motos de patrouille |
 
-- `civilian` : modèle générique de secours.
-- `man` : apparence masculine civile.
-- `woman` : apparence féminine civile.
-- `boubou` : personnage portant un boubou.
-- `police` : agent de police.
+Les modèles `civilian`, `man`, `woman` et `boubou` ne sont pas encore configurés : les passants correspondants utilisent le personnage procédural de secours.
 
-Les valeurs sont volontairement à `null` tant qu'aucun fichier dont la provenance et la licence ont été vérifiées n'a été ajouté. Ne pas renseigner un chemin vers un modèle inexistant.
+## Intégration et animations
 
-## Exigences minimales pour un modèle
+- Les modèles déclarés sont chargés de façon asynchrone via GLTFLoader.
+- Le chargeur normalise la hauteur selon `targetHeight` (1,72 m par défaut).
+- Les clips d'attente et de marche sont détectés avec les noms anglais et français, notamment `Idle`, `Walk`, `Repos` et `Marche`.
+- Le joueur demande explicitement le type `zemidjan` ; le trafic de moto de police demande explicitement le type `police`.
+- Les clips de conduite, virage, accélération et freinage sont utilisés lorsqu'ils existent. L'absence d'un clip de conduite ne constitue pas une validation de la posture : elle doit être vérifiée et corrigée à partir du rig réel du GLB.
 
-- Format GLB recommandé (glTF 2.0).
-- Personnage humanoïde complet, orienté vers l'axe +Z et debout sur l'axe +Y.
-- Maillage propre, matériaux intégrés et textures incluses dans le GLB si possible.
-- Rig humanoïde compatible avec les animations glTF.
-- Au minimum une animation dont le nom contient `walk`, `walking`, `locomotion` ou `run`.
-- Une animation d'attente dont le nom contient `idle`, `stand`, `standing` ou `breath` est recommandée.
-- Échelle réelle raisonnable ; le chargeur normalise la hauteur à 1,72 m par défaut.
-- Modèle optimisé pour mobile : maillage raisonnable, textures compressées et peu de matériaux.
+## Validation requise
 
-## Licence et provenance
+Vérifier le visage, les vêtements, le casque, l'orientation, l'ancrage sur la selle, les mains sur le guidon, les pieds sur les repose-pieds, les animations et les performances Android. Le raccordement au manifeste et au code ne prouve pas à lui seul que le rendu est correct.
 
-Avant d'intégrer un modèle, noter son auteur, son URL source, sa licence exacte, les conditions de redistribution et les éventuelles restrictions d'utilisation commerciale dans `CREDITS.md`. Ne pas intégrer un modèle dont les droits de redistribution ne sont pas clairs.
+## Provenance et licence
 
-## Fonctionnement de secours
-
-Les modèles externes sont chargés de façon asynchrone. Tant qu'un modèle n'est pas configuré ou si son chargement échoue, le personnage procédural actuel reste affiché. L'intégration d'un GLB ne doit pas empêcher le jeu de démarrer.
-
-
-## Direction artistique de COTONOU LiVe
-
-Consulter [CHARACTER_SPEC.md](./CHARACTER_SPEC.md) pour les silhouettes, visages, vêtements, animations attendues, contraintes Android et critères d'acceptation propres au jeu. Les modèles doivent représenter une population urbaine béninoise contemporaine avec diversité et naturel. Ne pas remplir le manifeste avec des mannequins génériques en prétendant qu'ils sont des modèles locaux.
+L'auteur, l'URL d'origine et la licence exacte de chaque GLB doivent être ajoutés à `CREDITS.md` avant une distribution commerciale. Ne pas supposer que la présence du fichier dans le dépôt accorde des droits de redistribution.
