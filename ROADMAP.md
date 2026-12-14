@@ -198,7 +198,9 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 - [x] Ajouter un menu pause, reprise, réglages graphiques et son ; validation des interactions et rotations encore à effectuer.
 - [ ] Vérifier la sauvegarde et la restauration de la progression si elles sont présentes.
 
-**État :** menu pause et paramètres fonctionnels côté code ; améliorations visuelles des dialogues, carnet, notifications, missions et commandes tactiles intégrées dans `src/p1.html` et `src/p5.js`, puis synchronisées dans `index.html`. Tests de navigation, de tactile, d'orientation et d'affichage Android encore nécessaires.\n\n**Validation :** l'expérience est entièrement jouable au tactile en paysage, sans dépendre d'un clavier.
+**État :** menu pause et paramètres fonctionnels côté code ; améliorations visuelles des dialogues, carnet, notifications, missions et commandes tactiles intégrées dans `src/p1.html` et `src/p5.js`, puis synchronisées dans `index.html`. Tests de navigation, de tactile, d'orientation et d'affichage Android encore nécessaires.
+
+**Validation :** l'expérience est entièrement jouable au tactile en paysage, sans dépendre d'un clavier.
 
 ### Chantier J — Optimisation et stabilité
 
@@ -585,7 +587,9 @@ Les routes OpenStreetMap déjà intégrées doivent conserver leurs attributions
 - [ ] Tester les changements de focus, les pauses, le retour au jeu et les rotations d'écran.
 - [ ] Vérifier la sauvegarde et la restauration de la progression si elles sont présentes.
 
-**État :** première passe visuelle intégrée dans `src/p1.html` et synchronisée dans `index.html`. Les contrôles tactiles, dialogues, tailles d'écran et orientation doivent encore être testés sur navigateurs et appareils Android.\n\n**Validation :** l'expérience est entièrement jouable au tactile en paysage, sans dépendre d'un clavier.
+**État :** première passe visuelle intégrée dans `src/p1.html` et synchronisée dans `index.html`. Les contrôles tactiles, dialogues, tailles d'écran et orientation doivent encore être testés sur navigateurs et appareils Android.
+
+**Validation :** l'expérience est entièrement jouable au tactile en paysage, sans dépendre d'un clavier.
 
 ### Chantier J — Optimisation et stabilité
 
@@ -811,4 +815,5 @@ Ajouter une entrée à chaque étape importante :
 
 ---
 
-**Objectif final :** faire de COTONOU LiVe une simulation de zémidjan immersive, réaliste, vivante et agréable à jouer, qui représente Cotonou avec soin et fonctionne correctement sur Android.\n| 2026-12-14 | Chantier I — interface | Refonte CSS initiale de l'écran d'accueil et du HUD : panneau d'accueil responsive, raccourcis regroupés, boutons de qualité plus lisibles, HUD compact, tailles adaptées au mobile et zones de dialogue mieux contenues | `src/p1.html` et `index.html` poussés ; synchronisation exacte vérifiée ; tests visuels et Android restant à effectuer |
+**Objectif final :** faire de COTONOU LiVe une simulation de zémidjan immersive, réaliste, vivante et agréable à jouer, qui représente Cotonou avec soin et fonctionne correctement sur Android.
+| 2026-12-14 | Chantier I — interface | Refonte CSS initiale de l'écran d'accueil et du HUD : panneau d'accueil responsive, raccourcis regroupés, boutons de qualité plus lisibles, HUD compact, tailles adaptées au mobile et zones de dialogue mieux contenues | `src/p1.html` et `index.html` poussés ; synchronisation exacte vérifiée ; tests visuels et Android restant à effectuer |
