@@ -313,6 +313,82 @@ html,body,#stage{background:#edf2ee;color:var(--ink)}
   #q button,#go{transition:none}
 }
 
+
+/* ---------- Menus de jeu, dialogues et commandes ---------- */
+#pauseToggle{
+ position:absolute;top:max(12px,env(safe-area-inset-top,0px));
+ right:max(164px,calc(env(safe-area-inset-right,0px) + 154px));
+ z-index:6;pointer-events:auto;min-width:46px;min-height:44px;
+ border:1px solid rgba(53,75,62,.22);border-radius:12px;
+ background:rgba(255,255,250,.96);color:#26332e;
+ box-shadow:0 3px 12px rgba(57,70,59,.14);
+ font:700 13px var(--body);letter-spacing:.04em;
+}
+#pauseMenu,#settingsMenu{
+ position:absolute;inset:0;z-index:15;display:none;
+ align-items:center;justify-content:center;padding:16px;
+ background:rgba(15,28,22,.56);backdrop-filter:blur(5px);
+ pointer-events:auto;touch-action:pan-y;
+}
+#pauseMenu.open,#settingsMenu.open{display:flex}
+.menuPanel{
+ width:min(440px,94vw);max-height:86vh;overflow:auto;
+ padding:clamp(18px,3vw,26px);border-radius:18px;
+ background:rgba(255,255,250,.98);border:1px solid rgba(255,255,255,.7);
+ box-shadow:0 18px 60px rgba(0,0,0,.28);color:#26332e;
+}
+.menuEyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;color:#168653;text-transform:uppercase}
+.menuPanel h2{font:400 clamp(22px,4vw,30px) var(--display);margin:6px 0 14px}
+.menuActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.menuActions button,.menuPanel button{
+ min-height:46px;padding:9px 12px;border-radius:10px;
+ border:1px solid rgba(53,75,62,.18);background:#edf2e9;color:#26332e;
+ font:700 15px var(--body);cursor:pointer;touch-action:manipulation;
+}
+.menuActions button.primary,.menuPanel button.primary{background:#168653;color:white;border-color:#168653}
+.menuActions button.wide{grid-column:1/-1}
+.menuPanel button:focus-visible,#pauseToggle:focus-visible{outline:3px solid #168653;outline-offset:3px}
+.menuSection{margin:15px 0 7px;font-weight:700;color:#65736c;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.settingRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(53,75,62,.12)}
+.settingRow span{font-weight:600}
+.settingChoices{display:flex;gap:5px;flex-wrap:wrap}
+.settingChoices button{min-height:38px;padding:6px 10px}
+.settingChoices button.active{background:#168653;color:#fff}
+#settingsBack{width:100%;margin-top:16px}
+#neg,#phone,#hist{border-radius:16px;padding:clamp(12px,2vw,18px)}
+#ntag{display:flex;align-items:center;gap:7px}
+#nlog{font-size:clamp(16px,2.2vw,20px);line-height:1.35}
+#nb{gap:8px}
+#neg button,#phone button{min-height:48px;border-radius:10px;font-size:15px}
+#phone{width:min(340px,88vw);padding:15px}
+#pt{line-height:1.5}
+#phone .row button{min-height:48px}
+#hist{width:min(580px,94vw);padding:18px}
+#hist h3{font-size:20px}
+#hist ul{padding-left:20px}
+#hist li{padding:7px 0;border-bottom:1px solid rgba(53,75,62,.1);line-height:1.35}
+#histClose{float:right;min-width:38px;min-height:38px;border:0;border-radius:9px;background:#edf2e9;color:#26332e;font-size:20px}
+#hist small{display:block;margin-top:12px}
+#toast{pointer-events:none;max-width:min(440px,92vw);line-height:1.25}
+#hint{pointer-events:none}
+#touch .tb{user-select:none;-webkit-user-select:none}
+#stage.touch #pauseToggle{right:max(12px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px))}
+#stage.touch #pauseToggle{min-width:48px;min-height:46px}
+@media(max-width:560px){
+ .menuPanel{width:min(420px,96vw);padding:16px}
+ .menuActions{grid-template-columns:1fr 1fr}
+ #pauseMenu,#settingsMenu{padding:10px}
+ #phone{top:50%;left:50%;right:auto;transform:translate(-50%,-50%)}
+ #neg{bottom:calc(112px + env(safe-area-inset-bottom,0px));width:min(420px,94vw)}
+ #hist{max-height:82vh}
+}
+@media(orientation:landscape) and (max-height:430px){
+ .menuPanel{max-height:92vh;padding:12px 16px}
+ .menuPanel h2{margin:3px 0 8px}
+ .menuSection{margin:8px 0 4px}
+ .settingRow{padding:5px 0}
+}
+
 </style>
 
 <div id="stage">
@@ -327,9 +403,10 @@ html,body,#stage{background:#edf2ee;color:var(--ink)}
         <div class="sub" id="dist"></div><button id="hbtn" type="button">Carnet (J)</button><div class="sub" id="cond"></div><div class="sub" id="daily"></div>
       </div>
       <div class="card" id="fuelCard"><div class="fuelHead"><span>⛽ ESSENCE</span><span class="fuelValue" id="fuelValue">100%</span></div><div id="fuelBar"><div id="fuelFill"></div></div></div>
-      <div class="toastwrap"><div id="toast" role="status"></div></div>
+      <div class="toastwrap"><div id="toast" role="status" aria-live="polite"></div></div>
       <div class="mapwrap"><canvas id="mini" width="200" height="200"></canvas><div id="clock">17:40</div></div>
     </div>
+    <button id="pauseToggle" type="button" aria-label="Mettre le jeu en pause">Ⅱ PAUSE</button>
     <div class="bottom">
       <div class="card mission">
         <div class="t" id="mt">Libre</div>
@@ -346,16 +423,41 @@ html,body,#stage{background:#edf2ee;color:var(--ink)}
     <div id="joy"><div id="knob"></div></div>
     <div class="tb zb" id="zo">&minus;</div><div class="tb zb" id="zi">+</div>
     <div id="bubble" role="status"></div>
-    <div id="neg"><div id="ntag"></div><div id="nlog"></div>
+    <div id="neg" role="dialog" aria-modal="true" aria-label="Négociation avec le passager"><div id="ntag"></div><div id="nlog"></div>
       <div id="nstep"><button id="nm" type="button" class="alt">−</button><span id="nv"></span><button id="np2" type="button" class="alt">+</button></div>
       <div id="nb"><button id="n1" type="button"></button><button id="n2" type="button"></button><button id="n3" type="button" class="alt"></button><button id="n4" type="button" class="alt"></button></div></div>
-    <div id="phone"><div id="pt"></div><div class="row"><button id="p1" type="button">5 · Accepter</button><button id="p2" type="button" class="alt">6 · Refuser</button></div></div>
-    <div id="hist"><div id="ht"></div><small>Touche J ou clic pour fermer</small></div>
+    <div id="phone" role="dialog" aria-modal="true" aria-label="Nouvelle demande de course"><div id="pt"></div><div class="row"><button id="p1" type="button">5 · Accepter</button><button id="p2" type="button" class="alt">6 · Refuser</button></div></div>
+    <div id="hist" role="dialog" aria-modal="true" aria-label="Carnet du conducteur"><button id="histClose" type="button" aria-label="Fermer le carnet">×</button><div id="ht"></div><small>Touche J ou bouton fermer pour quitter</small></div>
     <div id="touch">
       <div class="tb" id="tl">◀</div><div class="tb" id="tr">▶</div>
       <div class="tb" id="tb">FREIN</div><div class="tb" id="tg">GAZ</div>
       <div class="tb" id="th">PIP</div><div class="tb" id="ta">CAM</div>
     </div>
+  </div>
+
+  <div id="pauseMenu" aria-hidden="true">
+    <section class="menuPanel" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="menuEyebrow">Cotonou LiVe · Pause</div>
+      <h2 id="pauseTitle">Jeu en pause</h2>
+      <div class="menuActions">
+        <button class="primary wide" id="resumeGame" type="button">Reprendre la conduite</button>
+        <button id="pauseJournal" type="button">Carnet du conducteur</button>
+        <button id="pauseSound" type="button">Son : activé</button>
+        <button id="openSettings" class="wide" type="button">Paramètres du jeu</button>
+      </div>
+      <div class="menuSection">Rappel des commandes</div>
+      <p style="margin:0;line-height:1.5;color:#65736c">Joystick gauche : direction · GAZ : accélérer · FREIN : ralentir · PIP : klaxon · CAM : changer de vue · + / − : zoom.</p>
+    </section>
+  </div>
+  <div id="settingsMenu" aria-hidden="true">
+    <section class="menuPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="menuEyebrow">Réglages</div>
+      <h2 id="settingsTitle">Paramètres du jeu</h2>
+      <div class="settingRow"><span>Qualité graphique</span><div class="settingChoices"><button type="button" data-setting-q="0">Basse</button><button type="button" data-setting-q="1">Moyenne</button><button type="button" data-setting-q="2">Haute</button></div></div>
+      <div class="settingRow"><span>Ambiance sonore</span><button id="settingsSound" type="button">Activé</button></div>
+      <div class="settingRow"><span>Commandes</span><span>Joystick · GAZ · FREIN</span></div>
+      <button id="settingsBack" class="primary" type="button">Retour à la pause</button>
+    </section>
   </div>
   <div id="title">
     <div class="in">
