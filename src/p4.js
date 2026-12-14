@@ -399,7 +399,8 @@ function updateBike(b,s){ // s: lean,pitch,steer,cF,cR,wr
     const mid=bot.clone().lerp(top,.7);setLimb(k.sp,top,mid,.03);setLimb(k.rd,top,bot,.011);}
   const H=b.rider;if(H&&s.ik!==false){const cp=Math.cos(psi),sp=Math.sin(psi);
     for(let i=0;i<2;i++){const sx=i?1:-1,x=sx*.33,z=-.03;_lh[i].set(x*cp+z*sp+0,.98+.14,-x*sp+z*cp+.52).sub(b.riderPos);_lf[i].set(sx*.25,.37,-.06).sub(b.riderPos);}
-    ridePose(H,_lf,_lh,.4);}
+    const riderMotion=s.brk>.1?'brake':(Math.abs(s.steer||0)>.22?(s.steer<0?'rideLeft':'rideRight'):(s.thr>.1?'accelerate':'ride'));
+    ridePose(H,_lf,_lh,.4,riderMotion,s.dt);}
 }
 function mountPassenger(b,H){ // pose assise statique du passager
   if(b.pass){b.body.remove(b.pass.g);}b.pass=H;H.g.position.copy(b.passPos);b.body.add(H.g);
