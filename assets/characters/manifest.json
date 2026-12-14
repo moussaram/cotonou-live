@@ -6,7 +6,7 @@
     "man": null,
     "woman": null,
     "boubou": null,
-    "police": null,
+    "police": "assets/characters/humain_policier.glb",
     "zemidjan": "assets/characters/zemidjan.glb"
   }
 }
