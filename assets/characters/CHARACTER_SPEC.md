@@ -110,4 +110,6 @@ Un modèle ne peut être activé que si :
 6. Le personnage ne dégrade pas excessivement les performances sur téléphone.
 7. Le fallback procédural reste fonctionnel si le chargement échoue.
 
-**État actuel :** chargeur et manifeste présents ; aucun modèle GLB béninois détaillé n'est encore intégré. Les emplacements du manifeste restent donc volontairement à null.
+**État d'intégration — 2026-12-14 :** `zemidjan.glb` et `humain_policier.glb` sont présents dans le dépôt et déclarés dans le manifeste. L'inspection de leurs métadonnées GLB confirme les clips `Idle`, `Walk`, `Run` pour le zémidjan et `Repos`, `Marche`, `Salut`, `Arret` pour le policier. Le chargeur reconnaît désormais les noms français `Repos` et `Marche` en plus des noms anglais. Le zémidjan ne possède pas de clip `ride` : pendant la conduite, le système conserve donc la pose procédurale comme solution de repli. Le modèle `humain_policier.glb` peut utiliser ses animations de repos et de marche.
+
+**Limite de validation :** l'inspection structurelle du GLB et des noms de clips a été effectuée, mais le rendu à l'écran, l'ajustement des proportions, les boucles d'animation et le comportement sur Android restent à vérifier visuellement.
