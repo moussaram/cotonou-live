@@ -1527,12 +1527,14 @@ function makeHuman(o){
 let HUMAN_ASSET_MANIFEST=null,HUMAN_GLTF_LOADER=null;
 const HUMAN_GLTF_CACHE=new Map(),HUMAN_GLTF_PENDING=new Map(),HUMAN_ASSET_WAITING=[];
 let HUMAN_ASSET_MANIFEST_READY=false;
+/* Si les fichiers du dossier assets sont absents, le conducteur reste visible (modèle simple). */
+function zemidjanFallback(H,message){H.g.visible=true;H.g.children.forEach(child=>{child.visible=true;});__err(message+' Conducteur simplifié affiché.');}
 function initHumanAssetSystem(){
   if(!T.GLTFLoader)return;
   HUMAN_GLTF_LOADER=new T.GLTFLoader();
   fetch('assets/characters/manifest.json').then(r=>{if(!r.ok)throw new Error('manifest HTTP '+r.status);return r.json();})
     .then(data=>{HUMAN_ASSET_MANIFEST=data;HUMAN_ASSET_MANIFEST_READY=true;const queue=HUMAN_ASSET_WAITING.splice(0);queue.forEach(item=>attachHumanAsset(item.H,item.kind));})
-    .catch(error=>{HUMAN_ASSET_MANIFEST_READY=true;HUMAN_ASSET_WAITING.splice(0).forEach(item=>{if(item.kind==='zemidjan'){item.H.g.visible=false;__err('Zemidjan Conduite : manifeste introuvable ou invalide ('+error.message+').');}});});
+    .catch(error=>{HUMAN_ASSET_MANIFEST_READY=true;HUMAN_ASSET_WAITING.splice(0).forEach(item=>{if(item.kind==='zemidjan'){zemidjanFallback(item.H,'Zemidjan Conduite : manifeste introuvable ou invalide ('+error.message+').');}});});
 }
 initHumanAssetSystem();
 function humanAssetPath(kind){
@@ -1550,12 +1552,12 @@ function loadHumanGLTF(path){
 }
 function attachHumanAsset(H,kind){
   const required=kind==='zemidjan';
-  if(!HUMAN_GLTF_LOADER){if(required){H.g.visible=false;__err('Zemidjan Conduite : GLTFLoader indisponible.');}return;}
+  if(!HUMAN_GLTF_LOADER){if(required){zemidjanFallback(H,'Zemidjan Conduite : GLTFLoader indisponible.');}return;}
   if(!HUMAN_ASSET_MANIFEST_READY){HUMAN_ASSET_WAITING.push({H,kind});return;}
   const path=humanAssetPath(kind);
-  if(!path){if(required){H.g.visible=false;__err('Zemidjan Conduite : chemin GLB absent du manifeste.');}return;}
+  if(!path){if(required){zemidjanFallback(H,'Zemidjan Conduite : chemin GLB absent du manifeste.');}return;}
   loadHumanGLTF(path).then(gltf=>{
-    if(!T.SkeletonUtils||!T.SkeletonUtils.clone){if(required){H.g.visible=false;__err('Zemidjan Conduite : module SkeletonUtils indisponible.');}return;}
+    if(!T.SkeletonUtils||!T.SkeletonUtils.clone){if(required){zemidjanFallback(H,'Zemidjan Conduite : module SkeletonUtils indisponible.');}return;}
     const model=T.SkeletonUtils.clone(gltf.scene);
     const clips=gltf.animations||[];
     const findClip=pattern=>clips.find(c=>pattern.test(c.name||''));
@@ -1570,7 +1572,7 @@ function attachHumanAsset(H,kind){
     const honkClip=findClip(/honk|klaxon/i);
     /* Un modèle GLB de conduite peut être statique ou utiliser des noms de clips non standards.\n       Sa présence suffit pour remplacer le personnage provisoire : l'absence d'un clip reconnu\n       ne doit jamais réactiver l'ancien mannequin procédural. */
     const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
-    if(!Number.isFinite(size.y)||size.y<.2){if(required){H.g.visible=false;__err('Zemidjan Conduite : dimensions GLB invalides ('+size.y+').');}return;}
+    if(!Number.isFinite(size.y)||size.y<.2){if(required){zemidjanFallback(H,'Zemidjan Conduite : dimensions GLB invalides ('+size.y+').');}return;}
     const targetHeight=HUMAN_ASSET_MANIFEST.targetHeight||1.72,scale=targetHeight/size.y;
     model.scale.setScalar(scale);
     model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
@@ -1586,7 +1588,7 @@ function attachHumanAsset(H,kind){
     setHumanAssetMotion(H,'idle');
     if(required){H.g.visible=true;console.info('[COTONOU LiVe] Zemidjan Conduite chargé', {path,height:size.y,targetHeight,clips:H._humanAsset.clips,actions:Object.keys(actions)});}
   }).catch(error=>{
-    if(required){H.g.visible=false;__err('Échec de chargement de Zemidjan Conduite ('+path+') : '+error.message);console.error('[COTONOU LiVe] avatar GLB',error);}
+    if(required){zemidjanFallback(H,'Échec de chargement de Zemidjan Conduite ('+path+') : '+error.message);console.error('[COTONOU LiVe] avatar GLB',error);}
   });
 }
 function setHumanAssetVisibility(H,enabled){const a=H&&H._humanAsset;if(!a)return;a.model.visible=enabled;a.previous.forEach(child=>{child.visible=!enabled;});}
