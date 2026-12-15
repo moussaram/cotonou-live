@@ -589,7 +589,7 @@ const skyMat=new T.ShaderMaterial({uniforms:{top:{value:new T.Color(0x3d86d6)},b
   fragmentShader:'uniform vec3 top;uniform vec3 bot;uniform vec3 sunDir;uniform vec3 sunCol;uniform sampler2D clouds;uniform float time;uniform float cover;varying vec3 vP;'+
   'void main(){vec3 d=normalize(vP);float h=d.y;float t=pow(clamp(h*1.6+0.03,0.,1.),0.62);vec3 c=mix(bot,top,t);'+
   'float s=max(dot(d,sunDir),0.);c+=sunCol*(pow(s,90.)*.9+pow(s,10.)*.22);'+
-  'if(h>0.005){vec2 uv=vec2(atan(d.z,d.x)/6.2832*1.6+time*.002,1.0/(h+.22)*.26);float a=texture2D(clouds,uv).a;a=smoothstep(.12,.55,a*cover*2.2)*smoothstep(0.,.14,h);'+
+  'if(h>0.005){vec2 uv=vec2(atan(d.z,d.x)/6.2832*2.0+time*.002,1.0/(h+.22)*.26);float a=texture2D(clouds,uv).a;a=smoothstep(.12,.55,a*cover*2.2)*smoothstep(0.,.14,h);'+
   'vec3 cc=mix(c*.62+vec3(.12),sunCol*1.05+vec3(.1),.18+.7*pow(s,3.));c=mix(c,cc,a*.88);}'+
   'gl_FragColor=vec4(c,1.);}',
   side:T.BackSide,depthWrite:false,fog:false});
