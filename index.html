@@ -1,5 +1,9 @@
 <meta charset="utf-8">
 <title>Cotonou LiVe</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="theme-color" content="#f5f6ef">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
@@ -487,7 +491,7 @@ html,body,#stage{background:#edf2ee;color:var(--ink)}
     </div>
   </div>
   <pre id="err"></pre>
-  <div id="load"><span>Chargement de Cotonou…</span><small id="loadmsg">Préparation des textures</small></div>
+  <div id="load"><img src="assets/logo-chargement.png" alt="Cotonou LiVe" style="width:min(62vh,78vw);max-height:68vh;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.25))"><span style="font-size:15px">Chargement de Cotonou…</span><small id="loadmsg">Préparation des textures</small></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -2750,7 +2754,7 @@ $('go').addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const kk in keys)keys[kk]=false;hornOff();}});
 loadSave();
 updateBike(bike,{lean:0,steer:0,cF:.03,cR:.03,wr:0});
-updateTL();$('load').style.display='none';requestAnimationFrame(frame);
+updateTL();(function(){var L=$('load'),reste=Math.max(0,3000-(performance.now()||0));setTimeout(function(){L.style.transition='opacity .6s';L.style.opacity='0';setTimeout(function(){L.style.display='none';},650);},reste);})();requestAnimationFrame(frame);
 })();
 </script>
 <script>
