@@ -570,6 +570,7 @@ function sphNormals(g,cx,cy,cz){const p=g.attributes.position.array,n=g.attribut
 /* ---------- rendu ---------- */
 const stage=$('stage'),canvas=$('c');
 const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'});
+const lowMem=mobile&&((navigator.deviceMemory||4)<=3);
 const baseDPR=Math.min(window.devicePixelRatio||1,mobile?1.5:2);let resScale=1;
 renderer.outputEncoding=SRGB;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -581,7 +582,7 @@ function resize(){const w=stage.clientWidth||innerWidth,h=stage.clientHeight||in
 addEventListener('resize',resize);resize();
 const hemi=new T.HemisphereLight(0xffffff,0x443322,.72);scene.add(hemi);
 const sunL=new T.DirectionalLight(0xffffff,1.5);sunL.castShadow=true;
-{const SM=mobile?1024:2048;sunL.shadow.mapSize.set(SM,SM);const sc=sunL.shadow.camera;sc.left=-46;sc.right=46;sc.top=46;sc.bottom=-46;sc.near=2;sc.far=220;sunL.shadow.bias=-.00025;sunL.shadow.normalBias=.035;sunL.shadow.radius=2;}
+{const SM=lowMem?512:(mobile?1024:2048);sunL.shadow.mapSize.set(SM,SM);const sc=sunL.shadow.camera;sc.left=-46;sc.right=46;sc.top=46;sc.bottom=-46;sc.near=2;sc.far=220;sunL.shadow.bias=-.00025;sunL.shadow.normalBias=.035;sunL.shadow.radius=2;}
 scene.add(sunL,sunL.target);
 
 /* ---------- ciel, nuages, environnement ---------- */
@@ -2118,9 +2119,9 @@ function addAI0(kind,axis,road,dir,s){
   s=spawnS;
   const wheelBases=(m.wheels||[]).map(wheel=>({wheel,x:wheel.rotation.x,y:wheel.rotation.y,z:wheel.rotation.z}));
   scene.add(m.g);{const bm=new T.Mesh(BEAMG(len/2+.1,kind==='zem'||kind==='tri'?1.25:(kind==='bus'||kind==='truck'?2.5:2.05)),beamMat);bm.position.y=.1;bm.renderOrder=2;m.g.add(bm);}AI.push({m,kind,axis,road,dir,s,speed:0,vmax:kind==='car'?R(9,13.5):(kind==='bus'||kind==='truck')?R(7,10):kind==='tri'?R(6,8):R(10,15),len,wid,stun:0,ph:rng()*6,x:0,z:0,h:0,wr:0,wheelBases});}
-{const nc=mobile?12:18,nz=mobile?8:11,nt=mobile?3:5;let i=0;
+{const nc=lowMem?12:(mobile?18:26),nz=lowMem?8:(mobile?12:16),nt=lowMem?3:(mobile?5:7);let i=0;
  const mk=(kind,n)=>{for(let k=0;k<n;k++){const axis=rng()<.5?'x':'z',road=pick(ROADS),dir=rng()<.5?1:-1;let s=R(-290,290);if(axis==='x'&&road===0&&dir===-1&&Math.abs(s-120)<45)s+=100;addAI(kind,axis,road,dir,s);i++;}};
- mk('car',nc);mk('zem',nz);mk('tri',nt);mk('bus',mobile?1:2);mk('truck',mobile?2:3);}
+ mk('car',nc);mk('zem',nz);mk('tri',nt);mk('bus',lowMem?1:(mobile?2:3));mk('truck',lowMem?2:(mobile?3:4));}
 function aiPose(a,dt,t){const wv=a.kind==='zem'?Math.sin(t*.7+a.ph)*.7:0;let x,z;
   if(a.axis==='x'){x=a.s;z=a.road+a.dir*(3.5+wv);a.h=a.dir*Math.PI/2;}else{z=a.s;x=a.road-a.dir*(3.5+wv);a.h=a.dir>0?0:Math.PI;}
   a.x=x;a.z=z;a.m.g.position.set(x,0,z);a.m.g.rotation.y=a.h;
@@ -2129,6 +2130,16 @@ function aiPose(a,dt,t){const wv=a.kind==='zem'?Math.sin(t*.7+a.ph)*.7:0;let x,z
   if(!a.wheelBases||a.wheelBases.length!==wheels.length||a.wheelBases.some((base,i)=>base.wheel!==wheels[i]))a.wheelBases=wheels.map(wheel=>({wheel,x:wheel.rotation.x,y:wheel.rotation.y,z:wheel.rotation.z}));
   if(a.wheelBases.length){for(const base of a.wheelBases)base.wheel.rotation.set(base.x+a.wr,base.y,base.z);}
   else if(a.kind==='zem'&&a.m.wF&&a.m.wR){updateBike(a.m,{lean:0,steer:0,cF:.03,cR:.03,wr:a.wr});}}
+function relocateAI(a){
+  for(let k=0;k<14;k++){
+    const axis=rng()<.5?'x':'z',dir=rng()<.5?1:-1,along=axis==='x'?P.x:P.z,across=axis==='x'?P.z:P.x;
+    const cand=ROADS.filter(r=>Math.abs(r-across)<95);if(!cand.length)continue;
+    const road=pick(cand),sv=clamp(along+R(-150,150),-285,285);
+    const pt=axis==='x'?{x:sv,z:road+dir*3.5}:{x:road-dir*3.5,z:sv},dp=Math.hypot(pt.x-P.x,pt.z-P.z);
+    if(dp<45||dp>165)continue;
+    if(!AI.every(o=>o===a||o.axis!==axis||o.road!==road||o.dir!==dir||Math.abs(o.s-sv)>(o.len+a.len)/2+10))continue;
+    a.axis=axis;a.road=road;a.dir=dir;a.s=sv;a.speed=a.vmax*.5;a.stun=0;a.recT=2;return true;}
+  a.recT=1.5;return false;}
 function updateAI(dt,t){
   for(const a of AI){const d=a.dir;
     // La densité et le quartier modulent localement la vitesse, sans immobiliser toute la ville.
@@ -2145,7 +2156,8 @@ function updateAI(dt,t){
     if(a.stun>0){a.stun-=dt;tv=0;}
     a.speed+=clamp(tv-a.speed,-10*dt,3.4*dt);if(a.speed<0)a.speed=0;
     a.s+=a.speed*d*dt;if(a.s>LIM+5)a.s-=2*LIM+10;if(a.s<-LIM-5)a.s+=2*LIM+10;
-    aiPose(a,dt,t);a.m.g.visible=Math.hypot(a.x-P.x,a.z-P.z)<290;}}
+    aiPose(a,dt,t);const dP=Math.hypot(a.x-P.x,a.z-P.z);a.m.g.visible=dP<(mobile?200:290);
+    a.recT=(a.recT||0)-dt;if(dP>(mobile?185:230)&&a.recT<=0&&!(a.stun>0))relocateAI(a);}}
 
 /* ---- agents de police ---- */
 const cops=[];
@@ -2161,12 +2173,13 @@ function updateCops(t){
 
 /* ---- piétons ---- */
 const peds=[];
-for(let i=0;i<(mobile?18:30);i++)try{const b=pick(blocks),H=randHuman(pick(manKinds));scene.add(H.g);peds.push({H,b,t:R(0,8*(BH-2.4)),dir:rng()<.5?1:-1,sp:R(.9,1.5),down:0,ph:rng()*6,pause:0,nextPause:R(8,20),x:0,z:0,lie:0});}catch(e){__err('pieton : '+e.message+' '+String(e.stack||'').split('\n')[1]);}
+for(let i=0;i<(lowMem?16:(mobile?26:42));i++)try{const b=pick(blocks),H=randHuman(pick(manKinds));scene.add(H.g);peds.push({H,b,t:R(0,8*(BH-2.4)),dir:rng()<.5?1:-1,sp:R(.9,1.5),down:0,ph:rng()*6,pause:0,nextPause:R(8,20),x:0,z:0,lie:0});}catch(e){__err('pieton : '+e.message+' '+String(e.stack||'').split('\n')[1]);}
 let hornActive=false;
 function updatePeds(dt,t){const h=BH-2.2;
   for(const p of peds){
     if(p.down>0){p.down-=dt;p.lie=Math.min(1.45,p.lie+dt*7);p.H.g.rotation.x=-p.lie;if(p.down<=0){p.H.g.rotation.x=0;p.lie=0;}continue;}
     const g=p.H.g,dd=Math.hypot(p.x-P.x,p.z-P.z);
+    if(dd>135){p.rc=(p.rc||0)-dt;if(p.rc<=0){p.rc=1.5;const near=blocks.filter(b=>{const d=Math.hypot(b.cx-P.x,b.cz-P.z);return d>25&&d<115;});if(near.length){p.b=pick(near);p.t=R(0,8*h);}}}
     if(hornActive&&dd<14&&p.pause<=0)p.pause=1.6;
     if(p.pause>0){p.pause-=dt;walkPose(p.H,t,.0,0);g.visible=dd<100;continue;}
     p.nextPause-=dt;if(p.nextPause<=0){p.pause=R(.65,1.55);p.nextPause=R(12,25);}
