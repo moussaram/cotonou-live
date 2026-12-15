@@ -570,8 +570,8 @@ function sphNormals(g,cx,cy,cz){const p=g.attributes.position.array,n=g.attribut
 /* ---------- rendu ---------- */
 const stage=$('stage'),canvas=$('c');
 const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'});
-const lowMem=mobile&&((navigator.deviceMemory||4)<=3);
-const baseDPR=Math.min(window.devicePixelRatio||1,mobile?1.5:2);let resScale=1;
+const lowMem=mobile&&((navigator.deviceMemory||4)<=4);
+const baseDPR=Math.min(window.devicePixelRatio||1,lowMem?1.25:(mobile?1.5:2));let resScale=1;
 renderer.outputEncoding=SRGB;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 canvas.addEventListener('webglcontextlost',function(e){e.preventDefault();});canvas.addEventListener('webglcontextrestored',function(){location.reload();});
@@ -2100,7 +2100,7 @@ let jam=1,jamT=0;const AI=[],CARC=[0x151515,0x1a1a1c,0xb8bcc2,0xd9dadd,0x1f3a63,
 function addAI(kind,axis,road,dir,s){try{addAI0(kind,axis,road,dir,s);}catch(e){__err('vehicule '+kind+' : '+e.message+' '+String(e.stack||'').split('\n')[1]);}}
 function addAI0(kind,axis,road,dir,s){
   let m,len=4.4,wid=1.8;
-  if(kind==='bus'){const busAsset=pick(['bus_city','bus_double_decker','bus_electric','bus_open_top','bus_touring_coach']);const c=buildCar('van',pick([0xf2c200,0x1d5fa8,0xf0f0f0]),busAsset);c.g.scale.set(1.08,1.28,2.15);m={g:c.g,get wheels(){return c.wheels;}};len=c.L*2.15;wid=c.W*1.08;}
+  if(kind==='bus'){const busAsset=lowMem?'bus_city':pick(['bus_city','bus_double_decker','bus_electric','bus_open_top','bus_touring_coach']);const c=buildCar('van',pick([0xf2c200,0x1d5fa8,0xf0f0f0]),busAsset);c.g.scale.set(1.08,1.28,2.15);m={g:c.g,get wheels(){return c.wheels;}};len=c.L*2.15;wid=c.W*1.08;}
   else if(kind==='truck'){m=buildTruck(pick([0xb8bcc2,0x7a1f24,0xf0f0f0,0x1d5fa8,0xe0b52c]));len=m.L;wid=m.W;}
   else if(kind==='car'){const carType=pick(['sedan','sedan','hatch','suv','van']);const carAsset=carType==='van'?pick(['car_van','car_van_postal']):undefined;const c=buildCar(carType,pick(CARC),carAsset);m={g:c.g,get wheels(){return c.wheels;}};len=c.L;wid=c.W;}
   else if(kind==='tri'){m=buildTricycle();len=m.L;wid=m.W;}
@@ -2119,7 +2119,7 @@ function addAI0(kind,axis,road,dir,s){
   s=spawnS;
   const wheelBases=(m.wheels||[]).map(wheel=>({wheel,x:wheel.rotation.x,y:wheel.rotation.y,z:wheel.rotation.z}));
   scene.add(m.g);{const bm=new T.Mesh(BEAMG(len/2+.1,kind==='zem'||kind==='tri'?1.25:(kind==='bus'||kind==='truck'?2.5:2.05)),beamMat);bm.position.y=.1;bm.renderOrder=2;m.g.add(bm);}AI.push({m,kind,axis,road,dir,s,speed:0,vmax:kind==='car'?R(9,13.5):(kind==='bus'||kind==='truck')?R(7,10):kind==='tri'?R(6,8):R(10,15),len,wid,stun:0,ph:rng()*6,x:0,z:0,h:0,wr:0,wheelBases});}
-{const nc=lowMem?12:(mobile?18:26),nz=lowMem?8:(mobile?12:16),nt=lowMem?3:(mobile?5:7);let i=0;
+{const nc=lowMem?14:(mobile?18:26),nz=lowMem?10:(mobile?12:16),nt=lowMem?4:(mobile?5:7);let i=0;
  const mk=(kind,n)=>{for(let k=0;k<n;k++){const axis=rng()<.5?'x':'z',road=pick(ROADS),dir=rng()<.5?1:-1;let s=R(-290,290);if(axis==='x'&&road===0&&dir===-1&&Math.abs(s-120)<45)s+=100;addAI(kind,axis,road,dir,s);i++;}};
  mk('car',nc);mk('zem',nz);mk('tri',nt);mk('bus',lowMem?1:(mobile?2:3));mk('truck',lowMem?2:(mobile?3:4));}
 function aiPose(a,dt,t){const wv=a.kind==='zem'?Math.sin(t*.7+a.ph)*.7:0;let x,z;
@@ -2173,7 +2173,7 @@ function updateCops(t){
 
 /* ---- piétons ---- */
 const peds=[];
-for(let i=0;i<(lowMem?16:(mobile?26:42));i++)try{const b=pick(blocks),H=randHuman(pick(manKinds));scene.add(H.g);peds.push({H,b,t:R(0,8*(BH-2.4)),dir:rng()<.5?1:-1,sp:R(.9,1.5),down:0,ph:rng()*6,pause:0,nextPause:R(8,20),x:0,z:0,lie:0});}catch(e){__err('pieton : '+e.message+' '+String(e.stack||'').split('\n')[1]);}
+for(let i=0;i<(lowMem?18:(mobile?26:42));i++)try{const b=pick(blocks),H=randHuman(pick(manKinds));scene.add(H.g);peds.push({H,b,t:R(0,8*(BH-2.4)),dir:rng()<.5?1:-1,sp:R(.9,1.5),down:0,ph:rng()*6,pause:0,nextPause:R(8,20),x:0,z:0,lie:0});}catch(e){__err('pieton : '+e.message+' '+String(e.stack||'').split('\n')[1]);}
 let hornActive=false;
 function updatePeds(dt,t){const h=BH-2.2;
   for(const p of peds){
@@ -2236,7 +2236,7 @@ const beamP=new T.Mesh(BEAMG(.76,1.55,14),beamMat);beamP.renderOrder=2;scene.add
 
 P.hp=100;P.stat={trips:0,earn:0};P.hist=[];P.total=0;P.day=1;P.spent=0;
 const GMAX=[0,7,12,17,22],GACC=[0,5.8,4.6,3.5,2.6];
-let rain=0,rainT=0,wet=0,wxT=70,evT=75,prevHr=9.5,saveT=8,quality=mobile?1:2,qualityMaxScale=mobile ? .9 : 1,qualityMinScale=.62,perfLowT=0,perfHighT=0;
+let rain=0,rainT=0,wet=0,wxT=70,evT=75,prevHr=9.5,saveT=8,quality=lowMem?0:(mobile?1:2),qualityMaxScale=mobile ? .9 : 1,qualityMinScale=.62,perfLowT=0,perfHighT=0;
 let zoom=1,zoomT=1,zoomDir=0,presetI=1;const ZP=[.62,1,2.1,4];
 function cyclePreset(){presetI=(presetI+1)%4;zoomT=ZP[presetI];toast(['Vue rapprochée','Vue normale','Vue éloignée','Vue panoramique'][presetI],'info');}
 const keys={},touch={l:0,r:0,g:0,b:0,h:0,ax:0};let camMode=0,running=false,paused=false,muted=false;
@@ -2794,5 +2794,29 @@ updateTL();(function(){var L=$('load'),reste=Math.max(0,5000-(performance.now()|
     b.querySelector('.x').onclick=function(){b.remove();try{sessionStorage.setItem('cl_apk_ferme','1');}catch(e){}};
     document.body.appendChild(b);
   }catch(e){}
+})();
+</script>
+<script>
+/* Journal de plantage : si le jeu s'est fermé brutalement, on affiche le dernier état connu au prochain lancement */
+(function(){
+  var K='cl_hb',R='cl_run',S=null;
+  function lire(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function ecrire(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  try{
+    if(lire(R)==='1'&&lire(K)){
+      var d=JSON.parse(lire(K)),m=document.createElement('div');
+      m.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483001;max-width:92vw;background:#2b1b1b;color:#fff;font:12px/1.35 system-ui,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid #c0392b';
+      m.textContent='Le jeu s\u2019est ferm\u00e9 brutalement la derni\u00e8re fois. Dernier \u00e9tat : '+d.fps+' img/s, qualit\u00e9 '+d.q+', r\u00e9solution '+d.res+', m\u00e9moire JS '+d.mem+' Mo'+(d.bg?', mis en arri\u00e8re-plan':'')+(d.err?', erreur : '+d.err:'')+'. Touche pour fermer.';
+      m.onclick=function(){m.remove();};document.body.appendChild(m);setTimeout(function(){m.remove();},20000);
+    }
+  }catch(e){}
+  ecrire(R,'1');var bg=0,err='';
+  addEventListener('error',function(e){err=String(e.message||'').slice(0,80);});
+  addEventListener('pagehide',function(){ecrire(R,'0');});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)bg=1;});
+  setInterval(function(){try{
+    var mem=(performance&&performance.memory)?Math.round(performance.memory.usedJSHeapSize/1048576):-1;
+    ecrire(K,JSON.stringify({fps:(typeof fpsAvg==='number'&&fpsAvg>0)?Math.round(1000/fpsAvg):-1,q:typeof quality==='number'?quality:-1,res:typeof resScale==='number'?resScale.toFixed(2):-1,mem:mem,bg:bg,err:err}));
+  }catch(e){}},3000);
 })();
 </script>
