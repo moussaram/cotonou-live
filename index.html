@@ -129,7 +129,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 /* ---------- direction artistique claire : Cotonou en plein jour ---------- */
 :root{--bg:#edf2ee;--ink:#26332e;--muted:#65736c;--sun:#f2b84b;--sun-ink:#9a5b12;--vert:#168653;--jaune:#c28a18;--rouge:#c94a43;--panel:rgba(255,255,250,.96);--line:rgba(53,75,62,.18);color-scheme:light}
 html,body,#stage{background:#edf2ee;color:var(--ink)}
-#vig{background:none!important}
+#vig{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(10,8,4,.3) 100%)!important}
 #grain{display:none!important;animation:none!important}
 .card{background:rgba(255,255,250,.96);border:1px solid rgba(53,75,62,.18);border-radius:12px;box-shadow:0 3px 14px rgba(57,70,59,.12);backdrop-filter:blur(5px)}
 .money{color:#a56d13}
@@ -2713,6 +2713,7 @@ function frame0(now){
   if(first){camPos.copy(want);camLook.copy(look);first=false;}
   if(fp){camPos.copy(want);camLook.copy(look);}else{camPos.lerp(want,1-Math.exp(-dt*(running?7:3)));camLook.lerp(look,1-Math.exp(-dt*9));}
   camera.position.copy(camPos);camera.lookAt(camLook);if(fp)camera.rotateZ(-P.lean*.5);
+  if(running&&!paused){const v=Math.min(Math.abs(P.v)/14,1);camera.rotateX(Math.sin(tAbs*1.7)*.0016+Math.sin(tAbs*23)*.0012*v);camera.rotateY(Math.sin(tAbs*1.1)*.002);}
   if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
   rainLines.visible=rain>.05;if(rainLines.visible){rainMat.opacity=.4*rain;const pa=rainGeo.attributes.position.array;
     for(let i=0;i<RN;i++){let y=rdy[i]-dt*26;if(y<-2){y+=22;rdx[i]=(Math.random()-.5)*34;rdz[i]=(Math.random()-.5)*34;}rdy[i]=y;const X=camera.position.x+rdx[i],Y=camera.position.y+y,Z=camera.position.z+rdz[i];
