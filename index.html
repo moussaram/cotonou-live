@@ -2702,7 +2702,7 @@ function frame0(now){
   if(!running){orbit+=dt*.18;const ang=P.th+Math.PI-.5+Math.sin(orbit)*.9;want=V(P.x+Math.sin(ang)*6.5,2+Math.sin(orbit*1.3)*.4,P.z+Math.cos(ang)*6.5);look=V(P.x,1.1,P.z);}
   else if(fp){bike.g.updateMatrixWorld(true);want=bike.rider.headG.localToWorld(V(0,.77,.09));look=want.clone().addScaledVector(f,10);look.y-=.5-(Math.random()-.5)*.01*Math.min(Math.abs(P.v)/10,1);fov=66+Math.min(Math.abs(P.v),22)*.6;}
   else{if(zoomDir)zoomT*=Math.exp(zoomDir*dt*.9);zoomT=clamp(zoomT,.55,4.5);zoom+=(zoomT-zoom)*(1-Math.exp(-dt*6));const zf=zoom,sp2=Math.abs(P.v),dist=[5.4,12][camMode]*zf+sp2*.08*Math.min(zf,1.5),hgt=[2.35,7.4][camMode]*(.55+.45*zf)+Math.max(0,zf-1)*(camMode===0?2.2:3)+(sp2>12?.2:0);
-    want=V(P.x-f.x*dist,P.y+hgt,P.z-f.z*dist);look=V(P.x+f.x*(camMode===1?6:7.5),P.y+1.2+(zf-1)*.5,P.z+f.z*(camMode===1?6:7.5));
+    want=V(P.x-f.x*dist,P.y+hgt,P.z-f.z*dist);look=V(P.x+f.x*(camMode===1?6:7.5),P.y+(camMode===0?.5:1.2)+(zf-1)*.5,P.z+f.z*(camMode===1?6:7.5));
     if(want.y<9){const dx=want.x-P.x,dz=want.z-P.z;let tp=1;for(let sc=1;sc>=.25;sc-=.15){const x=P.x+dx*sc,z=P.z+dz*sc;let hit=false;for(const c of nearCols(colB,x,z)){if(x>c.x0-.25&&x<c.x1+.25&&z>c.z0-.25&&z<c.z1+.25){hit=true;break;}}if(!hit)for(const c of nearCols(treeB,x,z)){if(Math.hypot(x-c.x,z-c.z)<c.r+.4){hit=true;break;}}tp=sc;if(!hit)break;}want.x=P.x+dx*tp;want.z=P.z+dz*tp;want.y=Math.max(want.y,P.y+1.1);}
     if(P.crash&&rags[0]){look.copy(rags[0].g.position).y+=.6;}
     if(!onRoad(P.x,P.z)&&sp2>4)shake=Math.min(1,shake+dt*3);else shake=Math.max(0,shake-dt*4);want.y+=(Math.random()-.5)*.07*shake+(Math.random()-.5)*.012*Math.min(sp2/15,1);}
