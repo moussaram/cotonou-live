@@ -2754,7 +2754,7 @@ $('go').addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const kk in keys)keys[kk]=false;hornOff();}});
 loadSave();
 updateBike(bike,{lean:0,steer:0,cF:.03,cR:.03,wr:0});
-updateTL();(function(){var L=$('load'),reste=Math.max(0,3000-(performance.now()||0));setTimeout(function(){L.style.transition='opacity .6s';L.style.opacity='0';setTimeout(function(){L.style.display='none';},650);},reste);})();requestAnimationFrame(frame);
+updateTL();(function(){var L=$('load'),reste=Math.max(0,5000-(performance.now()||0));setTimeout(function(){L.style.transition='opacity .6s';L.style.opacity='0';setTimeout(function(){L.style.display='none';},650);},reste);})();requestAnimationFrame(frame);
 })();
 </script>
 <script>
