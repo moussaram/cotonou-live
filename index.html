@@ -129,7 +129,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 /* ---------- direction artistique claire : Cotonou en plein jour ---------- */
 :root{--bg:#edf2ee;--ink:#26332e;--muted:#65736c;--sun:#f2b84b;--sun-ink:#9a5b12;--vert:#168653;--jaune:#c28a18;--rouge:#c94a43;--panel:rgba(255,255,250,.96);--line:rgba(53,75,62,.18);color-scheme:light}
 html,body,#stage{background:#edf2ee;color:var(--ink)}
-#vig{background:none!important}
+#vig{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(10,8,4,.3) 100%)!important}
 #grain{display:none!important;animation:none!important}
 .card{background:rgba(255,255,250,.96);border:1px solid rgba(53,75,62,.18);border-radius:12px;box-shadow:0 3px 14px rgba(57,70,59,.12);backdrop-filter:blur(5px)}
 .money{color:#a56d13}
@@ -372,7 +372,7 @@ html,body,#stage{background:#edf2ee;color:var(--ink)}
 #toast{pointer-events:none;max-width:min(440px,92vw);line-height:1.25}
 #hint{pointer-events:none}
 #touch .tb{user-select:none;-webkit-user-select:none}
-#stage.touch #pauseToggle{right:max(12px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px))}
+#stage.touch #pauseToggle{right:calc(max(12px,env(safe-area-inset-right,0px)) + clamp(82px,13vw,124px) + 10px);top:max(10px,env(safe-area-inset-top,0px))}
 #stage.touch #pauseToggle{min-width:48px;min-height:46px}
 @media(max-width:560px){
  .menuPanel{width:min(420px,96vw);padding:16px}
@@ -566,7 +566,7 @@ function sphNormals(g,cx,cy,cz){const p=g.attributes.position.array,n=g.attribut
 /* ---------- rendu ---------- */
 const stage=$('stage'),canvas=$('c');
 const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'});
-const baseDPR=Math.min(window.devicePixelRatio||1,mobile?1.5:2);let resScale=1;
+const baseDPR=Math.min(window.devicePixelRatio||1,mobile?1.75:2);let resScale=1;
 renderer.outputEncoding=SRGB;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();
@@ -589,7 +589,7 @@ const skyMat=new T.ShaderMaterial({uniforms:{top:{value:new T.Color(0x3d86d6)},b
   fragmentShader:'uniform vec3 top;uniform vec3 bot;uniform vec3 sunDir;uniform vec3 sunCol;uniform sampler2D clouds;uniform float time;uniform float cover;varying vec3 vP;'+
   'void main(){vec3 d=normalize(vP);float h=d.y;float t=pow(clamp(h*1.6+0.03,0.,1.),0.62);vec3 c=mix(bot,top,t);'+
   'float s=max(dot(d,sunDir),0.);c+=sunCol*(pow(s,90.)*.9+pow(s,10.)*.22);'+
-  'if(h>0.005){vec2 uv=vec2(atan(d.z,d.x)/6.2832*1.6+time*.002,1.0/(h+.22)*.26);float a=texture2D(clouds,uv).a;a=smoothstep(.12,.55,a*cover*2.2)*smoothstep(0.,.14,h);'+
+  'if(h>0.005){vec2 uv=vec2(atan(d.z,d.x)/6.2832*2.0+time*.002,1.0/(h+.22)*.26);float a=texture2D(clouds,uv).a;a=smoothstep(.12,.55,a*cover*2.2)*smoothstep(0.,.14,h);'+
   'vec3 cc=mix(c*.62+vec3(.12),sunCol*1.05+vec3(.1),.18+.7*pow(s,3.));c=mix(c,cc,a*.88);}'+
   'gl_FragColor=vec4(c,1.);}',
   side:T.BackSide,depthWrite:false,fog:false});
@@ -609,8 +609,8 @@ const KEYS=[ // heure, haut, horizon, hémi ciel, hémi sol, int hémi, couleur 
  [4.8,0x17243e,0x27364e,0x46536d,0x191d28,.48,0x8097c5,.12,1],
  [6.1,0x4e6fa8,0xefb492,0x9fb6cf,0x4a382e,.95,0xffbe92,.7,.25],
  [7.2,0x74a6d6,0xdfeaf2,0xd2e2ef,0x8c7b61,1.05,0xfff3e0,.85,0],
- [10,0x6ba3d6,0xd7e5ee,0xd2e4f2,0x8f8168,1.15,0xfffaf0,1.0,0],
- [14,0x6ba3d6,0xd7e5ee,0xd2e4f2,0x8f8168,1.15,0xfffaf0,1.0,0],
+ [10,0x4f8fd0,0xcfdde6,0xd2e4f2,0x8f8168,1.15,0xfffaf0,1.0,0],
+ [14,0x4f8fd0,0xcfdde6,0xd2e4f2,0x8f8168,1.15,0xfffaf0,1.0,0],
  [16.4,0x7fabd4,0xe9e2d2,0xdae4e6,0x8c7b61,1.1,0xfff0cf,.92,.03],
  [17.6,0x6b83b4,0xffb277,0xd9ae92,0x5a4032,.95,0xff9a4a,.7,.35],
  [18.8,0x394a76,0xe2775a,0x94849f,0x3a2a34,.9,0xff7a4a,.48,.72],
@@ -727,7 +727,11 @@ lm.textContent='Construction des routes';
 /* sol, plage, mer */
 
 /* grandes plages de Cotonou : Fidjrossè, front de mer et espaces balnéaires */
-const beachSand=new T.MeshStandardMaterial({color:0xe8d2a2,roughness:1});
+/* Sable et pavés à grain : les couleurs passent par la texture (sRGB) pour ne pas virer au blanc. */
+const sandTex=ctex(512,512,(g,w,h)=>{g.fillStyle='#b9936a';g.fillRect(0,0,w,h);for(let i=0;i<70;i++){g.fillStyle='rgba('+(Math.random()<.5?'95,62,38':'222,196,152')+','+(.05+Math.random()*.1)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,15+Math.random()*60,8+Math.random()*35,Math.random()*3,0,7);g.fill();}noise(g,w,h,9000,.04,.16,2);},{an:8});
+sandTex.repeat.set(90,8);
+function paverTex(base){const t=ctex(512,512,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let y=0;y<16;y++)for(let x=-1;x<8;x++){const px=x*64+(y%2)*32,py=y*32;g.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,235,205')+','+(Math.random()*.12)+')';g.fillRect(px+1,py+1,62,30);g.strokeStyle='rgba(60,40,25,.4)';g.lineWidth=2;g.strokeRect(px,py,64,32);}for(let i=0;i<30;i++){g.fillStyle='rgba(120,82,50,'+(.04+Math.random()*.1)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,10+Math.random()*60,8+Math.random()*30,Math.random()*3,0,7);g.fill();}noise(g,w,h,5000,.03,.12,2);},{an:8});t.repeat.set(12,12);return t;}
+const beachSand=new T.MeshStandardMaterial({map:sandTex,roughness:1});
 const beachWood=new T.MeshStandardMaterial({color:0x94613d,roughness:.9});
 const beachThatched=new T.MeshStandardMaterial({color:0x9b7848,roughness:1,side:T.DoubleSide});
 const beachCanvas=[0xe5d7b6,0xd9a94e,0x2d8a62,0xd75b43].map(color=>new T.MeshStandardMaterial({color,roughness:.95,side:T.DoubleSide}));
@@ -1074,7 +1078,7 @@ const stationC={x:135,z:135},statueC={x:45,z:-228};
 const bronze=S(0x9a6a30,.42,.85);
 
 /* Places publiques : pavage, mobilier et monuments retravaillés */
-const civicStone=new T.MeshStandardMaterial({color:0xb9b4a8,roughness:.88});
+const civicStone=new T.MeshStandardMaterial({color:col(0xb9b4a8),roughness:.88});
 const civicGranite=new T.MeshStandardMaterial({color:0x555b5d,roughness:.72});
 const civicBronze=new T.MeshStandardMaterial({color:0x79502e,roughness:.38,metalness:.72});
 const civicGold=new T.MeshStandardMaterial({color:0x9b7040,roughness:.42,metalness:.68});
@@ -1096,7 +1100,7 @@ function civicLamp(x,z){
 }
 function civicSquareGround(b,variant){
  const x=b.cx,z=b.cz;
- const slab=new T.MeshStandardMaterial({color:variant==='souvenir'?0xaaa99f:0xc9c1ae,roughness:.95});
+ const slab=new T.MeshStandardMaterial({map:paverTex(variant==='souvenir'?'#8f8b80':'#a69276'),roughness:.95});
  mesh(new T.PlaneGeometry(74,74).rotateX(-Math.PI/2),slab,x,.34,z,scene,true);
  // Couronne de bordure et anneau de circulation piétonne.
  mesh(new T.CylinderGeometry(31,31,.22,64),civicGranite,x,.47,z,scene,true);
@@ -1527,12 +1531,14 @@ function makeHuman(o){
 let HUMAN_ASSET_MANIFEST=null,HUMAN_GLTF_LOADER=null;
 const HUMAN_GLTF_CACHE=new Map(),HUMAN_GLTF_PENDING=new Map(),HUMAN_ASSET_WAITING=[];
 let HUMAN_ASSET_MANIFEST_READY=false;
+/* Si les fichiers du dossier assets sont absents, le conducteur reste visible (modèle simple). */
+function zemidjanFallback(H,message){H.g.visible=true;H.g.children.forEach(child=>{child.visible=true;});__err(message+' Conducteur simplifié affiché.');}
 function initHumanAssetSystem(){
   if(!T.GLTFLoader)return;
   HUMAN_GLTF_LOADER=new T.GLTFLoader();
   fetch('assets/characters/manifest.json').then(r=>{if(!r.ok)throw new Error('manifest HTTP '+r.status);return r.json();})
     .then(data=>{HUMAN_ASSET_MANIFEST=data;HUMAN_ASSET_MANIFEST_READY=true;const queue=HUMAN_ASSET_WAITING.splice(0);queue.forEach(item=>attachHumanAsset(item.H,item.kind));})
-    .catch(error=>{HUMAN_ASSET_MANIFEST_READY=true;HUMAN_ASSET_WAITING.splice(0).forEach(item=>{if(item.kind==='zemidjan'){item.H.g.visible=false;__err('Zemidjan Conduite : manifeste introuvable ou invalide ('+error.message+').');}});});
+    .catch(error=>{HUMAN_ASSET_MANIFEST_READY=true;HUMAN_ASSET_WAITING.splice(0).forEach(item=>{if(item.kind==='zemidjan'){zemidjanFallback(item.H,'Zemidjan Conduite : manifeste introuvable ou invalide ('+error.message+').');}});});
 }
 initHumanAssetSystem();
 function humanAssetPath(kind){
@@ -1550,12 +1556,12 @@ function loadHumanGLTF(path){
 }
 function attachHumanAsset(H,kind){
   const required=kind==='zemidjan';
-  if(!HUMAN_GLTF_LOADER){if(required){H.g.visible=false;__err('Zemidjan Conduite : GLTFLoader indisponible.');}return;}
+  if(!HUMAN_GLTF_LOADER){if(required){zemidjanFallback(H,'Zemidjan Conduite : GLTFLoader indisponible.');}return;}
   if(!HUMAN_ASSET_MANIFEST_READY){HUMAN_ASSET_WAITING.push({H,kind});return;}
   const path=humanAssetPath(kind);
-  if(!path){if(required){H.g.visible=false;__err('Zemidjan Conduite : chemin GLB absent du manifeste.');}return;}
+  if(!path){if(required){zemidjanFallback(H,'Zemidjan Conduite : chemin GLB absent du manifeste.');}return;}
   loadHumanGLTF(path).then(gltf=>{
-    if(!T.SkeletonUtils||!T.SkeletonUtils.clone){if(required){H.g.visible=false;__err('Zemidjan Conduite : module SkeletonUtils indisponible.');}return;}
+    if(!T.SkeletonUtils||!T.SkeletonUtils.clone){if(required){zemidjanFallback(H,'Zemidjan Conduite : module SkeletonUtils indisponible.');}return;}
     const model=T.SkeletonUtils.clone(gltf.scene);
     const clips=gltf.animations||[];
     const findClip=pattern=>clips.find(c=>pattern.test(c.name||''));
@@ -1566,38 +1572,41 @@ function attachHumanAsset(H,kind){
     const rideRightClip=findClip(/drive[_ .-]?right|turn[_ .-]?right/i);
     const accelerateClip=findClip(/accelerat/i);
     const brakeClip=findClip(/brak/i);
+    const stopClip=findClip(/drive[_ .-]?stop/i);
+    const honkClip=findClip(/honk|klaxon/i);
     /* Un modèle GLB de conduite peut être statique ou utiliser des noms de clips non standards.\n       Sa présence suffit pour remplacer le personnage provisoire : l'absence d'un clip reconnu\n       ne doit jamais réactiver l'ancien mannequin procédural. */
     const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
-    if(!Number.isFinite(size.y)||size.y<.2){if(required){H.g.visible=false;__err('Zemidjan Conduite : dimensions GLB invalides ('+size.y+').');}return;}
+    if(!Number.isFinite(size.y)||size.y<.2){if(required){zemidjanFallback(H,'Zemidjan Conduite : dimensions GLB invalides ('+size.y+').');}return;}
     const targetHeight=HUMAN_ASSET_MANIFEST.targetHeight||1.72,scale=targetHeight/size.y;
     model.scale.setScalar(scale);
     model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());});}}});
     const mixer=new T.AnimationMixer(model),actions={};
-    [['walk',walkClip],['idle',idleClip],['ride',rideClip],['rideLeft',rideLeftClip],['rideRight',rideRightClip],['accelerate',accelerateClip],['brake',brakeClip]].forEach(([name,clip])=>{
+    [['walk',walkClip],['idle',idleClip],['ride',rideClip],['rideLeft',rideLeftClip],['rideRight',rideRightClip],['accelerate',accelerateClip],['brake',brakeClip],['stop',stopClip],['honk',honkClip]].forEach(([name,clip])=>{
       if(!clip)return;const action=mixer.clipAction(clip);action.enabled=true;action.setLoop(T.LoopRepeat,Infinity);actions[name]=action;
     });
     const previous=H.g.children.slice();
     previous.forEach(child=>{child.visible=false;});
     H.g.add(model);
-    H._humanAsset={model,mixer,actions,current:null,previous,path,sourceHeight:size.y,targetHeight,clips:clips.map(c=>c.name)};
+    H._humanAsset={model,mixer,actions,home:{p:model.position.clone(),s:model.scale.clone()},current:null,previous,path,sourceHeight:size.y,targetHeight,clips:clips.map(c=>c.name)};
     setHumanAssetMotion(H,'idle');
     if(required){H.g.visible=true;console.info('[COTONOU LiVe] Zemidjan Conduite chargé', {path,height:size.y,targetHeight,clips:H._humanAsset.clips,actions:Object.keys(actions)});}
   }).catch(error=>{
-    if(required){H.g.visible=false;__err('Échec de chargement de Zemidjan Conduite ('+path+') : '+error.message);console.error('[COTONOU LiVe] avatar GLB',error);}
+    if(required){zemidjanFallback(H,'Échec de chargement de Zemidjan Conduite ('+path+') : '+error.message);console.error('[COTONOU LiVe] avatar GLB',error);}
   });
 }
 function setHumanAssetVisibility(H,enabled){const a=H&&H._humanAsset;if(!a)return;a.model.visible=enabled;a.previous.forEach(child=>{child.visible=!enabled;});}
 function setHumanAssetMotion(H,motion,deltaTime){
   const a=H&&H._humanAsset;if(!a)return false;
   const mode=typeof motion==='boolean'?(motion?'walk':'idle'):(motion||'idle');
-  const riding=mode==='ride'||mode==='rideLeft'||mode==='rideRight'||mode==='accelerate'||mode==='brake';
+  const riding=mode==='ride'||mode==='rideLeft'||mode==='rideRight'||mode==='accelerate'||mode==='brake'||mode==='stop'||mode==='honk';
   const actionName=a.actions[mode]?mode:(mode==='walk'?'run':(riding?'ride':null));
   const next=actionName&&a.actions[actionName];
   /* Le GLB reste toujours visible, même si le modèle ne fournit pas de clip
      de conduite reconnu. On préfère une pose statique du nouveau modèle au
      retour de l'ancien personnage jaune. */
   setHumanAssetVisibility(H,true);
+  if(!riding&&a.home){a.model.position.copy(a.home.p);a.model.scale.copy(a.home.s);}
   if(next&&a.current!==actionName){
     const previous=a.actions[a.current];if(previous)previous.fadeOut(.18);
     next.reset().fadeIn(.18).play();a.current=actionName;
@@ -1661,15 +1670,15 @@ function applyHumanAssetArmIK(H,hands){
     const shoulder=root.worldToLocal(shoulderWorld),elbow=root.worldToLocal(elbowWorld),wrist=root.worldToLocal(wristWorld);
     const l1=shoulder.distanceTo(elbow),l2=elbow.distanceTo(wrist);
     if(l1<.04||l2<.04)continue;
-    const target=hands[i].clone(),delta=target.clone().sub(shoulder),raw=delta.length();
+    const side=shoulder.x>0?1:0,target=hands[side].clone(),delta=target.clone().sub(shoulder),raw=delta.length();
     if(raw<.02)continue;
     const d=Math.min(raw,l1+l2-.015),dir=delta.normalize();
     if(raw>d)target.copy(shoulder).addScaledVector(dir,d);
     const along=clamp((l1*l1-l2*l2+d*d)/(2*d),0,l1);
     const height=Math.sqrt(Math.max(0,l1*l1-along*along));
-    _armPole.set(i?1:-1,-.16,.22);
+    _armPole.set(side?1:-1,-.55,-.5);
     _armPerp.copy(_armPole).addScaledVector(dir,-_armPole.dot(dir));
-    if(_armPerp.lengthSq()<1e-6)_armPerp.set(i?1:-1,0,0).addScaledVector(dir,-(i?1:-1)*dir.x);
+    if(_armPerp.lengthSq()<1e-6)_armPerp.set(side?1:-1,0,0).addScaledVector(dir,-(side?1:-1)*dir.x);
     _armPerp.normalize();
     _armMid.copy(shoulder).addScaledVector(dir,along).addScaledVector(_armPerp,height);
     aimHumanBone(chain.upper,chain.fore,_armMid,root);
@@ -1730,7 +1739,7 @@ function vehicleBuildWheelPivots(model,kind){
   const nodes=[];model.traverse(node=>{if(node!==model&&node.name)nodes.push(node);});
   // Réutiliser les pivots normalisés déjà préparés dans certains GLB.
   const existing=nodes.filter(node=>node.isGroup&&node.children.length>0&&/^wheel_(?:front|rear)(?:_(?:left|right))?$/i.test(node.name));
-  const expected=kind==='motorcycle'?2:4;
+  const expected=kind.startsWith('motorcycle')?2:4;
   if(existing.length>=expected)return existing;
   // Certains modèles nomment directement leurs roues Wheel_Front_L/R,
   // Wheel_Rear_L/R, ou Wheel_Drive/Tag_L/R. Créer un pivot au centre
@@ -1799,7 +1808,7 @@ function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady,options)
       const front=wheelGroups.find(node=>/^wheel_front(?:_|$)/i.test(node.name));
       const rear=wheelGroups.find(node=>/^wheel_rear(?:_|$)/i.test(node.name));
       // Certains GLB de bus/voitures n'ont pas de pivots nommés : intégrer quand même leur carrosserie.
-      const hasWheelRig=!!front&&!!rear&&(kind==='motorcycle'?wheelGroups.length>=2:wheelGroups.length>=4);
+      const hasWheelRig=!!front&&!!rear&&(kind.startsWith('motorcycle')?wheelGroups.length>=2:wheelGroups.length>=4);
       const scale=dimensions.length/length;
       const scaleWidth=dimensions.width?dimensions.width/width:scale;
       if(!Number.isFinite(scale)||scale<=0||!Number.isFinite(scaleWidth)||scaleWidth<=0)return;
@@ -1902,16 +1911,19 @@ function buildMoto(o){
   const bike={g,body,front,slide,swing,wF,wR,shocks,axis,FL,pivot,riderPos:V(0,-.07,-.22),passPos:V(0,-.07,-.78),rider:null,pass:null,len:2.1,wid:.9};
   if(o.rider!==false){const H=makeHuman(o.human||{skin:pick(SKINS),top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:o.helmet||0x1f1f22});if(o.humanAssetKind==='zemidjan')H.g.children.forEach(child=>{child.visible=false;});attachHumanAsset(H,o.humanAssetKind||'man');bike.rider=H;H.g.position.copy(bike.riderPos);body.add(H.g);
     bike.riderHome={p:H.g.position.clone(),q:H.g.quaternion.clone()};}
-  attachVehicleAsset(body,o.assetKind||'motorcycle',body,{length:bike.len,width:bike.wid},asset=>{
+  attachVehicleAsset(body,o.assetKind||'motorcycle',body,o.assetKind==='motorcycle_zemidjan'?{length:bike.len}:{length:bike.len,width:bike.wid},asset=>{
+    if(o.assetKind==='motorcycle_zemidjan'){bike._fit={s:asset.model.scale.x,p:asset.model.position.clone()};bike._fork=asset.model.getObjectByName('Fork_Front')||null;}
     if(asset.hasWheelRig){bike.wF=asset.front;bike.wR=asset.rear;bike._assetFrontWheel=asset.front;
       bike._assetWheelBase={frontX:asset.front.rotation.x,frontY:asset.front.rotation.y,rearX:asset.rear.rotation.x,rearY:asset.rear.rotation.y};}
   },{keepVisible:bike.rider?[bike.rider.g]:[]});
   return bike;}
 const _gl=V(0,0,0),_rel=V(0,0,0),_lf=[V(0,0,0),V(0,0,0)],_lh=[V(0,0,0),V(0,0,0)],_sb=V(0,0,0),_st=V(0,0,0);
+const _pivot=V(0,.82,.4014),_steerAxis=V(0,Math.cos(26*Math.PI/180),-Math.sin(26*Math.PI/180));
 function updateBike(b,s){ // s: lean,pitch,steer,cF,cR,wr
   b.body.rotation.z=s.lean;b.body.rotation.x=s.pitch||0;
   const psi=-s.steer;b.front.rotation.y=psi;
-  if(b._assetFrontWheel){const wb=b._assetWheelBase||{frontX:0,frontY:0};b._assetFrontWheel.rotation.y=wb.frontY+psi;}
+  if(b._fork)b._fork.rotation.y=psi;
+  else if(b._assetFrontWheel){const wb=b._assetWheelBase||{frontX:0,frontY:0};b._assetFrontWheel.rotation.y=wb.frontY+psi;}
   const cF=clamp(s.cF||0,0,.1);b.slide.position.copy(b.axis).multiplyScalar(-cF);
   const dl=clamp((s.cR||0)/.5,-.05,.16);b.swing.rotation.x=dl;
   const wb=b._assetWheelBase||{frontX:0,rearX:0};
@@ -1920,7 +1932,15 @@ function updateBike(b,s){ // s: lean,pitch,steer,cF,cR,wr
     const mid=bot.clone().lerp(top,.7);setLimb(k.sp,top,mid,.03);setLimb(k.rd,top,bot,.011);}
   const H=b.rider;if(H&&s.ik!==false){const cp=Math.cos(psi),sp=Math.sin(psi);
     for(let i=0;i<2;i++){const sx=i?1:-1,x=sx*.33,z=-.03;_lh[i].set(x*cp+z*sp+0,.98+.14,-x*sp+z*cp+.52).sub(b.riderPos);_lf[i].set(sx*.25,.37,-.06).sub(b.riderPos);}
-    const riderMotion=s.brk>.1?'brake':(Math.abs(s.steer||0)>.22?(s.steer<0?'rideLeft':'rideRight'):(s.thr>.1?'accelerate':'ride'));
+    let riderMotion=s.brk>.1?'brake':(Math.abs(s.steer||0)>.22?(s.steer<0?'rideLeft':'rideRight'):(s.thr>.1?'accelerate':'ride'));
+    const a=H._humanAsset;
+    if(a&&b._fit&&a.path.includes('zemidjan_conduite')){
+      /* les animations de ce GLB sont calées dans le repère de moto_zemidjan.glb */
+      a.model.position.copy(b._fit.p).sub(b.riderPos);a.model.scale.setScalar(b._fit.s);
+      for(let i=0;i<2;i++)_lh[i].set(i?.35:-.35,1.11,.18).sub(_pivot).applyAxisAngle(_steerAxis,psi).add(_pivot).multiplyScalar(b._fit.s).add(b._fit.p).sub(b.riderPos);
+      if(s.v!==undefined&&Math.abs(s.v)<.6&&!(s.thr>.1)&&a.actions.stop)riderMotion='stop';
+      else if(s.honk&&a.actions.honk)riderMotion='honk';
+    }
     ridePose(H,_lf,_lh,.4,riderMotion,s.dt);}
 }
 function mountPassenger(b,H){ // pose assise statique du passager
@@ -2306,6 +2326,7 @@ function startCrash(vn,nx,nz,vx,vz){
   rags.length=0;
   const launch=(H,k)=>{let rvx=vx*.9*k,rvz=vz*.9*k;const dot=rvx*nx+rvz*nz;if(dot<0){rvx-=dot*nx;rvz-=dot*nz;}rvx+=nx*1.5;rvz+=nz*1.5;
     scene.attach(H.g);rags.push({H,g:H.g,v:V(rvx+(Math.random()-.5)*2,2.5+vn*.35*k,rvz+(Math.random()-.5)*2),ang:V((Math.random()-.5)*14,(Math.random()-.5)*6,(Math.random()-.5)*14),landed:false,lie:new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,Math.random()*6.28,0,'YXZ'))});};
+  {const a=bike.rider._humanAsset;if(a&&a.home){a.model.position.copy(a.home.p);a.model.scale.copy(a.home.s);}}
   launch(bike.rider,1);if(bike.pass&&bike.pass.g.parent===bike.body)launch(bike.pass,.8);
   P.v*=.25;}
 function updateRag(r,dt,t){const g=r.g;
@@ -2606,7 +2627,7 @@ for(let i=0;i<RN;i++){rdx[i]=(Math.random()-.5)*34;rdy[i]=Math.random()*22-2;rdz
 const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(RN*6),3));
 const rainMat=new T.LineBasicMaterial({color:0xcfd8e0,transparent:true,opacity:.3,depthWrite:false,fog:false});
 const rainLines=new T.LineSegments(rainGeo,rainMat);rainLines.frustumCulled=false;rainLines.visible=false;scene.add(rainLines);
-function applyQuality(){const mobileNow=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<600;qualityMaxScale=quality===0 ? .68 : (mobileNow ? .9 : 1);qualityMinScale=quality===0 ? .48 : (quality===1 ? .58 : .66);resScale=quality===0 ? .62 : (quality===1 ? .82 : 1);perfLowT=perfHighT=0;sunL.castShadow=quality>0;const sm=quality===0?512:(quality===1?1024:(mobileNow?1536:2048));sunL.shadow.mapSize.set(sm,sm);sunL.shadow.camera.updateProjectionMatrix();sunL.shadow.needsUpdate=true;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
+function applyQuality(){const mobileNow=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<600;qualityMaxScale=quality===0 ? .68 : (mobileNow ? .9 : 1);qualityMinScale=quality===0 ? .55 : (quality===1 ? .72 : .8);resScale=quality===0 ? .66 : (quality===1 ? .9 : 1);perfLowT=perfHighT=0;sunL.castShadow=quality>0;const sm=quality===0?512:(quality===1?1024:(mobileNow?1536:2048));sunL.shadow.mapSize.set(sm,sm);sunL.shadow.camera.updateProjectionMatrix();sunL.shadow.needsUpdate=true;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
 document.querySelectorAll('#q button').forEach(b=>b.addEventListener('click',()=>{quality=+b.dataset.q;applyQuality();}));applyQuality();
 /* ---- mode paysage : pivote l'écran si le téléphone est tenu en portrait ---- */
 let rotMode=false;const isTouch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window);
@@ -2651,10 +2672,10 @@ function frame0(now){
   const k=mixKey(gameHour);night=k.n;
   const a=(gameHour-6)/12*Math.PI,sd=V(Math.cos(a),Math.sin(a)*.55,-.25).normalize(),md2=sd.y>-.02?sd.clone():V(-sd.x,-sd.y,sd.z).normalize();
   if(Math.abs(gameHour-envH)>.35||envH<-50){envH=gameHour;updateEnv(k,sd);const ei=lerp(.75,.2,night);for(const m of stdAll)m.envMapIntensity=ei;}
-  skyMat.uniforms.top.value.copy(k.top);skyMat.uniforms.bot.value.copy(k.hor);skyMat.uniforms.sunDir.value.copy(sd);skyMat.uniforms.sunCol.value.copy(k.sc);skyMat.uniforms.time.value=tAbs;skyMat.uniforms.cover.value=Math.min(1,.42+rain*.4-night*.3);roadMat.color.setRGB(1-.4*wet,1-.4*wet,1-.4*wet);scene.fog.near=58-25*rain;scene.fog.far=(660-260*rain)*(1-.3*night);
-  scene.fog.color.copy(k.hor).convertSRGBToLinear();renderer.toneMappingExposure=1.08-.08*night;
-  hemi.color.copy(k.hs).convertSRGBToLinear();hemi.groundColor.copy(k.hg).convertSRGBToLinear();hemi.intensity=k.hi*1.1*(1-.3*rain);
-  sunL.color.copy(k.sc).convertSRGBToLinear();sunL.intensity=k.si*1.9*(1-.65*rain);
+  skyMat.uniforms.top.value.copy(k.top);skyMat.uniforms.bot.value.copy(k.hor);skyMat.uniforms.sunDir.value.copy(sd);skyMat.uniforms.sunCol.value.copy(k.sc);skyMat.uniforms.time.value=tAbs;skyMat.uniforms.cover.value=Math.min(1,.42+rain*.4-night*.3);roadMat.color.setRGB(1-.4*wet,1-.4*wet,1-.4*wet);scene.fog.near=95-55*rain;scene.fog.far=(720-320*rain)*(1-.3*night);
+  scene.fog.color.copy(k.hor).convertSRGBToLinear();renderer.toneMappingExposure=.96-.06*night;
+  hemi.color.copy(k.hs).convertSRGBToLinear();hemi.groundColor.copy(k.hg).convertSRGBToLinear();hemi.intensity=k.hi*.9*(1-.3*rain);
+  sunL.color.copy(k.sc).convertSRGBToLinear();sunL.intensity=k.si*2.3*(1-.65*rain);
   sunL.position.set(P.x+md2.x*150,Math.max(30,md2.y*150+30),P.z+md2.z*150);sunL.target.position.set(P.x,0,P.z);
   sky.position.copy(camera.position);stars.position.copy(camera.position);
   sunSpr.position.copy(camera.position).addScaledVector(sd,520);sunSpr.visible=sd.y>-.12;
@@ -2670,7 +2691,7 @@ function frame0(now){
   sf(()=>updateAI(dt,tAbs));sf(()=>updateParts(dt));
   /* moto du joueur */
   bike.g.position.set(P.x,P.y,P.z);bike.g.rotation.y=P.th;
-  sf(()=>updateBike(bike,{lean:P.lean,pitch:P.pitch,steer:P.vis,cF:P.cF,cR:P.cR,wr:P.wr,thr:P.thr,brk:P.brk,dt,ik:!P.crash}));
+  sf(()=>updateBike(bike,{lean:P.lean,pitch:P.pitch,steer:P.vis,cF:P.cF,cR:P.cR,wr:P.wr,thr:P.thr,brk:P.brk,dt,ik:!P.crash,v:P.v,honk:!!(touch.h||keys.Space)}));
   shadowBlob.position.set(P.x,P.y+.04,P.z);shadowBlob.rotation.y=P.th;
   {const ha=P.th-P.vis;
    /* La source lumineuse est attachée à l'optique de la fourche, pas au centre de la moto. */
@@ -2684,14 +2705,15 @@ function frame0(now){
   const fp=running&&camMode===2&&!P.crash;bike.rider.headG.visible=!fp;
   if(!running){orbit+=dt*.18;const ang=P.th+Math.PI-.5+Math.sin(orbit)*.9;want=V(P.x+Math.sin(ang)*6.5,2+Math.sin(orbit*1.3)*.4,P.z+Math.cos(ang)*6.5);look=V(P.x,1.1,P.z);}
   else if(fp){bike.g.updateMatrixWorld(true);want=bike.rider.headG.localToWorld(V(0,.77,.09));look=want.clone().addScaledVector(f,10);look.y-=.5-(Math.random()-.5)*.01*Math.min(Math.abs(P.v)/10,1);fov=66+Math.min(Math.abs(P.v),22)*.6;}
-  else{if(zoomDir)zoomT*=Math.exp(zoomDir*dt*.9);zoomT=clamp(zoomT,.55,4.5);zoom+=(zoomT-zoom)*(1-Math.exp(-dt*6));const zf=zoom,sp2=Math.abs(P.v),dist=[7.6,14][camMode]*zf+sp2*.08*Math.min(zf,1.5),hgt=[2.8,8][camMode]*(.55+.45*zf)+Math.max(0,zf-1)*(camMode===0?2.2:3)+(sp2>12?.2:0);
-    want=V(P.x-f.x*dist,P.y+hgt,P.z-f.z*dist);look=V(P.x+f.x*(camMode===1?6:7.5),P.y+1.2+(zf-1)*.5,P.z+f.z*(camMode===1?6:7.5));
+  else{if(zoomDir)zoomT*=Math.exp(zoomDir*dt*.9);zoomT=clamp(zoomT,.55,4.5);zoom+=(zoomT-zoom)*(1-Math.exp(-dt*6));const zf=zoom,sp2=Math.abs(P.v),dist=[5.4,12][camMode]*zf+sp2*.08*Math.min(zf,1.5),hgt=[2.35,7.4][camMode]*(.55+.45*zf)+Math.max(0,zf-1)*(camMode===0?2.2:3)+(sp2>12?.2:0);
+    want=V(P.x-f.x*dist,P.y+hgt,P.z-f.z*dist);look=V(P.x+f.x*(camMode===1?6:7.5),P.y+(camMode===0?.5:1.2)+(zf-1)*.5,P.z+f.z*(camMode===1?6:7.5));
     if(want.y<9){const dx=want.x-P.x,dz=want.z-P.z;let tp=1;for(let sc=1;sc>=.25;sc-=.15){const x=P.x+dx*sc,z=P.z+dz*sc;let hit=false;for(const c of nearCols(colB,x,z)){if(x>c.x0-.25&&x<c.x1+.25&&z>c.z0-.25&&z<c.z1+.25){hit=true;break;}}if(!hit)for(const c of nearCols(treeB,x,z)){if(Math.hypot(x-c.x,z-c.z)<c.r+.4){hit=true;break;}}tp=sc;if(!hit)break;}want.x=P.x+dx*tp;want.z=P.z+dz*tp;want.y=Math.max(want.y,P.y+1.1);}
     if(P.crash&&rags[0]){look.copy(rags[0].g.position).y+=.6;}
     if(!onRoad(P.x,P.z)&&sp2>4)shake=Math.min(1,shake+dt*3);else shake=Math.max(0,shake-dt*4);want.y+=(Math.random()-.5)*.07*shake+(Math.random()-.5)*.012*Math.min(sp2/15,1);}
   if(first){camPos.copy(want);camLook.copy(look);first=false;}
   if(fp){camPos.copy(want);camLook.copy(look);}else{camPos.lerp(want,1-Math.exp(-dt*(running?7:3)));camLook.lerp(look,1-Math.exp(-dt*9));}
   camera.position.copy(camPos);camera.lookAt(camLook);if(fp)camera.rotateZ(-P.lean*.5);
+  if(running&&!paused){const v=Math.min(Math.abs(P.v)/14,1);camera.rotateX(Math.sin(tAbs*1.7)*.0016+Math.sin(tAbs*23)*.0012*v);camera.rotateY(Math.sin(tAbs*1.1)*.002);}
   if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
   rainLines.visible=rain>.05;if(rainLines.visible){rainMat.opacity=.4*rain;const pa=rainGeo.attributes.position.array;
     for(let i=0;i<RN;i++){let y=rdy[i]-dt*26;if(y<-2){y+=22;rdx[i]=(Math.random()-.5)*34;rdz[i]=(Math.random()-.5)*34;}rdy[i]=y;const X=camera.position.x+rdx[i],Y=camera.position.y+y,Z=camera.position.z+rdz[i];
