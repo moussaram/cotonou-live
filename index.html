@@ -1539,10 +1539,12 @@ const HUMAN_GLTF_CACHE=new Map(),HUMAN_GLTF_PENDING=new Map(),HUMAN_ASSET_WAITIN
 let HUMAN_ASSET_MANIFEST_READY=false;
 /* Si les fichiers du dossier assets sont absents, le conducteur reste visible (modèle simple). */
 function zemidjanFallback(H,message){H.g.visible=true;H.g.children.forEach(child=>{child.visible=true;});__err(message+' Conducteur simplifié affiché.');}
+/* Version des ressources : changer cette valeur force tous les appareils à retélécharger les modèles */
+const ASSET_V='20261215-2';
 function initHumanAssetSystem(){
   if(!T.GLTFLoader)return;
   HUMAN_GLTF_LOADER=new T.GLTFLoader();
-  fetch('assets/characters/manifest.json').then(r=>{if(!r.ok)throw new Error('manifest HTTP '+r.status);return r.json();})
+  fetch('assets/characters/manifest.json?v='+ASSET_V,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('manifest HTTP '+r.status);return r.json();})
     .then(data=>{HUMAN_ASSET_MANIFEST=data;HUMAN_ASSET_MANIFEST_READY=true;const queue=HUMAN_ASSET_WAITING.splice(0);queue.forEach(item=>attachHumanAsset(item.H,item.kind));})
     .catch(error=>{HUMAN_ASSET_MANIFEST_READY=true;HUMAN_ASSET_WAITING.splice(0).forEach(item=>{if(item.kind==='zemidjan'){zemidjanFallback(item.H,'Zemidjan Conduite : manifeste introuvable ou invalide ('+error.message+').');}});});
 }
@@ -1556,7 +1558,7 @@ function loadHumanGLTF(path){
   if(HUMAN_GLTF_CACHE.has(path))return Promise.resolve(HUMAN_GLTF_CACHE.get(path));
   if(HUMAN_GLTF_PENDING.has(path))return HUMAN_GLTF_PENDING.get(path);
   const task=new Promise((resolve,reject)=>{
-    HUMAN_GLTF_LOADER.load(path,gltf=>{HUMAN_GLTF_CACHE.set(path,gltf);resolve(gltf);},undefined,reject);
+    HUMAN_GLTF_LOADER.load(path+'?v='+ASSET_V,gltf=>{HUMAN_GLTF_CACHE.set(path,gltf);resolve(gltf);},undefined,reject);
   }).finally(()=>HUMAN_GLTF_PENDING.delete(path));
   HUMAN_GLTF_PENDING.set(path,task);return task;
 }
@@ -1709,7 +1711,7 @@ const VEHICLE_GLTF_CACHE=new Map(),VEHICLE_GLTF_PENDING=new Map();
 function initVehicleAssetSystem(){
   if(!T.GLTFLoader)return;
   VEHICLE_GLTF_LOADER=new T.GLTFLoader();
-  fetch('assets/vehicles/manifest.json').then(r=>{if(!r.ok)throw new Error('manifest HTTP '+r.status);return r.json();})
+  fetch('assets/vehicles/manifest.json?v='+ASSET_V,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('manifest HTTP '+r.status);return r.json();})
     .then(data=>{VEHICLE_ASSET_MANIFEST=data;VEHICLE_MANIFEST_READY=true;})
     .catch(()=>{VEHICLE_MANIFEST_READY=true;});
 }
@@ -1723,7 +1725,7 @@ function vehicleAssetConfig(kind){
 function loadVehicleGLTF(path){
   if(VEHICLE_GLTF_CACHE.has(path))return Promise.resolve(VEHICLE_GLTF_CACHE.get(path));
   if(VEHICLE_GLTF_PENDING.has(path))return VEHICLE_GLTF_PENDING.get(path);
-  const task=new Promise((resolve,reject)=>VEHICLE_GLTF_LOADER.load(path,resolve,undefined,reject))
+  const task=new Promise((resolve,reject)=>VEHICLE_GLTF_LOADER.load(path+'?v='+ASSET_V,resolve,undefined,reject))
     .then(gltf=>{VEHICLE_GLTF_CACHE.set(path,gltf);return gltf;})
     .finally(()=>VEHICLE_GLTF_PENDING.delete(path));
   VEHICLE_GLTF_PENDING.set(path,task);return task;
@@ -1838,7 +1840,7 @@ function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady,options)
     tryAttach();
   };
   if(VEHICLE_MANIFEST_READY)wait();
-  else fetch('assets/vehicles/manifest.json').then(r=>r.ok?r.json():null).then(data=>{
+  else fetch('assets/vehicles/manifest.json?v='+ASSET_V,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
     if(data)VEHICLE_ASSET_MANIFEST=data;
     VEHICLE_MANIFEST_READY=true;wait();
   }).catch(()=>{VEHICLE_MANIFEST_READY=true;});
