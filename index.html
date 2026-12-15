@@ -727,7 +727,11 @@ lm.textContent='Construction des routes';
 /* sol, plage, mer */
 
 /* grandes plages de Cotonou : Fidjrossè, front de mer et espaces balnéaires */
-const beachSand=new T.MeshStandardMaterial({color:0xe8d2a2,roughness:1});
+/* Sable et pavés à grain : les couleurs passent par la texture (sRGB) pour ne pas virer au blanc. */
+const sandTex=ctex(512,512,(g,w,h)=>{g.fillStyle='#b9936a';g.fillRect(0,0,w,h);for(let i=0;i<70;i++){g.fillStyle='rgba('+(Math.random()<.5?'95,62,38':'222,196,152')+','+(.05+Math.random()*.1)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,15+Math.random()*60,8+Math.random()*35,Math.random()*3,0,7);g.fill();}noise(g,w,h,9000,.04,.16,2);},{an:8});
+sandTex.repeat.set(90,8);
+function paverTex(base){const t=ctex(512,512,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let y=0;y<16;y++)for(let x=-1;x<8;x++){const px=x*64+(y%2)*32,py=y*32;g.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,235,205')+','+(Math.random()*.12)+')';g.fillRect(px+1,py+1,62,30);g.strokeStyle='rgba(60,40,25,.4)';g.lineWidth=2;g.strokeRect(px,py,64,32);}for(let i=0;i<30;i++){g.fillStyle='rgba(120,82,50,'+(.04+Math.random()*.1)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,10+Math.random()*60,8+Math.random()*30,Math.random()*3,0,7);g.fill();}noise(g,w,h,5000,.03,.12,2);},{an:8});t.repeat.set(12,12);return t;}
+const beachSand=new T.MeshStandardMaterial({map:sandTex,roughness:1});
 const beachWood=new T.MeshStandardMaterial({color:0x94613d,roughness:.9});
 const beachThatched=new T.MeshStandardMaterial({color:0x9b7848,roughness:1,side:T.DoubleSide});
 const beachCanvas=[0xe5d7b6,0xd9a94e,0x2d8a62,0xd75b43].map(color=>new T.MeshStandardMaterial({color,roughness:.95,side:T.DoubleSide}));
@@ -1074,7 +1078,7 @@ const stationC={x:135,z:135},statueC={x:45,z:-228};
 const bronze=S(0x9a6a30,.42,.85);
 
 /* Places publiques : pavage, mobilier et monuments retravaillés */
-const civicStone=new T.MeshStandardMaterial({color:0xb9b4a8,roughness:.88});
+const civicStone=new T.MeshStandardMaterial({color:col(0xb9b4a8),roughness:.88});
 const civicGranite=new T.MeshStandardMaterial({color:0x555b5d,roughness:.72});
 const civicBronze=new T.MeshStandardMaterial({color:0x79502e,roughness:.38,metalness:.72});
 const civicGold=new T.MeshStandardMaterial({color:0x9b7040,roughness:.42,metalness:.68});
@@ -1096,7 +1100,7 @@ function civicLamp(x,z){
 }
 function civicSquareGround(b,variant){
  const x=b.cx,z=b.cz;
- const slab=new T.MeshStandardMaterial({color:variant==='souvenir'?0xaaa99f:0xc9c1ae,roughness:.95});
+ const slab=new T.MeshStandardMaterial({map:paverTex(variant==='souvenir'?'#8f8b80':'#a69276'),roughness:.95});
  mesh(new T.PlaneGeometry(74,74).rotateX(-Math.PI/2),slab,x,.34,z,scene,true);
  // Couronne de bordure et anneau de circulation piétonne.
  mesh(new T.CylinderGeometry(31,31,.22,64),civicGranite,x,.47,z,scene,true);
