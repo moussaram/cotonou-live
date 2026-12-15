@@ -7,7 +7,6 @@
     "woman": null,
     "boubou": null,
     "police": "assets/characters/humain_policier.glb",
-    "zemidjan": "assets/characters/zemidjan_conduite.glb",
-    "zemidjanLegacy": "assets/characters/zemidjan.glb"
+    "zemidjan": "assets/characters/zemidjan_conduite.glb"
   }
 }
