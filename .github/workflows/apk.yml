@@ -27,11 +27,12 @@ jobs:
           npx cap sync android
       - name: Icône de l'application
         run: |
+          pip install -q pillow
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26 $R/drawable/ic_launcher_background.xml $R/drawable-v24
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             n=${d%%:*}; z=${d##*:}; mkdir -p $R/mipmap-$n
-            convert assets/icon-512.png -resize ${z}x${z} $R/mipmap-$n/ic_launcher.png
+            python3 -c "from PIL import Image;Image.open('assets/icon-512.png').convert('RGBA').resize(($z,$z)).save('$R/mipmap-$n/ic_launcher.png')"
             cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_round.png
             rm -f $R/mipmap-$n/ic_launcher_foreground.png
           done
