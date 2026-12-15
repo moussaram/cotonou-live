@@ -570,9 +570,10 @@ function sphNormals(g,cx,cy,cz){const p=g.attributes.position.array,n=g.attribut
 /* ---------- rendu ---------- */
 const stage=$('stage'),canvas=$('c');
 const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'});
-const baseDPR=Math.min(window.devicePixelRatio||1,mobile?1.75:2);let resScale=1;
+const baseDPR=Math.min(window.devicePixelRatio||1,mobile?1.5:2);let resScale=1;
 renderer.outputEncoding=SRGB;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+canvas.addEventListener('webglcontextlost',function(e){e.preventDefault();});canvas.addEventListener('webglcontextrestored',function(){location.reload();});
 const scene=new T.Scene();
 scene.fog=new T.Fog(0xffa060,70,420);
 const camera=new T.PerspectiveCamera(62,1,0.25,900);
