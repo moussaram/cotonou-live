@@ -1566,6 +1566,8 @@ function attachHumanAsset(H,kind){
     const rideRightClip=findClip(/drive[_ .-]?right|turn[_ .-]?right/i);
     const accelerateClip=findClip(/accelerat/i);
     const brakeClip=findClip(/brak/i);
+    const stopClip=findClip(/drive[_ .-]?stop/i);
+    const honkClip=findClip(/honk|klaxon/i);
     /* Un modèle GLB de conduite peut être statique ou utiliser des noms de clips non standards.\n       Sa présence suffit pour remplacer le personnage provisoire : l'absence d'un clip reconnu\n       ne doit jamais réactiver l'ancien mannequin procédural. */
     const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
     if(!Number.isFinite(size.y)||size.y<.2){if(required){H.g.visible=false;__err('Zemidjan Conduite : dimensions GLB invalides ('+size.y+').');}return;}
@@ -1574,13 +1576,13 @@ function attachHumanAsset(H,kind){
     model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());});}}});
     const mixer=new T.AnimationMixer(model),actions={};
-    [['walk',walkClip],['idle',idleClip],['ride',rideClip],['rideLeft',rideLeftClip],['rideRight',rideRightClip],['accelerate',accelerateClip],['brake',brakeClip]].forEach(([name,clip])=>{
+    [['walk',walkClip],['idle',idleClip],['ride',rideClip],['rideLeft',rideLeftClip],['rideRight',rideRightClip],['accelerate',accelerateClip],['brake',brakeClip],['stop',stopClip],['honk',honkClip]].forEach(([name,clip])=>{
       if(!clip)return;const action=mixer.clipAction(clip);action.enabled=true;action.setLoop(T.LoopRepeat,Infinity);actions[name]=action;
     });
     const previous=H.g.children.slice();
     previous.forEach(child=>{child.visible=false;});
     H.g.add(model);
-    H._humanAsset={model,mixer,actions,current:null,previous,path,sourceHeight:size.y,targetHeight,clips:clips.map(c=>c.name)};
+    H._humanAsset={model,mixer,actions,home:{p:model.position.clone(),s:model.scale.clone()},current:null,previous,path,sourceHeight:size.y,targetHeight,clips:clips.map(c=>c.name)};
     setHumanAssetMotion(H,'idle');
     if(required){H.g.visible=true;console.info('[COTONOU LiVe] Zemidjan Conduite chargé', {path,height:size.y,targetHeight,clips:H._humanAsset.clips,actions:Object.keys(actions)});}
   }).catch(error=>{
@@ -1591,13 +1593,14 @@ function setHumanAssetVisibility(H,enabled){const a=H&&H._humanAsset;if(!a)retur
 function setHumanAssetMotion(H,motion,deltaTime){
   const a=H&&H._humanAsset;if(!a)return false;
   const mode=typeof motion==='boolean'?(motion?'walk':'idle'):(motion||'idle');
-  const riding=mode==='ride'||mode==='rideLeft'||mode==='rideRight'||mode==='accelerate'||mode==='brake';
+  const riding=mode==='ride'||mode==='rideLeft'||mode==='rideRight'||mode==='accelerate'||mode==='brake'||mode==='stop'||mode==='honk';
   const actionName=a.actions[mode]?mode:(mode==='walk'?'run':(riding?'ride':null));
   const next=actionName&&a.actions[actionName];
   /* Le GLB reste toujours visible, même si le modèle ne fournit pas de clip
      de conduite reconnu. On préfère une pose statique du nouveau modèle au
      retour de l'ancien personnage jaune. */
   setHumanAssetVisibility(H,true);
+  if(!riding&&a.home){a.model.position.copy(a.home.p);a.model.scale.copy(a.home.s);}
   if(next&&a.current!==actionName){
     const previous=a.actions[a.current];if(previous)previous.fadeOut(.18);
     next.reset().fadeIn(.18).play();a.current=actionName;
@@ -1909,6 +1912,7 @@ function buildMoto(o){
   },{keepVisible:bike.rider?[bike.rider.g]:[]});
   return bike;}
 const _gl=V(0,0,0),_rel=V(0,0,0),_lf=[V(0,0,0),V(0,0,0)],_lh=[V(0,0,0),V(0,0,0)],_sb=V(0,0,0),_st=V(0,0,0);
+const _pivot=V(0,.82,.4014),_steerAxis=V(0,Math.cos(26*Math.PI/180),-Math.sin(26*Math.PI/180));
 function updateBike(b,s){ // s: lean,pitch,steer,cF,cR,wr
   b.body.rotation.z=s.lean;b.body.rotation.x=s.pitch||0;
   const psi=-s.steer;b.front.rotation.y=psi;
@@ -1922,7 +1926,15 @@ function updateBike(b,s){ // s: lean,pitch,steer,cF,cR,wr
     const mid=bot.clone().lerp(top,.7);setLimb(k.sp,top,mid,.03);setLimb(k.rd,top,bot,.011);}
   const H=b.rider;if(H&&s.ik!==false){const cp=Math.cos(psi),sp=Math.sin(psi);
     for(let i=0;i<2;i++){const sx=i?1:-1,x=sx*.33,z=-.03;_lh[i].set(x*cp+z*sp+0,.98+.14,-x*sp+z*cp+.52).sub(b.riderPos);_lf[i].set(sx*.25,.37,-.06).sub(b.riderPos);}
-    const riderMotion=s.brk>.1?'brake':(Math.abs(s.steer||0)>.22?(s.steer<0?'rideLeft':'rideRight'):(s.thr>.1?'accelerate':'ride'));
+    let riderMotion=s.brk>.1?'brake':(Math.abs(s.steer||0)>.22?(s.steer<0?'rideLeft':'rideRight'):(s.thr>.1?'accelerate':'ride'));
+    const a=H._humanAsset;
+    if(a&&b._fit&&a.path.includes('zemidjan_conduite')){
+      /* les animations de ce GLB sont calées dans le repère de moto_zemidjan.glb */
+      a.model.position.copy(b._fit.p).sub(b.riderPos);a.model.scale.setScalar(b._fit.s);
+      for(let i=0;i<2;i++)_lh[i].set(i?.35:-.35,1.11,.18).sub(_pivot).applyAxisAngle(_steerAxis,psi).add(_pivot).multiplyScalar(b._fit.s).add(b._fit.p).sub(b.riderPos);
+      if(s.v!==undefined&&Math.abs(s.v)<.6&&!(s.thr>.1)&&a.actions.stop)riderMotion='stop';
+      else if(s.honk&&a.actions.honk)riderMotion='honk';
+    }
     ridePose(H,_lf,_lh,.4,riderMotion,s.dt);}
 }
 function mountPassenger(b,H){ // pose assise statique du passager
@@ -2308,6 +2320,7 @@ function startCrash(vn,nx,nz,vx,vz){
   rags.length=0;
   const launch=(H,k)=>{let rvx=vx*.9*k,rvz=vz*.9*k;const dot=rvx*nx+rvz*nz;if(dot<0){rvx-=dot*nx;rvz-=dot*nz;}rvx+=nx*1.5;rvz+=nz*1.5;
     scene.attach(H.g);rags.push({H,g:H.g,v:V(rvx+(Math.random()-.5)*2,2.5+vn*.35*k,rvz+(Math.random()-.5)*2),ang:V((Math.random()-.5)*14,(Math.random()-.5)*6,(Math.random()-.5)*14),landed:false,lie:new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,Math.random()*6.28,0,'YXZ'))});};
+  {const a=bike.rider._humanAsset;if(a&&a.home){a.model.position.copy(a.home.p);a.model.scale.copy(a.home.s);}}
   launch(bike.rider,1);if(bike.pass&&bike.pass.g.parent===bike.body)launch(bike.pass,.8);
   P.v*=.25;}
 function updateRag(r,dt,t){const g=r.g;
@@ -2672,7 +2685,7 @@ function frame0(now){
   sf(()=>updateAI(dt,tAbs));sf(()=>updateParts(dt));
   /* moto du joueur */
   bike.g.position.set(P.x,P.y,P.z);bike.g.rotation.y=P.th;
-  sf(()=>updateBike(bike,{lean:P.lean,pitch:P.pitch,steer:P.vis,cF:P.cF,cR:P.cR,wr:P.wr,thr:P.thr,brk:P.brk,dt,ik:!P.crash}));
+  sf(()=>updateBike(bike,{lean:P.lean,pitch:P.pitch,steer:P.vis,cF:P.cF,cR:P.cR,wr:P.wr,thr:P.thr,brk:P.brk,dt,ik:!P.crash,v:P.v,honk:!!(touch.h||keys.Space)}));
   shadowBlob.position.set(P.x,P.y+.04,P.z);shadowBlob.rotation.y=P.th;
   {const ha=P.th-P.vis;
    /* La source lumineuse est attachée à l'optique de la fourche, pas au centre de la moto. */
