@@ -1661,15 +1661,15 @@ function applyHumanAssetArmIK(H,hands){
     const shoulder=root.worldToLocal(shoulderWorld),elbow=root.worldToLocal(elbowWorld),wrist=root.worldToLocal(wristWorld);
     const l1=shoulder.distanceTo(elbow),l2=elbow.distanceTo(wrist);
     if(l1<.04||l2<.04)continue;
-    const target=hands[i].clone(),delta=target.clone().sub(shoulder),raw=delta.length();
+    const side=shoulder.x>0?1:0,target=hands[side].clone(),delta=target.clone().sub(shoulder),raw=delta.length();
     if(raw<.02)continue;
     const d=Math.min(raw,l1+l2-.015),dir=delta.normalize();
     if(raw>d)target.copy(shoulder).addScaledVector(dir,d);
     const along=clamp((l1*l1-l2*l2+d*d)/(2*d),0,l1);
     const height=Math.sqrt(Math.max(0,l1*l1-along*along));
-    _armPole.set(i?1:-1,-.16,.22);
+    _armPole.set(side?1:-1,-.55,-.5);
     _armPerp.copy(_armPole).addScaledVector(dir,-_armPole.dot(dir));
-    if(_armPerp.lengthSq()<1e-6)_armPerp.set(i?1:-1,0,0).addScaledVector(dir,-(i?1:-1)*dir.x);
+    if(_armPerp.lengthSq()<1e-6)_armPerp.set(side?1:-1,0,0).addScaledVector(dir,-(side?1:-1)*dir.x);
     _armPerp.normalize();
     _armMid.copy(shoulder).addScaledVector(dir,along).addScaledVector(_armPerp,height);
     aimHumanBone(chain.upper,chain.fore,_armMid,root);
