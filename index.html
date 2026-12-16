@@ -1730,9 +1730,9 @@ function applyArm(H,i,sh,el,wr){setLimb(H.ua[i],sh,el,.052);setLimb(H.fa[i],el,w
 function fk(H,tL,tR,aL,aR,kb,eb){ // angles de balancier (rad), + vers l'avant
   for(let i=0;i<2;i++){const x=i?.1:-.1,th=i?tR:tL;hs.set(x,.93,0);hk.set(x,.93-.45*Math.cos(th),.45*Math.sin(th));const ph=th-(kb+(th<0?-th*.9:0));ha.set(x,hk.y-.44*Math.cos(ph),hk.z+.44*Math.sin(ph));applyLeg(H,i,hs,hk,ha);}
   for(let i=0;i<2;i++){const x=i?.225:-.225,ps=i?aR:aL;hs.set(x,H.torsoG.position.y+.55,0);he.set(x,hs.y-.3*Math.cos(ps),.3*Math.sin(ps));const p2=ps+eb;hw.set(x,he.y-.27*Math.cos(p2),he.z+.27*Math.sin(p2));applyArm(H,i,hs,he,hw);}}
-function walkPose(H,ph,amp,armAmp){if(H._humanAsset&&setHumanAssetMotion(H,amp>.05?'walk':'idle'))return;const sw=Math.sin(ph)*amp;fk(H,-sw,sw,sw*armAmp,-sw*armAmp,.26,.34);const mv=amp>.05;H.torsoG.position.y=.93+Math.abs(Math.sin(ph))*.016*(mv?1:0);
+function walkPose(H,ph,amp,armAmp){const tNow=performance.now()/1000;if(H._humanAsset&&setHumanAssetMotion(H,amp>.05?'walk':'idle'))return;const sw=Math.sin(ph)*amp;fk(H,-sw,sw,sw*armAmp,-sw*armAmp,.26,.34);const mv=amp>.05;H.torsoG.position.y=.93+Math.abs(Math.sin(ph))*.016*(mv?1:0);
   if(mv){H.torsoG.rotation.set(.05,-sw*.16,Math.sin(ph)*.022);H.headG.rotation.set(-.03,sw*.12,-Math.sin(ph)*.02);H.g.rotation.z=0;}
-  else{const br=Math.sin(tAbs*1.6+(H.g.id||0))*.006;H.torsoG.rotation.set(br,Math.sin(tAbs*.4+(H.g.id||0))*.03,0);H.headG.rotation.set(0,Math.sin(tAbs*.3+(H.g.id||0)*2)*.15,0);}}
+  else{const br=Math.sin(tNow*1.6+(H.g.id||0))*.006;H.torsoG.rotation.set(br,Math.sin(tNow*.4+(H.g.id||0))*.03,0);H.headG.rotation.set(0,Math.sin(tNow*.3+(H.g.id||0)*2)*.15,0);}}
 function flailPose(H,t){fk(H,Math.sin(t*7)*1.1,Math.sin(t*7+2)*1.1,Math.sin(t*6)*1.8,Math.sin(t*6+1.7)*1.8,.6,.6);}
 const rh=V(0,0,0),rp=V(0,0,0),rs=V(0,0,0),re=V(0,0,0),rw=V(0,0,0),rk=V(0,0,0),rf=V(0,0,0),pole=V(0,0,0);
 function getHumanAssetArmRig(H){
