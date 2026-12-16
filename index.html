@@ -951,6 +951,8 @@ function flatRoof(B,x,z,w,d,top,tint,kind){
   for(const [px,pz,pw,pd] of [[0,-d/2,w,.22],[0,d/2,w,.22],[-w/2,0,.22,d],[w/2,0,.22,d]])B.add(BG(pw+.0,.55,pd),roofMat,x+px,top+.6,z+pz,0,tint);
   if(rng()<.5){const tx=x+R(-w/4,w/4),tz=z+R(-d/4,d/4);B.add(CG(.85,.85,1.5,10),roofMat,tx,top+2.2,tz,0,[.1,.16,.22]);for(const [lx,lz] of [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]])B.add(BG(.1,1,.1),roofMat,tx+lx,top+.9,tz+lz,0,[.3,.3,.3]);}
   if(rng()<.5)B.add(BG(.9,.7,.6),roofMat,x+R(-w/3,w/3),top+.7,z+R(-d/3,d/3),0,[.75,.75,.75]);
+  if(w>7&&d>7&&rng()<.55){const sx=x+R(-w/4,w/4),sz=z+R(-d/4,d/4);B.add(BG(2.3,2.6,2.3),roofMat,sx,top+1.6,sz,0,tint);B.add(BG(2.6,.2,2.6),roofMat,sx,top+3,sz,0,[.6,.58,.55]);B.add(BG(.8,1.9,.05),facadeDark,sx,top+1.25,sz+1.17,0,[1,1,1]);}
+  if(rng()<.4)B.add(BG(w+.45,.22,d+.45),roofMat,x,top+.02,z,0,[.82,.8,.76]);
   if(rng()<.4){B.add(CG(.03,.03,4,4),roofMat,x+R(-w/3,w/3),top+2.4,z+R(-d/3,d/3),0,[.2,.2,.2]);}
   if(kind!=='shop'||rng()<.5){for(let i=0;i<3;i++)B.add(BG(.12,1.1,.12),roofMat,x+R(-w/2+.5,w/2-.5),top+1.2,z+R(-d/2+.5,d/2-.5),0,[.45,.28,.2]);} // fers à béton en attente
 }
@@ -959,11 +961,25 @@ function unit(B,x,z,w,d,kind){
   const tint=col(pick(TINTS)).toArray(),hg=3.9,uo=rng();let hu=0;
   if(kind==='house')hu=3.3;else if(kind==='mid')hu=Math.floor(R(2,4.99))*3.4;else if(kind==='tower')hu=Math.floor(R(5,8.99))*3.4;
   B.add(boxUV(w,hg,d,16,hg,uo),pick(shopMats),x,.3+hg/2,z,0,[1,1,1]);let top=.3+hg;
-  if(hu>0){B.add(boxUV(w,hu,d,16,6.8,uo),pick(upperMats),x,top+hu/2,z,0,tint);top+=hu;}
+  let sbk=0,mainTop=0,w2=w,d2=d;
+  if(hu>0){
+    if((kind==='mid'||kind==='tower')&&hu>=6.8&&rng()<.5){
+      /* retrait du dernier étage : terrasse + garde-corps + étage plus étroit */
+      sbk=3.4;const h1=hu-sbk,um=pick(upperMats),pr=[.7,.68,.64];
+      B.add(boxUV(w,h1,d,16,6.8,uo),um,x,top+h1/2,z,0,tint);top+=h1;mainTop=top;
+      B.add(BG(w+.2,.3,d+.2),roofMat,x,top+.15,z,0,[.62,.6,.57]);
+      for(const [px,pz,pw,pd] of [[0,-d/2,w,.2],[0,d/2,w,.2],[-w/2,0,.2,d],[w/2,0,.2,d]])B.add(BG(pw,.95,pd),roofMat,x+px,top+.78,z+pz,0,pr);
+      w2=w*.68;d2=d*.7;
+      B.add(boxUV(w2,sbk,d2,16,6.8,uo+.3),um,x,top+.3+sbk/2,z,0,tint);top+=.3+sbk;
+    }else{B.add(boxUV(w,hu,d,16,6.8,uo),pick(upperMats),x,top+hu/2,z,0,tint);top+=hu;}
+  }
   if(kind==='house'&&rng()<.55){const gh=Math.min(w,d)*.26+.6,tc=col(pick(TOLE)).toArray(),alongX=w>=d;
     B.add(gableGeo(alongX?w:d,alongX?d:w,gh,.5),toleMat,x,top,z,alongX?0:Math.PI/2,tc);B.add(BG(w+.1,.25,d+.1),roofMat,x,top+.12,z,0,[.6,.58,.55]);}
-  else flatRoof(B,x,z,w,d,top,tint,kind);
-  facadeDetails(B,x,z,w,d,3.9,top,kind);
+  else flatRoof(B,x,z,w2,d2,top,tint,kind);
+  facadeDetails(B,x,z,w,d,3.9,sbk?mainTop:top,kind);
+  /* enseignes drapeau et panneaux publicitaires */
+  if(kind==='shop'||kind==='mid'){for(const sd of [-1,1])if(rng()<.5)B.add(BG(.1,.95,1.0),pick(shopSignMats),x+(rng()<.5?-1:1)*(w/2-.9),3.2,z+sd*(d/2+.58),0,[1,1,1]);}
+  if((kind==='tower'||kind==='mid')&&rng()<.3){const sd=rng()<.5?-1:1,bw=Math.min(w*.62,7);B.add(BG(bw,2.2,.22),pick(shopSignMats),x,top+2.6,z+sd*(d/2-.4),0,[1,1,1]);for(const e of [-1,1])B.add(BG(.14,1.6,.14),facadeMetal,x+e*bw*.42,top+1.3,z+sd*(d/2-.4),0,[1,1,1]);}
   if(!lowMem&&(kind==='mid'||kind==='tower')&&hu>0&&rng()<.6){
     const sd=rng()<.5?-1:1,bw=Math.min(w*.5,5.5),bx=x+R(-w*.15,w*.15),zf=z+sd*(d/2+.55),gray=[.72,.7,.66];
     for(let y=4.9;y<top-1.6;y+=3.35*(rng()<.5?1:2)){
@@ -997,7 +1013,11 @@ function genBlock(b){
   };
   const rows=[{ax:'x',fix:-35,sg:1,from:-35,to:35,dm:16},{ax:'x',fix:35,sg:-1,from:-35,to:35,dm:16},{ax:'z',fix:-35,sg:1,from:-19,to:19,dm:14},{ax:'z',fix:35,sg:-1,from:-19,to:19,dm:14}];
   for(const rd of rows){let t=rd.from;while(t<rd.to-6){let w=Math.min(R(8,17),rd.to-t);if(rd.to-t-w<6)w=rd.to-t;const d=R(11,rd.dm),al=t+w/2,pp=rd.fix+rd.sg*d/2;
-      if(rd.ax==='x')unit(B,b.cx+al,b.cz+pp,w,d,pk());else unit(B,b.cx+pp,b.cz+al,d,w,pk());t+=w+(rng()<.2?R(2,4):0);}}
+      if(rd.ax==='x')unit(B,b.cx+al,b.cz+pp,w,d,pk());else unit(B,b.cx+pp,b.cz+al,d,w,pk());const gap=rng()<.2?R(2,4):0;
+      if(gap>0){const tn=col(pick(TINTS)).toArray(),gc2=col(pick(['#2f4f6f','#6b2f2f','#3a5a3a','#262626','#7a5a1e'])).toArray(),gw=Math.min(gap*.62,2.6),fz=rd.fix+rd.sg*.16,al2=t+w+gap/2;
+        if(rd.ax==='x'){const cx=b.cx+al2,cz=b.cz+fz;B.add(BG(gap,2.3,.28),roofMat,cx,1.45,cz,0,tn);B.add(BG(gw,1.85,.34),roofMat,cx,1.25,cz,0,gc2);for(const e of [-1,1])B.add(BG(.4,2.6,.4),roofMat,cx+e*gw/2,1.6,cz,0,tn);addCol({x0:cx-gap/2,x1:cx+gap/2,z0:cz-.2,z1:cz+.2});}
+        else{const cx=b.cx+fz,cz=b.cz+al2;B.add(BG(.28,2.3,gap),roofMat,cx,1.45,cz,0,tn);B.add(BG(.34,1.85,gw),roofMat,cx,1.25,cz,0,gc2);for(const e of [-1,1])B.add(BG(.4,2.6,.4),roofMat,cx,1.6,cz+e*gw/2,0,tn);addCol({x0:cx-.2,x1:cx+.2,z0:cz-gap/2,z1:cz+gap/2});}}
+      t+=w+gap;}}
   // Maisons basses au cœur de cours clôturées, avec portails et murs crépis.
   for(const [ox,oz] of [[-14,-12],[14,-12],[-14,12],[14,12]]){
     const x=b.cx+ox,z=b.cz+oz,w=5.8,d=6.8,h=3.2;let ok=true;
