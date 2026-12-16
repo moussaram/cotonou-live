@@ -1417,10 +1417,20 @@ function buildPark(b){
   for(const [bx,bz] of [[-9,7],[9,-7],[-9,-7],[9,7]])mesh(BG(3,.5,.9),L(0x6a4a2a),b.cx+bx*1.6,.85,b.cz+bz*1.6);
 }
 function buildMonument(x,z){
-  mesh(CG(3.2,3.6,1,14),L(0xcfc6b0),x,.8,z);mesh(CG(.6,.9,9,10),S(0xe8e0d0,.5,.1),x,5.3,z);
-  const sh=new T.Shape();for(let i=0;i<10;i++){const r=i%2?1.4:3.4,a=i*Math.PI/5+Math.PI/2;if(i)sh.lineTo(Math.cos(a)*r,Math.sin(a)*r);else sh.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
-  const geo=new T.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:false});geo.translate(0,0,-.4);
-  window.__star=mesh(geo,new T.MeshBasicMaterial({color:0xff2a2a}),x,12.4,z);addCirc(x,z,2.2);
+  /* Place de l'Étoile Rouge : gradins circulaires, pylône béton effilé, grande étoile rouge biseautée qui tourne lentement */
+  const stone=L(0xcfc6b0),conc=S(0xe3dccb,.82,.04),dark=S(0x5a5448,.9,0);
+  mesh(CG(6.4,6.8,.22,32),stone,x,.11,z,scene,true);mesh(CG(5.2,5.6,.24,28),stone,x,.34,z,scene,true);mesh(CG(4.2,4.6,.26,24),stone,x,.59,z,scene,true);
+  mesh(CG(3.0,3.5,.9,16),L(0xd8cfb8),x,1.18,z);
+  const pyl=new T.CylinderGeometry(.5,.92,12.8,4,1);pyl.rotateY(Math.PI/4);mesh(pyl,conc,x,7.95,z);
+  for(const y of [4.2,8.4,12.2])mesh(new T.CylinderGeometry(.62-y*.012,.68-y*.012,.16,4).rotateY(Math.PI/4),dark,x,y+1.6,z);
+  mesh(BG(2.2,.7,.14),S(0xb8963c,.35,.6),x,1.5,z+3.0).rotation.x=0;
+  const sh=new T.Shape();for(let i=0;i<10;i++){const r=i%2?1.9:4.7,a=i*Math.PI/5+Math.PI/2;if(i)sh.lineTo(Math.cos(a)*r,Math.sin(a)*r);else sh.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+  const geo=new T.ExtrudeGeometry(sh,{depth:.9,bevelEnabled:true,bevelThickness:.16,bevelSize:.14,bevelSegments:2});geo.translate(0,0,-.45);
+  window.__star=mesh(geo,new T.MeshStandardMaterial({color:0xd0161d,roughness:.5,metalness:.08,emissive:0x2a0000}),x,15.6,z);
+  /* parterre circulaire et bordure */
+  const ring=mesh(new T.TorusGeometry(7.6,.18,6,36).rotateX(Math.PI/2),stone,x,.2,z,scene,true);
+  mesh(CG(7.4,7.4,.12,32),L(0x4f7a3a),x,.08,z,scene,true);
+  addCirc(x,z,3.4);
 }
 
 /* ---------- école publique (inspirée de la photo : bâtiment à galeries, claustras, cour de sable, mât du drapeau) ---------- */
