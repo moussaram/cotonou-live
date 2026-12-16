@@ -1920,7 +1920,10 @@ function buildMoto(o){
   if(o.rider!==false){const H=makeHuman(o.human||{skin:pick(SKINS),top:0xf2c200,bottom:0x384a68,shoes:0x2a2a2a,helmet:o.helmet||0x1f1f22});if(o.humanAssetKind==='zemidjan')H.g.children.forEach(child=>{child.visible=false;});attachHumanAsset(H,o.humanAssetKind||'man');bike.rider=H;H.g.position.copy(bike.riderPos);body.add(H.g);
     bike.riderHome={p:H.g.position.clone(),q:H.g.quaternion.clone()};}
   attachVehicleAsset(body,o.assetKind||'motorcycle',body,o.assetKind==='motorcycle_zemidjan'?{length:bike.len}:{length:bike.len,width:bike.wid},asset=>{
-    if(o.assetKind==='motorcycle_zemidjan'){bike._fit={s:asset.model.scale.x,p:asset.model.position.clone()};bike._fork=asset.model.getObjectByName('Fork_Front')||null;}
+    if(o.assetKind==='motorcycle_zemidjan'){bike._fit={s:asset.model.scale.x,p:asset.model.position.clone()};
+      /* plaque arrière : la plaque du modèle est un aplat blanc sans inscription, on lui superpose une vraie plaque béninoise */
+      {const pl=new T.Mesh(new T.PlaneGeometry(.168,.114),new T.MeshStandardMaterial({map:pick(PLATES),roughness:.55,metalness:.05}));pl.position.set(0,.602,-1.0095);pl.rotation.set(.22,Math.PI,0);asset.model.add(pl);}
+      bike._fork=asset.model.getObjectByName('Fork_Front')||null;}
     if(asset.hasWheelRig){bike.wF=asset.front;bike.wR=asset.rear;bike._assetFrontWheel=asset.front;
       bike._assetWheelBase={frontX:asset.front.rotation.x,frontY:asset.front.rotation.y,rearX:asset.rear.rotation.x,rearY:asset.rear.rotation.y};}
   },{keepVisible:bike.rider?[bike.rider.g]:[]});
