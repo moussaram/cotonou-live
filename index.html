@@ -1563,12 +1563,16 @@ const SKINS=[0x5b3a29,0x4a2f21,0x6b4630,0x3b2418,0x7a523a];
 const WAXM=WAX.map(t=>new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.018,roughness:.9,metalness:0,side:T.DoubleSide}));
 const HANDG=(()=>{const L=[],add=(w,h,d,x,y,z,rz)=>{const g=new T.BoxGeometry(w,h,d);if(rz)g.rotateZ(rz);g.translate(x,y,z);L.push(g);};
   add(.07,.085,.03,0,-.045,0);for(let f=0;f<4;f++)add(.014,.05,.016,-.025+f*.0167,-.115,0);add(.016,.045,.016,.045,-.06,.01,.5);return mergeGeos(L);})();
+const SHOEG=new T.SphereGeometry(1,10,8).scale(.054,.04,.135).translate(0,0,.035);
 function makeHuman(o){
   const H={g:new T.Group(),o};
   const skinM=S(o.skin,.6,0),hairM=S(o.hairC||0x0a0806,.85,0),darkM=S(0x050505,.4,0),topM=o.topMat||S(o.top,.85,0),botM=S(o.bottom,.85,0),shoeM=S(o.shoes||0x1c1c1c,.7,0);
   const B0=new Batch();B0.add(BG(.31,.2,.2),botM,0,.93,0);B0.build(H.g);
   H.torsoG=new T.Group();H.torsoG.position.set(0,.93,0);H.g.add(H.torsoG);
-  const BT=new Batch(),tg=new T.CylinderGeometry(.165,.145,.55,12);tg.scale(1.2,1,.78);BT.add(tg,topM,0,.30,0);
+  const BT=new Batch(),fem=o.skirt!==undefined||o.hair==='wrap',tg=new T.CylinderGeometry(fem?.15:.168,fem?.128:.142,.55,14);tg.scale(fem?1.12:1.22,1,.76);BT.add(tg,topM,0,.30,0);
+  {const hem=new T.CylinderGeometry(.148,.152,.05,14);hem.scale(fem?1.12:1.2,1,.8);BT.add(hem,topM,0,.04,0);
+   if(!fem&&!o.robe&&!o.topMat){const bl=new T.CylinderGeometry(.143,.143,.035,14);bl.scale(1.2,1,.8);BT.add(bl,S(0x1a1511,.6,.1),0,.005,0);BT.add(BG(.045,.03,.012),S(0xb8a06a,.3,.8),0,.005,.118);}
+   const yk=new T.SphereGeometry(1,10,8);yk.scale(fem?.19:.225,.045,.085);BT.add(yk,topM,0,.555,-.002);}
   BT.add(SG(.07,8,6),o.sleeve===false?skinM:topM,-.205,.55,0);BT.add(SG(.07,8,6),o.sleeve===false?skinM:topM,.205,.55,0);BT.add(CG(.045,.05,.1,8),skinM,0,.62,0);BT.build(H.torsoG);
   H.headG=new T.Group();H.torsoG.add(H.headG);
   const BH2=new Batch(),hg=new T.SphereGeometry(1,14,12);hg.scale(.095,.12,.105);BH2.add(hg,skinM,0,.76,0);BH2.add(BG(.026,.04,.036),skinM,0,.745,.103);
@@ -1611,7 +1615,7 @@ function makeHuman(o){
   if(o.robe){const rb=new T.Mesh(new T.CylinderGeometry(.2,.31,1.15,14,1,true),new T.MeshLambertMaterial({color:col(o.robe),side:T.DoubleSide}));rb.position.set(0,.68,0);rb.castShadow=true;H.g.add(rb);}
   const lowerM=(o.skirt!==undefined||o.robe)?skinM:botM;
   H.th=[limbMesh(botM),limbMesh(botM)];H.sh=[limbMesh(lowerM),limbMesh(lowerM)];H.ua=[limbMesh(o.sleeve===false?skinM:topM),limbMesh(o.sleeve===false?skinM:topM)];H.fa=[limbMesh(skinM),limbMesh(skinM)];
-  H.hand=[0,1].map(()=>{const m=new T.Mesh(HANDG,skinM);m.castShadow=false;return m;});H.foot=[0,1].map(()=>{const m=new T.Mesh(BG(.1,.08,.26),shoeM);m.castShadow=true;return m;});
+  H.hand=[0,1].map(()=>{const m=new T.Mesh(HANDG,skinM);m.castShadow=false;return m;});H.foot=[0,1].map(()=>{const m=new T.Mesh(SHOEG,shoeM);m.castShadow=true;return m;});
   for(const a of [H.th,H.sh,H.ua,H.fa,H.hand,H.foot])for(const m of a)H.g.add(m);
   return H;}
 
@@ -1716,7 +1720,9 @@ function applyArm(H,i,sh,el,wr){setLimb(H.ua[i],sh,el,.052);setLimb(H.fa[i],el,w
 function fk(H,tL,tR,aL,aR,kb,eb){ // angles de balancier (rad), + vers l'avant
   for(let i=0;i<2;i++){const x=i?.1:-.1,th=i?tR:tL;hs.set(x,.93,0);hk.set(x,.93-.45*Math.cos(th),.45*Math.sin(th));const ph=th-(kb+(th<0?-th*.9:0));ha.set(x,hk.y-.44*Math.cos(ph),hk.z+.44*Math.sin(ph));applyLeg(H,i,hs,hk,ha);}
   for(let i=0;i<2;i++){const x=i?.225:-.225,ps=i?aR:aL;hs.set(x,H.torsoG.position.y+.55,0);he.set(x,hs.y-.3*Math.cos(ps),.3*Math.sin(ps));const p2=ps+eb;hw.set(x,he.y-.27*Math.cos(p2),he.z+.27*Math.sin(p2));applyArm(H,i,hs,he,hw);}}
-function walkPose(H,ph,amp,armAmp){if(H._humanAsset&&setHumanAssetMotion(H,amp>.05?'walk':'idle'))return;const sw=Math.sin(ph)*amp;fk(H,-sw,sw,sw*armAmp,-sw*armAmp,.22,.3);H.torsoG.position.y=.93+Math.abs(Math.sin(ph))*.012*(amp>.05?1:0);}
+function walkPose(H,ph,amp,armAmp){if(H._humanAsset&&setHumanAssetMotion(H,amp>.05?'walk':'idle'))return;const sw=Math.sin(ph)*amp;fk(H,-sw,sw,sw*armAmp,-sw*armAmp,.26,.34);const mv=amp>.05;H.torsoG.position.y=.93+Math.abs(Math.sin(ph))*.016*(mv?1:0);
+  if(mv){H.torsoG.rotation.set(.05,-sw*.16,Math.sin(ph)*.022);H.headG.rotation.set(-.03,sw*.12,-Math.sin(ph)*.02);H.g.rotation.z=0;}
+  else{const br=Math.sin(tAbs*1.6+(H.g.id||0))*.006;H.torsoG.rotation.set(br,Math.sin(tAbs*.4+(H.g.id||0))*.03,0);H.headG.rotation.set(0,Math.sin(tAbs*.3+(H.g.id||0)*2)*.15,0);}}
 function flailPose(H,t){fk(H,Math.sin(t*7)*1.1,Math.sin(t*7+2)*1.1,Math.sin(t*6)*1.8,Math.sin(t*6+1.7)*1.8,.6,.6);}
 const rh=V(0,0,0),rp=V(0,0,0),rs=V(0,0,0),re=V(0,0,0),rw=V(0,0,0),rk=V(0,0,0),rf=V(0,0,0),pole=V(0,0,0);
 function getHumanAssetArmRig(H){
@@ -2167,7 +2173,8 @@ function randHuman(kind){
   if(kind==='woman')H=makeHuman({skin:sk,top:pick([0xf2f2f2,0xc8302b,0x1d5fa8,0xe8b800,0x2f9b4a]),bottom:0x333333,skirt:Math.floor(rng()*4),hairC:gr,hair:pick(['wrap','wrap','afro','short']),wrapC:pick([0xe8b800,0xc8302b,0x7a3f98,0x1d5fa8,0xf2f2f2]),shoes:0x2a2a2a});
   else if(kind==='boubou')H=makeHuman({skin:sk,top:0xffffff,bottom:0xeeeeee,robe:pick([0x1d5fa8,0xf2f2f2,0x0b8a4a,0xe8b800,0x7a3f98]),hairC:gr,hair:'short',shoes:0x6a4a2a});
   else if(kind==='police')H=makeHuman({skin:sk,topMat:new T.MeshLambertMaterial({map:camoTex}),bottom:0x2a3f58,shoes:0x111111,cap:0x2a3f58,mask:true});
-  else H=makeHuman({skin:sk,top:pick([0xf2f2f2,0x1d5fa8,0xe8b800,0xc8302b,0x0b8a4a,0xe0732a,0x7a3f98,0x333333]),bottom:pick([0x384a68,0x2a2a2a,0x6a5a3a,0x4a4a52]),hairC:gr,hair:pick(['short','short','afro']),shoes:pick([0x1c1c1c,0xd8d8d8,0x6a4a2a])});
+  else H=makeHuman({skin:sk,top:pick([0xf2f2f2,0x1d5fa8,0xe8b800,0xc8302b,0x0b8a4a,0xe0732a,0x7a3f98,0x333333,0x8aa0b8,0xb8a27a]),bottom:pick([0x384a68,0x2a2a2a,0x6a5a3a,0x4a4a52,0x232f45]),hairC:gr,hair:pick(['short','short','afro']),shoes:pick([0x1c1c1c,0xd8d8d8,0x6a4a2a]),cap:rng()<.14?pick([0x1d5fa8,0xc8302b,0x222222,0xe8e0d0]):undefined});
+  {const hk=R(.93,1.07),wk=R(.9,1.12)*(kind==='woman'?.94:1);H.g.scale.set(wk,hk,wk);}
   attachHumanAsset(H,kind||'man');
   return H;
 }
