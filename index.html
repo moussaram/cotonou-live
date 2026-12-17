@@ -965,7 +965,17 @@ const TINTS=[0xe8d7b0,0xd9a066,0xe9e4da,0xcfa57a,0xb7c4cc,0xf3ead6,0xc97b5a,0xa7
 const TOLE=[0xb5502e,0x9aa0a5,0x3a6a8a,0x3a7a4a,0x8a3a2a];
 
 /* façades détaillées : vitrages, encadrements, seuils et balcons */
-const facadeGlass=S(0x527078,.22,.12,{transparent:true,opacity:.88});
+const glassTex=ctex(lowMem?64:128,lowMem?128:256,(g,w,h)=>{
+  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#9cc3d6');gr.addColorStop(.45,'#4d7184');gr.addColorStop(1,'#26363f');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const r=Math.random();
+  if(r<.55){const cg=g.createLinearGradient(0,0,w,0);const c=pick(['#e8dcc0','#c9a46b','#b8c8d8','#d9d2c4']);cg.addColorStop(0,c);cg.addColorStop(.5,'rgba(255,255,255,.55)');cg.addColorStop(1,c);g.globalAlpha=.7;g.fillStyle=cg;g.fillRect(0,0,w,h*(.35+Math.random()*.5));g.globalAlpha=1;
+    g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1;for(let x=3;x<w;x+=5){g.beginPath();g.moveTo(x,0);g.lineTo(x,h*.8);g.stroke();}}
+  else if(r<.75){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,0,w,h);}
+  g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.moveTo(w*.15,0);g.lineTo(w*.5,0);g.lineTo(w*.05,h);g.lineTo(-w*.3,h);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(w*.62,0);g.lineTo(w*.75,0);g.lineTo(w*.32,h);g.lineTo(w*.19,h);g.closePath();g.fill();
+  g.fillStyle='rgba(20,30,30,.35)';g.fillRect(0,h-4,w,4);
+},{rep:false});
+const facadeGlass=S(0xffffff,.12,.35,{map:glassTex,transparent:true,opacity:.93});
 const facadeFrame=S(0xd8c9aa,.72,0);
 const facadeDark=S(0x55483b,.86,0);
 const facadeMetal=S(0x454b4b,.38,.62);
