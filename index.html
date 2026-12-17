@@ -702,7 +702,7 @@ const curbTex=ctex(512,64,(g,w,h)=>{
 });
 const seaTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#20728f';g.fillRect(0,0,w,h);for(let i=0;i<420;i++){g.fillStyle='rgba(255,255,255,'+Math.random()*.11+')';g.fillRect(Math.random()*w,Math.random()*h,16+Math.random()*40,2);}});
 const zebraTex=ctex(64,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(238,234,222,.9)';for(let y=6;y<h;y+=36)g.fillRect(0,y,w,18);for(let i=0;i<260;i++){g.clearRect(Math.random()*w,Math.random()*h,2+Math.random()*4,1+Math.random()*4);}});
-const bumpTex=ctex(256,32,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#f5c400':'#1a1a1a';g.fillRect(i*32,0,32,h);}noise(g,w,h,300,.05,.2,2);});
+const bumpTex=ctex(512,32,(g,w,h)=>{const n=28,sw=w/n;for(let i=0;i<n;i++){g.fillStyle=i%2?'#e9b800':'#262626';g.fillRect(i*sw,0,sw+1,h);}g.fillStyle='rgba(190,175,150,.5)';for(let i=0;i<60;i++)g.fillRect(Math.random()*w,Math.random()*h,6+Math.random()*20,2+Math.random()*5);noise(g,w,h,500,.08,.28,2);});
 const concTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#c4bcae';g.fillRect(0,0,w,h);noise(g,w,h,3500,.03,.12,2);for(let i=0;i<20;i++){g.fillStyle='rgba(60,45,30,'+Math.random()*.08+')';g.fillRect(Math.random()*w,Math.random()*h,8+Math.random()*30,20+Math.random()*60);}});
 const toleTex=ctex(256,256,(g,w,h)=>{for(let x=0;x<w;x++){const s=.5+.5*Math.sin(x/w*Math.PI*2*14);g.fillStyle='rgb('+(150+s*70)+','+(150+s*70)+','+(150+s*70)+')';g.fillRect(x,0,1,h);}
   for(let i=0;i<40;i++){g.fillStyle='rgba(120,50,20,'+(.1+Math.random()*.25)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,6+Math.random()*30,10+Math.random()*50,0,0,7);g.fill();}noise(g,w,h,1800,.03,.1,1.5);});
@@ -934,10 +934,10 @@ function buildLagoonAndBridges(){
 buildLagoonAndBridges();
 /* ralentisseurs (dos d'âne) */
 const BUMPS=[];
-{const bg=new T.BoxGeometry(RW,.26,.9),bm=new T.MeshLambertMaterial({map:bumpTex});
+{const bg=new T.BoxGeometry(RW,.12,1.4),bm=new T.MeshLambertMaterial({map:bumpTex});
  for(let i=0;i<22;i++){const axis=rng()<.5?'x':'z',road=pick(ROADS),c=Math.round(R(-2,2))*SP+(rng()<.5?-30:30);if(Math.abs(c)>250)continue;BUMPS.push({axis,road,c});}
  const im=new T.InstancedMesh(bg,bm,BUMPS.length),d=new T.Object3D();
- BUMPS.forEach((b,i)=>{d.rotation.set(0,b.axis==='x'?Math.PI/2:0,0);if(b.axis==='x')d.position.set(b.c,.09,b.road);else d.position.set(b.road,.12,b.c);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
+ BUMPS.forEach((b,i)=>{d.rotation.set(0,b.axis==='x'?Math.PI/2:0,0);if(b.axis==='x')d.position.set(b.c,.05,b.road);else d.position.set(b.road,.05,b.c);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
  im.castShadow=true;im.receiveShadow=true;scene.add(im);}
 
 /* dalles de blocs */
@@ -2091,6 +2091,7 @@ function buildMoto(o){
     if(o.assetKind==='motorcycle_zemidjan'){bike._fit={s:asset.model.scale.x,p:asset.model.position.clone()};
       /* plaque arrière : la plaque du modèle est un aplat blanc sans inscription, on lui superpose une vraie plaque béninoise */
       {const pl=new T.Mesh(new T.PlaneGeometry(.168,.114),new T.MeshStandardMaterial({map:pick(PLATES),roughness:.55,metalness:.05}));pl.position.set(0,.602,-1.0095);pl.rotation.set(.22,Math.PI,0);asset.model.add(pl);}
+      asset.model.traverse(ch=>{if(ch.isMesh)[].concat(ch.material).forEach(mt=>{if(mt&&mt.name==='white'){mt.color.set(0x1b1b1d);mt.roughness=.6;mt.needsUpdate=true;}});});
       bike._fork=asset.model.getObjectByName('Fork_Front')||null;}
     if(asset.hasWheelRig){bike.wF=asset.front;bike.wR=asset.rear;bike._assetFrontWheel=asset.front;
       bike._assetWheelBase={frontX:asset.front.rotation.x,frontY:asset.front.rotation.y,rearX:asset.rear.rotation.x,rearY:asset.rear.rotation.y};}
