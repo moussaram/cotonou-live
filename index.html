@@ -849,9 +849,24 @@ const sea=mesh(new T.PlaneGeometry(2600,1200).rotateX(-Math.PI/2),S(0x2a7f9c,.18
 
 /* routes */
 const roadMat=new T.MeshStandardMaterial({map:asphaltTex,bumpMap:asphaltTex,bumpScale:.035,roughness:.97,metalness:.005,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+/* rues secondaires pavées (pavés autobloquants) : coloris variés, joints sableux, usure des voies, rapiéçages */
+const paveRoadTex=ctex(lowMem?512:1024,lowMem?960:1920,(g,W,H)=>{const k=W/1024;g.scale(k,k);const w=1024,h=1920,pw=32,ph=16;
+  g.fillStyle='#6f6a60';g.fillRect(0,0,w,h);
+  const pal=['#8c8579','#a0988a','#7f7a72','#9a6a52','#8d8d86','#94867a'];
+  for(let r=0;r<h/ph;r++)for(let c=-1;c<w/pw+1;c++){const x=c*pw+(r%2)*pw/2,y=r*ph;g.fillStyle=pal[Math.floor(Math.random()*pal.length)];g.fillRect(x+1,y+1,pw-2,ph-2);
+    g.fillStyle=Math.random()<.5?'rgba(255,240,215,'+Math.random()*.12+')':'rgba(0,0,0,'+Math.random()*.16+')';g.fillRect(x+1,y+1,pw-2,ph-2);}
+  g.strokeStyle='rgba(168,140,98,.5)';g.lineWidth=1.4;for(let r=0;r<=h/ph;r++){g.beginPath();g.moveTo(0,r*ph);g.lineTo(w,r*ph);g.stroke();}
+  for(const lx of [256,768]){const gr=g.createLinearGradient(lx-60,0,lx+60,0);gr.addColorStop(0,'rgba(25,20,16,0)');gr.addColorStop(.5,'rgba(25,20,16,.16)');gr.addColorStop(1,'rgba(25,20,16,0)');g.fillStyle=gr;g.fillRect(lx-60,0,120,h);}
+  for(let i=0;i<7;i++){g.fillStyle='#55555a';g.fillRect(Math.random()*(w-190),Math.random()*(h-100),110+Math.random()*80,50+Math.random()*50);}
+  for(let i=0;i<40;i++){g.fillStyle='rgba(176,146,104,'+(.1+Math.random()*.2)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,20+Math.random()*80,10+Math.random()*40,Math.random()*3,0,7);g.fill();}
+  for(let i=0;i<120;i++){const x=Math.random()*w,y=Math.random()*h;g.strokeStyle='rgba(95,115,45,.6)';g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*5,y-4-Math.random()*8);g.stroke();}
+  const eg=g.createLinearGradient(0,0,70,0);eg.addColorStop(0,'rgba(170,140,100,.55)');eg.addColorStop(1,'rgba(170,140,100,0)');g.fillStyle=eg;g.fillRect(0,0,70,h);g.save();g.translate(w,0);g.scale(-1,1);g.fillStyle=eg;g.fillRect(0,0,70,h);g.restore();
+  noise(g,w,h,9000,.03,.14,1.6);},{an:8});
+const paveRoadMat=new T.MeshStandardMaterial({map:paveRoadTex,bumpMap:paveRoadTex,bumpScale:.07,roughness:.94,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+const PAVED_ROADS=[-270,-90,90,270];
 function roadGeo(len,alongX){const g=new T.PlaneGeometry(RW,len).rotateX(-Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*len/24);if(alongX)g.rotateY(Math.PI/2);return g;}
 {const rgx=roadGeo(640,true),rgz=roadGeo(640,false);
- for(const r of ROADS){const a=mesh(rgx,roadMat,0,.02,r,scene,true),b=mesh(rgz,roadMat,r,.06,0,scene,true);}}
+ for(const r of ROADS){const pv=PAVED_ROADS.includes(r)?paveRoadMat:roadMat;const a=mesh(rgx,pv,0,.02,r,scene,true),b=mesh(rgz,pv,r,.06,0,scene,true);}}
 const inters=[];for(const cx of ROADS)for(const cz of ROADS)inters.push([cx,cz]);
 {const im=new T.InstancedMesh(new T.PlaneGeometry(RW,RW).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:plainAsphalt,roughness:.96,metalness:.01,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),inters.length);
  const zm=new T.InstancedMesh(new T.PlaneGeometry(3,RW).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:zebraTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),inters.length*4);
@@ -1490,6 +1505,23 @@ for(const b of blocks){const sp=SPECIAL[b.key];
   buildStreetFurniture(b,sp);
   edgeLamps(b);if(sp!=='stadium'&&sp!=='bioguera')edgeTrees(b,sp==='plaza'||sp==='souvenir'||sp==='bulgarie'||sp==='independence'||sp==='lenine'?.75:.4);}
 buildMonument(14,14);
+/* passerelles piétonnes au-dessus des grandes rues (comme à Cotonou) */
+function buildFootbridge(cx,cz,alongX){
+  const B=new Batch(),conc=S(0xcfc9bc,.86,.04),steel=S(0x35688f,.5,.35),roofM=S(0x2a577f,.6,.25),dark=S(0x3c3c40,.8,.1),len=2*(HALF+3.4),yD=5.4;
+  B.add(BG(len,.3,2.6),conc,0,yD,0);B.add(BG(len,.16,2.4),dark,0,yD+.23,0);
+  for(const sz of [-1,1]){B.add(BG(len,.07,.09),steel,0,yD+1.18,sz*1.24);B.add(BG(len,.05,.07),steel,0,yD+.72,sz*1.24);B.add(BG(len,.05,.07),steel,0,yD+.4,sz*1.24);
+    for(let x=-len/2+.4;x<=len/2-.3;x+=1.2)B.add(BG(.06,1.0,.06),steel,x,yD+.75,sz*1.24);}
+  B.add(BG(len,.12,3.2),roofM,0,yD+3.1,0);B.add(BG(len,.08,.12),steel,0,yD+3.04,1.5);B.add(BG(len,.08,.12),steel,0,yD+3.04,-1.5);
+  for(const x of [-len/2+.5,-len/4,0,len/4,len/2-.5])for(const sz of [-1,1])B.add(BG(.12,2.9,.12),steel,x,yD+1.6,sz*1.3);
+  for(const sx of [-1,1]){const tx=sx*(len/2-1.2);
+    B.add(BG(2.0,yD+.3,3.6),conc,tx,(yD+.3)/2,0.9);
+    for(let k=0;k<7;k++)B.add(BG(1.5,.14,.4),dark,tx+sx*1.5,.2+k*.28,-.9+k*.4);
+    B.add(BG(.06,1.4,3.6),steel,tx+sx*1.18,.9,0.9);B.add(BG(1.9,.12,3.9),roofM,tx,yD+.55,0.9);
+    for(const wy of [1.4,2.8,4.2])B.add(BG(.05,.7,.12),S(0x1a2a38,.3,.2),tx-sx*1.16,wy,0.9);}
+  const g=new T.Group();B.build(g);g.position.set(cx,0,cz);g.rotation.y=alongX?0:Math.PI/2;scene.add(g);
+  for(const sx of [-1,1]){const tx=sx*(len/2-1.2);const wx=alongX?cx+tx:cx+.9,wz=alongX?cz+.9:cz-tx*1;addCol({x0:wx-(alongX?1.05:1.8),x1:wx+(alongX?1.05:1.8),z0:wz-(alongX?1.8:1.05),z1:wz+(alongX?1.8:1.05)});}
+}
+buildFootbridge(0,45,true);buildFootbridge(180,-45,true);buildFootbridge(-90,135,true);buildFootbridge(45,90,false);
 for(let x=-280;x<=280;x+=22)addPalm(x+R(-4,4),-286+R(-3,3),R(1,1.3));
 // Rideau de cocotiers et bosquets supplémentaires sur la plage de Fidjrossè.
 for(let x=-410;x<=410;x+=38){addPalm(x+R(-7,7),-260+R(-7,7),R(.9,1.35));if(rng()<.55)addPalm(x+R(-8,8),-315+R(-5,5),R(.82,1.18));}
