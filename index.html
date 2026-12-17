@@ -2317,7 +2317,7 @@ function updateAI(dt,t){
     if(a.stun>0){a.stun-=dt;tv=0;}
     a.speed+=clamp(tv-a.speed,-10*dt,3.4*dt);if(a.speed<0)a.speed=0;
     a.s+=a.speed*d*dt;if(a.s>LIM+5)a.s-=2*LIM+10;if(a.s<-LIM-5)a.s+=2*LIM+10;
-    aiPose(a,dt,t);const dP=Math.hypot(a.x-P.x,a.z-P.z);a.m.g.visible=dP<(mobile?200:290);
+    aiPose(a,dt,t);const dP=Math.hypot(a.x-P.x,a.z-P.z);a.m.g.visible=dP<(mobile?200:290)&&!(dP<5.5&&camMode!==2);
     a.recT=(a.recT||0)-dt;if(dP>(mobile?185:230)&&a.recT<=0&&!(a.stun>0))relocateAI(a);}}
 
 /* ---- agents de police ---- */
