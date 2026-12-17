@@ -677,14 +677,17 @@ const slabTopTex=ctex(lowMem?512:1024,lowMem?512:1024,(g,W,H)=>{const w=512,h=51
   g.fillStyle='#a99c86';g.fillRect(0,0,w,h);
   const n=16,sz=w/n;
   for(let r=0;r<n;r++)for(let c=0;c<n;c++){const x=c*sz,y=r*sz,t=Math.random();
-    g.fillStyle=t<.33?'rgba(255,240,215,'+(.04+Math.random()*.08)+')':t<.66?'rgba(90,70,45,'+(.04+Math.random()*.09)+')':'rgba(120,125,120,'+(.04+Math.random()*.07)+')';g.fillRect(x,y,sz,sz);
+    g.fillStyle=t<.33?'rgba(255,240,215,'+(.10+Math.random()*.14)+')':t<.66?'rgba(90,70,45,'+(.10+Math.random()*.17)+')':'rgba(120,125,120,'+(.09+Math.random()*.14)+')';g.fillRect(x,y,sz,sz);
     if(Math.random()<.35){const gr=g.createLinearGradient(x,y,x+sz,y+sz);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(60,45,30,.14)');g.fillStyle=gr;g.fillRect(x,y,sz,sz);}
     if(Math.random()<.18){g.strokeStyle='rgba(55,45,35,.55)';g.lineWidth=1;g.beginPath();let px=x+Math.random()*sz,py=y+Math.random()*sz;g.moveTo(px,py);for(let k=0;k<6;k++){px+=(Math.random()-.5)*16;py+=(Math.random()-.3)*14;g.lineTo(px,py);}g.stroke();}}
   for(let i=0;i<22;i++){g.fillStyle='rgba('+(Math.random()<.55?'60,40,22':'225,190,140')+','+(.05+Math.random()*.09)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,15+Math.random()*60,10+Math.random()*35,Math.random()*3,0,7);g.fill();}
-  for(let i=0;i<=n;i++){g.fillStyle='rgba(45,38,30,.62)';g.fillRect(i*sz-.8,0,1.6,h);g.fillRect(0,i*sz-.8,w,1.6);g.fillStyle='rgba(255,245,225,.16)';g.fillRect(i*sz+.8,0,.7,h);g.fillRect(0,i*sz+.8,w,.7);}
+  for(let i=0;i<=n;i++){g.fillStyle='rgba(35,28,22,.9)';g.fillRect(i*sz-1.3,0,2.6,h);g.fillRect(0,i*sz-1.3,w,2.6);g.fillStyle='rgba(255,245,225,.16)';g.fillRect(i*sz+.8,0,.7,h);g.fillRect(0,i*sz+.8,w,.7);}
   for(let i=0;i<70;i++){g.fillStyle='rgba(176,146,104,'+(.25+Math.random()*.3)+')';const j=Math.random()<.5;g.fillRect(j?Math.floor(Math.random()*n)*sz-2:Math.random()*w,j?Math.random()*h:Math.floor(Math.random()*n)*sz-2,j?5:10+Math.random()*30,j?10+Math.random()*30:5);}
   g.strokeStyle='rgba(95,110,45,.55)';for(let i=0;i<70;i++){const x=Math.floor(Math.random()*n)*sz+(Math.random()-.5)*3,y=Math.random()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*6,y-4-Math.random()*7);g.stroke();}
-  noise(g,w,h,9000,.03,.15,1.6);});
+  /* grandes plaques de teinte différente (dalles remplacées, réparations au ciment, taches d'humidité) */
+  for(let i=0;i<7;i++){const x=Math.floor(Math.random()*(n-2))*sz,y=Math.floor(Math.random()*(n-2))*sz,cw=sz*(1+Math.floor(Math.random()*3)),ch=sz*(1+Math.floor(Math.random()*2));g.fillStyle=['rgba(205,200,190,.38)','rgba(120,95,70,.30)','rgba(80,85,80,.26)'][i%3];g.fillRect(x+1.5,y+1.5,cw-3,ch-3);}
+  for(let i=0;i<5;i++){g.fillStyle='rgba(35,45,25,.16)';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,25+Math.random()*50,12+Math.random()*20,Math.random()*3,0,7);g.fill();}
+  noise(g,w,h,9000,.05,.2,1.8);});
 const curbTex=ctex(512,64,(g,w,h)=>{
   /* bordure béton, peinte par tronçons (rouge et blanc délavés), écaillée, arête supérieure claire, crasse et sable en pied */
   g.fillStyle='#9d9a90';g.fillRect(0,0,w,h);
