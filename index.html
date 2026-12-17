@@ -1704,7 +1704,8 @@ let HUMAN_ASSET_MANIFEST=null,HUMAN_GLTF_LOADER=null;
 const HUMAN_GLTF_CACHE=new Map(),HUMAN_GLTF_PENDING=new Map(),HUMAN_ASSET_WAITING=[];
 let HUMAN_ASSET_MANIFEST_READY=false;
 /* Si les fichiers du dossier assets sont absents, le conducteur reste visible (modèle simple). */
-function zemidjanFallback(H,message){H.g.visible=true;H.g.children.forEach(child=>{child.visible=true;});__err(message+' Conducteur simplifié affiché.');}
+let __riderDone;const RIDER_READY=new Promise(r=>{__riderDone=r;});
+function zemidjanFallback(H,message){__riderDone();H.g.visible=true;H.g.children.forEach(child=>{child.visible=true;});__err(message+' Conducteur simplifié affiché.');}
 /* Version des ressources : changer cette valeur force tous les appareils à retélécharger les modèles */
 const ASSET_V='20261215-2';
 function initHumanAssetSystem(){
@@ -1764,7 +1765,7 @@ function attachHumanAsset(H,kind){
     H.g.add(model);
     H._humanAsset={model,mixer,actions,home:{p:model.position.clone(),s:model.scale.clone()},current:null,previous,path,sourceHeight:size.y,targetHeight,clips:clips.map(c=>c.name)};
     setHumanAssetMotion(H,'idle');
-    if(required){H.g.visible=true;console.info('[COTONOU LiVe] Zemidjan Conduite chargé', {path,height:size.y,targetHeight,clips:H._humanAsset.clips,actions:Object.keys(actions)});}
+    if(required){__riderDone();H.g.visible=true;console.info('[COTONOU LiVe] Zemidjan Conduite chargé', {path,height:size.y,targetHeight,clips:H._humanAsset.clips,actions:Object.keys(actions)});}
   }).catch(error=>{
     if(required){zemidjanFallback(H,'Échec de chargement de Zemidjan Conduite ('+path+') : '+error.message);console.error('[COTONOU LiVe] avatar GLB',error);}
   });
@@ -2943,7 +2944,7 @@ $('go').addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const kk in keys)keys[kk]=false;hornOff();}});
 loadSave();
 updateBike(bike,{lean:0,steer:0,cF:.03,cR:.03,wr:0});
-updateTL();(function(){var L=$('load'),reste=Math.max(0,5000-(performance.now()||0));setTimeout(function(){L.style.transition='opacity .6s';L.style.opacity='0';setTimeout(function(){L.style.display='none';},650);},reste);})();requestAnimationFrame(frame);
+updateTL();(function(){var L=$('load'),reste=Math.max(0,5000-(performance.now()||0));setTimeout(function(){var go=function(){L.style.transition='opacity .6s';L.style.opacity='0';setTimeout(function(){L.style.display='none';},650);};var lm=$('loadmsg');if(lm)lm.textContent='Chargement du conducteur…';var done=false,fin=function(){if(done)return;done=true;go();};RIDER_READY.then(fin);setTimeout(function(){if(!done){try{if(bike&&bike.rider&&!bike.rider._humanAsset)zemidjanFallback(bike.rider,'Conducteur toujours en chargement après 40 s (réseau lent ?).');}catch(e){}fin();}},40000);},reste);})();requestAnimationFrame(frame);
 })();
 </script>
 <script>
