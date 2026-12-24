@@ -23,8 +23,7 @@ jobs:
           # Android : les GLB de bus et de fourgons ne sont pas utilisés sur mobile
           # (le moteur conserve les modèles procéduraux). Les retirer de l'APK
           # évite d'embarquer plus de 30 Mo de modèles 3D lourds inutilisés.
-          rm -f www/assets/vehicles/city-bus.glb \
-                www/assets/vehicles/double-decker-bus.glb \
+          rm -f www/assets/vehicles/double-decker-bus.glb \
                 www/assets/vehicles/electric-bus.glb \
                 www/assets/vehicles/open-top-tour-bus.glb \
                 www/assets/vehicles/touring-coach-bus.glb \
