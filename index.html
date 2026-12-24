@@ -574,7 +574,7 @@ const lowMem=mobile&&(((navigator.deviceMemory||4)<=4)||((navigator.hardwareConc
 const baseDPR=Math.min(window.devicePixelRatio||1,lowMem?1.5:(mobile?1.6:2));let resScale=1;
 renderer.outputEncoding=SRGB;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-canvas.addEventListener('webglcontextlost',function(e){e.preventDefault();});canvas.addEventListener('webglcontextrestored',function(){location.reload();});
+canvas.addEventListener('webglcontextlost',function(e){e.preventDefault();window.__err('Mémoire graphique saturée : le rendu 3D a été suspendu. Fermez les applications en arrière-plan puis relancez le jeu.');});canvas.addEventListener('webglcontextrestored',function(){window.__err('Le contexte graphique est rétabli. Le jeu reprend sans rechargement forcé.');});
 const scene=new T.Scene();
 scene.fog=new T.Fog(0xffa060,150,1050);
 const camera=new T.PerspectiveCamera(62,1,0.25,900);
@@ -1538,7 +1538,10 @@ let HUMAN_ASSET_MANIFEST=null,HUMAN_GLTF_LOADER=null;
 const HUMAN_GLTF_CACHE=new Map(),HUMAN_GLTF_PENDING=new Map(),HUMAN_ASSET_WAITING=[];
 let HUMAN_ASSET_MANIFEST_READY=false;
 /* Si les fichiers du dossier assets sont absents, le conducteur reste visible (modèle simple). */
-function zemidjanFallback(H,message){H.g.visible=true;H.g.children.forEach(child=>{child.visible=true;});__err(message+' Conducteur simplifié affiché.');}
+let PLAYER_RIDER_ASSET_READY=false;
+const DEFERRED_TRAFFIC_ASSETS=[];
+function releaseDeferredTrafficAssets(){if(!PLAYER_RIDER_ASSET_READY)return;const queue=DEFERRED_TRAFFIC_ASSETS.splice(0);queue.forEach(load=>{try{load();}catch(error){console.warn('[COTONOU LiVe] véhicule différé',error);}});}
+function zemidjanFallback(H,message){H.g.visible=true;H.g.children.forEach(child=>{child.visible=true;});__err(message+' Conducteur simplifié affiché.');PLAYER_RIDER_ASSET_READY=true;releaseDeferredTrafficAssets();}
 /* Version des ressources : changer cette valeur force tous les appareils à retélécharger les modèles */
 const ASSET_V='20261215-2';
 function initHumanAssetSystem(){
@@ -1604,7 +1607,7 @@ function attachHumanAsset(H,kind){
     const targetHeight=HUMAN_ASSET_MANIFEST.targetHeight||1.72,scale=targetHeight/size.y;
     model.scale.setScalar(scale);
     model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());});}}});
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.anisotropy=Math.min(lowMem?4:8,renderer.capabilities.getMaxAnisotropy());});}}});
     const mixer=new T.AnimationMixer(model),actions={};
     [['walk',walkClip],['idle',idleClip],['ride',rideClip],['rideLeft',rideLeftClip],['rideRight',rideRightClip],['accelerate',accelerateClip],['brake',brakeClip],['stop',stopClip],['honk',honkClip]].forEach(([name,clip])=>{
       if(!clip)return;const action=mixer.clipAction(clip);action.enabled=true;action.setLoop(T.LoopRepeat,Infinity);actions[name]=action;
@@ -1614,7 +1617,7 @@ function attachHumanAsset(H,kind){
     H.g.add(model);
     H._humanAsset={model,mixer,actions,home:{p:model.position.clone(),s:model.scale.clone()},current:null,previous,path,sourceHeight:size.y,targetHeight,clips:clips.map(c=>c.name)};
     setHumanAssetMotion(H,'idle');
-    if(required){H.g.visible=true;console.info('[COTONOU LiVe] Zemidjan Conduite chargé', {path,height:size.y,targetHeight,clips:H._humanAsset.clips,actions:Object.keys(actions)});}
+    if(required){H.g.visible=true;PLAYER_RIDER_ASSET_READY=true;releaseDeferredTrafficAssets();console.info('[COTONOU LiVe] Zemidjan Conduite chargé', {path,height:size.y,targetHeight,clips:H._humanAsset.clips,actions:Object.keys(actions)});}
   }).catch(error=>{
     if(required){zemidjanFallback(H,'Échec de chargement de Zemidjan Conduite ('+path+') : '+error.message);console.error('[COTONOU LiVe] avatar GLB',error);}
   });
@@ -1825,6 +1828,7 @@ function vehicleBuildWheelPivots(model,kind){
 function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady,options){
   options=options||{};
   const tryAttach=()=>{
+    if(mobile&&kind!=='motorcycle_zemidjan'&&!PLAYER_RIDER_ASSET_READY){DEFERRED_TRAFFIC_ASSETS.push(tryAttach);return;}
     const cfg=vehicleAssetConfig(kind);
     if(!cfg||!T.SkeletonUtils||!T.SkeletonUtils.clone)return;
     loadVehicleGLTF(cfg.src).then(gltf=>{
