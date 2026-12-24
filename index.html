@@ -571,7 +571,7 @@ function sphNormals(g,cx,cy,cz){const p=g.attributes.position.array,n=g.attribut
 const stage=$('stage'),canvas=$('c');
 const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'});
 const lowMem=mobile&&((navigator.deviceMemory||4)<=4);
-const baseDPR=Math.min(window.devicePixelRatio||1,lowMem?1.25:(mobile?1.5:2));let resScale=1;
+const baseDPR=Math.min(window.devicePixelRatio||1,lowMem?1.5:(mobile?1.75:2));let resScale=1;
 renderer.outputEncoding=SRGB;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 canvas.addEventListener('webglcontextlost',function(e){e.preventDefault();});canvas.addEventListener('webglcontextrestored',function(){location.reload();});
@@ -1557,9 +1557,25 @@ function humanAssetPath(kind){
 function loadHumanGLTF(path){
   if(HUMAN_GLTF_CACHE.has(path))return Promise.resolve(HUMAN_GLTF_CACHE.get(path));
   if(HUMAN_GLTF_PENDING.has(path))return HUMAN_GLTF_PENDING.get(path);
-  const task=new Promise((resolve,reject)=>{
-    HUMAN_GLTF_LOADER.load(path+'?v='+ASSET_V,gltf=>{HUMAN_GLTF_CACHE.set(path,gltf);resolve(gltf);},undefined,reject);
-  }).finally(()=>HUMAN_GLTF_PENDING.delete(path));
+  const isPlayerRider=path.includes('zemidjan_conduite');
+  const loadAttempt=(attempt)=>new Promise((resolve,reject)=>{
+    HUMAN_GLTF_LOADER.load(path+'?v='+ASSET_V,gltf=>{
+      HUMAN_GLTF_CACHE.set(path,gltf);resolve(gltf);
+    },event=>{
+      if(isPlayerRider){
+        const el=document.getElementById('loadmsg');
+        if(el){
+          if(event&&event.lengthComputable&&event.total>0)el.textContent='Téléchargement du conducteur 3D… '+Math.round(event.loaded/event.total*100)+' %';
+          else el.textContent='Téléchargement du conducteur 3D…';
+        }
+      }
+    },reject);
+  }).catch(error=>{
+    if(attempt>=1)throw error;
+    if(isPlayerRider)console.warn('[COTONOU LiVe] nouvelle tentative de chargement du conducteur',error);
+    return new Promise(resolve=>setTimeout(resolve,800)).then(()=>loadAttempt(attempt+1));
+  });
+  const task=loadAttempt(0).finally(()=>HUMAN_GLTF_PENDING.delete(path));
   HUMAN_GLTF_PENDING.set(path,task);return task;
 }
 function attachHumanAsset(H,kind){
@@ -2650,7 +2666,7 @@ for(let i=0;i<RN;i++){rdx[i]=(Math.random()-.5)*34;rdy[i]=Math.random()*22-2;rdz
 const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(RN*6),3));
 const rainMat=new T.LineBasicMaterial({color:0xcfd8e0,transparent:true,opacity:.3,depthWrite:false,fog:false});
 const rainLines=new T.LineSegments(rainGeo,rainMat);rainLines.frustumCulled=false;rainLines.visible=false;scene.add(rainLines);
-function applyQuality(){const mobileNow=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<600;qualityMaxScale=quality===0 ? .68 : (mobileNow ? .9 : 1);qualityMinScale=quality===0 ? .55 : (quality===1 ? .72 : .8);resScale=quality===0 ? .66 : (quality===1 ? .9 : 1);perfLowT=perfHighT=0;sunL.castShadow=quality>0;const sm=quality===0?512:(quality===1?1024:(mobileNow?1536:2048));sunL.shadow.mapSize.set(sm,sm);sunL.shadow.camera.updateProjectionMatrix();sunL.shadow.needsUpdate=true;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
+function applyQuality(){const mobileNow=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<600;qualityMaxScale=quality===0 ? .82 : (mobileNow ? .96 : 1);qualityMinScale=quality===0 ? .72 : (quality===1 ? .84 : .9);resScale=quality===0 ? .78 : (quality===1 ? .92 : 1);perfLowT=perfHighT=0;sunL.castShadow=quality>0;const sm=quality===0?512:(quality===1?1024:(mobileNow?1536:2048));sunL.shadow.mapSize.set(sm,sm);sunL.shadow.camera.updateProjectionMatrix();sunL.shadow.needsUpdate=true;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
 document.querySelectorAll('#q button').forEach(b=>b.addEventListener('click',()=>{quality=+b.dataset.q;applyQuality();}));applyQuality();
 /* ---- mode paysage : pivote l'écran si le téléphone est tenu en portrait ---- */
 let rotMode=false;const isTouch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window);
