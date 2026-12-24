@@ -1736,7 +1736,7 @@ function vehicleAssetConfig(kind){
   /* Sur Android, les cinq bus GLB (4,8 à 6,1 Mo chacun) et les deux fourgons lourds
      sont remplacés par leurs variantes procédurales : on évite de charger/décoder
      plusieurs dizaines de Mo de géométrie sur un GPU mobile. */
-  if(mobile&&(kind.startsWith('bus_')||kind==='car_van'||kind==='car_van_postal'))return null;
+  if(mobile&&((kind.startsWith('bus_')&&kind!=='bus_city')||kind==='car_van'||kind==='car_van_postal'))return null;
   const models=VEHICLE_ASSET_MANIFEST&&VEHICLE_ASSET_MANIFEST.models;
   const entry=models&&models[kind];
   if(typeof entry==='string')return{src:entry};
