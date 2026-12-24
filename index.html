@@ -527,7 +527,7 @@ function S(c,r,m,ex){const k=c+'_'+r+'_'+m+(ex?JSON.stringify(ex):'');if(smc[k])
 function L(c,ex){const k=c+(ex?JSON.stringify(ex):'');return lmc[k]||(lmc[k]=new T.MeshLambertMaterial(Object.assign({color:col(c)},ex||{})));}
 function MB(c){const k='mb'+c;return lmc[k]||(lmc[k]=new T.MeshBasicMaterial({color:col(c)}));}
 function ctex(w,h,fn,o){o=o||{};const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);
-  const t=new T.CanvasTexture(c);if(o.rep!==false)t.wrapS=t.wrapT=T.RepeatWrapping;if(!o.lin)t.encoding=SRGB;t.anisotropy=o.an||4;return t;}
+  const t=new T.CanvasTexture(c);if(o.rep!==false)t.wrapS=t.wrapT=T.RepeatWrapping;if(!o.lin)t.encoding=SRGB;t.anisotropy=Math.min(o.an||(lowMem?4:8),renderer.capabilities.getMaxAnisotropy());return t;}
 function noise(g,w,h,n,a0,a1,sz){for(let i=0;i<n;i++){const v=Math.random()<.5?0:255;g.fillStyle='rgba('+v+','+v+','+v+','+(a0+Math.random()*(a1-a0))+')';g.fillRect(Math.random()*w,Math.random()*h,sz||1.5,sz||1.5);}}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 
@@ -570,13 +570,13 @@ function sphNormals(g,cx,cy,cz){const p=g.attributes.position.array,n=g.attribut
 /* ---------- rendu ---------- */
 const stage=$('stage'),canvas=$('c');
 const renderer=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'});
-const lowMem=mobile&&((navigator.deviceMemory||4)<=4);
-const baseDPR=Math.min(window.devicePixelRatio||1,lowMem?1.5:(mobile?1.75:2));let resScale=1;
+const lowMem=mobile&&(((navigator.deviceMemory||4)<=4)||((navigator.hardwareConcurrency||4)<=4));
+const baseDPR=Math.min(window.devicePixelRatio||1,lowMem?1.5:(mobile?1.6:2));let resScale=1;
 renderer.outputEncoding=SRGB;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 canvas.addEventListener('webglcontextlost',function(e){e.preventDefault();});canvas.addEventListener('webglcontextrestored',function(){location.reload();});
 const scene=new T.Scene();
-scene.fog=new T.Fog(0xffa060,70,420);
+scene.fog=new T.Fog(0xffa060,150,1050);
 const camera=new T.PerspectiveCamera(62,1,0.25,900);
 function resize(){const w=stage.clientWidth||innerWidth,h=stage.clientHeight||innerHeight;renderer.setPixelRatio(baseDPR*resScale);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
@@ -1722,17 +1722,21 @@ const _ax=V(1,0,0);
    Le GLB ne remplace le modèle provisoire qu'après validation des roues.
    Les occupants (conducteur/passager) restent indépendants du châssis.
 */
-let VEHICLE_ASSET_MANIFEST=null,VEHICLE_GLTF_LOADER=null,VEHICLE_MANIFEST_READY=false;
+let VEHICLE_ASSET_MANIFEST=null,VEHICLE_GLTF_LOADER=null,VEHICLE_MANIFEST_READY=false,VEHICLE_MANIFEST_PROMISE=null;
 const VEHICLE_GLTF_CACHE=new Map(),VEHICLE_GLTF_PENDING=new Map();
 function initVehicleAssetSystem(){
   if(!T.GLTFLoader)return;
   VEHICLE_GLTF_LOADER=new T.GLTFLoader();
-  fetch('assets/vehicles/manifest.json?v='+ASSET_V,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('manifest HTTP '+r.status);return r.json();})
-    .then(data=>{VEHICLE_ASSET_MANIFEST=data;VEHICLE_MANIFEST_READY=true;})
-    .catch(()=>{VEHICLE_MANIFEST_READY=true;});
+  VEHICLE_MANIFEST_PROMISE=fetch('assets/vehicles/manifest.json?v='+ASSET_V,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('manifest HTTP '+r.status);return r.json();})
+    .then(data=>{VEHICLE_ASSET_MANIFEST=data;VEHICLE_MANIFEST_READY=true;return data;})
+    .catch(error=>{VEHICLE_MANIFEST_READY=true;console.warn('[COTONOU LiVe] manifeste véhicules indisponible',error);return null;});
 }
 initVehicleAssetSystem();
 function vehicleAssetConfig(kind){
+  /* Sur Android, les cinq bus GLB (4,8 à 6,1 Mo chacun) et les deux fourgons lourds
+     sont remplacés par leurs variantes procédurales : on évite de charger/décoder
+     plusieurs dizaines de Mo de géométrie sur un GPU mobile. */
+  if(mobile&&(kind.startsWith('bus_')||kind==='car_van'||kind==='car_van_postal'))return null;
   const models=VEHICLE_ASSET_MANIFEST&&VEHICLE_ASSET_MANIFEST.models;
   const entry=models&&models[kind];
   if(typeof entry==='string')return{src:entry};
@@ -1843,7 +1847,7 @@ function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady,options)
         if(!node.isMesh)return;
         node.castShadow=true;node.receiveShadow=true;
         const mats=Array.isArray(node.material)?node.material:(node.material?[node.material]:[]);
-        mats.forEach(mat=>{if(mat.map)mat.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());});
+        mats.forEach(mat=>{if(mat.map)mat.map.anisotropy=Math.min(lowMem?4:8,renderer.capabilities.getMaxAnisotropy());});
       });
       const keep=new Set(options.keepVisible||[]);
       fallbackRoot.children.forEach(child=>{if(!keep.has(child))child.visible=false;});
@@ -1856,10 +1860,8 @@ function attachVehicleAsset(parent,kind,fallbackRoot,dimensions,onReady,options)
     tryAttach();
   };
   if(VEHICLE_MANIFEST_READY)wait();
-  else fetch('assets/vehicles/manifest.json?v='+ASSET_V,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
-    if(data)VEHICLE_ASSET_MANIFEST=data;
-    VEHICLE_MANIFEST_READY=true;wait();
-  }).catch(()=>{VEHICLE_MANIFEST_READY=true;});
+  else if(VEHICLE_MANIFEST_PROMISE)VEHICLE_MANIFEST_PROMISE.then(wait);
+  else wait();
 }
 
 /* --------- moto --------- */
@@ -2257,7 +2259,7 @@ const beamP=new T.Mesh(BEAMG(.76,1.55,14),beamMat);beamP.renderOrder=2;scene.add
 
 P.hp=100;P.stat={trips:0,earn:0};P.hist=[];P.total=0;P.day=1;P.spent=0;
 const GMAX=[0,7,12,17,22],GACC=[0,5.8,4.6,3.5,2.6];
-let rain=0,rainT=0,wet=0,wxT=70,evT=75,prevHr=9.5,saveT=8,quality=lowMem?0:(mobile?1:2),qualityMaxScale=mobile ? .9 : 1,qualityMinScale=.62,perfLowT=0,perfHighT=0;
+let rain=0,rainT=0,wet=0,wxT=70,evT=75,prevHr=9.5,saveT=8,quality=lowMem?0:(mobile?1:2),qualityMaxScale=mobile ? .94 : 1,qualityMinScale=.8,perfLowT=0,perfHighT=0;
 let zoom=1,zoomT=1,zoomDir=0,presetI=1;const ZP=[.62,1,2.1,4];
 function cyclePreset(){presetI=(presetI+1)%4;zoomT=ZP[presetI];toast(['Vue rapprochée','Vue normale','Vue éloignée','Vue panoramique'][presetI],'info');}
 const keys={},touch={l:0,r:0,g:0,b:0,h:0,ax:0};let camMode=0,running=false,paused=false,muted=false;
@@ -2666,7 +2668,7 @@ for(let i=0;i<RN;i++){rdx[i]=(Math.random()-.5)*34;rdy[i]=Math.random()*22-2;rdz
 const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(RN*6),3));
 const rainMat=new T.LineBasicMaterial({color:0xcfd8e0,transparent:true,opacity:.3,depthWrite:false,fog:false});
 const rainLines=new T.LineSegments(rainGeo,rainMat);rainLines.frustumCulled=false;rainLines.visible=false;scene.add(rainLines);
-function applyQuality(){const mobileNow=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<600;qualityMaxScale=quality===0 ? .82 : (mobileNow ? .96 : 1);qualityMinScale=quality===0 ? .72 : (quality===1 ? .84 : .9);resScale=quality===0 ? .78 : (quality===1 ? .92 : 1);perfLowT=perfHighT=0;sunL.castShadow=quality>0;const sm=quality===0?512:(quality===1?1024:(mobileNow?1536:2048));sunL.shadow.mapSize.set(sm,sm);sunL.shadow.camera.updateProjectionMatrix();sunL.shadow.needsUpdate=true;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
+function applyQuality(){const mobileNow=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<600;qualityMaxScale=quality===0 ? .94 : (mobileNow ? .98 : 1);qualityMinScale=quality===0 ? .8 : (quality===1 ? .86 : .9);resScale=quality===0 ? .88 : (quality===1 ? .94 : 1);perfLowT=perfHighT=0;sunL.castShadow=quality>0;const sm=quality===0?512:(quality===1?1024:(mobileNow?1536:2048));sunL.shadow.mapSize.set(sm,sm);sunL.shadow.camera.updateProjectionMatrix();sunL.shadow.needsUpdate=true;resize();document.querySelectorAll('#q button').forEach(b=>b.classList.toggle('on',+b.dataset.q===quality));}
 document.querySelectorAll('#q button').forEach(b=>b.addEventListener('click',()=>{quality=+b.dataset.q;applyQuality();}));applyQuality();
 /* ---- mode paysage : pivote l'écran si le téléphone est tenu en portrait ---- */
 let rotMode=false;const isTouch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window);
@@ -2711,7 +2713,7 @@ function frame0(now){
   const k=mixKey(gameHour);night=k.n;
   const a=(gameHour-6)/12*Math.PI,sd=V(Math.cos(a),Math.sin(a)*.55,-.25).normalize(),md2=sd.y>-.02?sd.clone():V(-sd.x,-sd.y,sd.z).normalize();
   if(Math.abs(gameHour-envH)>.35||envH<-50){envH=gameHour;updateEnv(k,sd);const ei=lerp(.75,.2,night);for(const m of stdAll)m.envMapIntensity=ei;}
-  skyMat.uniforms.top.value.copy(k.top);skyMat.uniforms.bot.value.copy(k.hor);skyMat.uniforms.sunDir.value.copy(sd);skyMat.uniforms.sunCol.value.copy(k.sc);skyMat.uniforms.time.value=tAbs;skyMat.uniforms.cover.value=Math.min(1,.42+rain*.4-night*.3);roadMat.color.setRGB(1-.4*wet,1-.4*wet,1-.4*wet);scene.fog.near=95-55*rain;scene.fog.far=(720-320*rain)*(1-.3*night);
+  skyMat.uniforms.top.value.copy(k.top);skyMat.uniforms.bot.value.copy(k.hor);skyMat.uniforms.sunDir.value.copy(sd);skyMat.uniforms.sunCol.value.copy(k.sc);skyMat.uniforms.time.value=tAbs;skyMat.uniforms.cover.value=Math.min(1,.42+rain*.4-night*.3);roadMat.color.setRGB(1-.4*wet,1-.4*wet,1-.4*wet);scene.fog.near=160-40*rain;scene.fog.far=(1050-250*rain)*(1-.3*night);
   scene.fog.color.copy(k.hor).convertSRGBToLinear();renderer.toneMappingExposure=.96-.06*night;
   hemi.color.copy(k.hs).convertSRGBToLinear();hemi.groundColor.copy(k.hg).convertSRGBToLinear();hemi.intensity=k.hi*.9*(1-.3*rain);
   sunL.color.copy(k.sc).convertSRGBToLinear();sunL.intensity=k.si*2.3*(1-.65*rain);
